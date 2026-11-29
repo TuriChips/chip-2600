@@ -1,14 +1,16 @@
-"""Reference model of the missile / ball graphics run (spec 6.5 widths, enables; chip-2600 #51 scope text).
+"""Reference model of the missile / ball graphics run (spec 6.5 "Size is combinational", turichips#73; chip-2600#79).
 
 Written from docs/spec.md only, not from the RTL. One step() per `clk` edge; the returned bit is the state
 AFTER the edge (inputs held), like ref/tia_pgfx.py. One instance per missile / ball.
 
-  start : begins a run of `width` colour clocks (also while drawing: restarts it). Wins over a same-clk step.
-  step  : one colour clock. The run ends after `width` steps.
-  size  : 00 -> 1, 01 -> 2, 10 -> 4, 11 -> 8 colour clocks (missile NUSIZ D5-D4, ball CTRLPF D5-D4). Read live.
-  en    : supplied by the caller (ENAMx & ~RESMPx, or VDELBL ? ENABL old : ENABL new). Read live: gfx = drawing & en.
-  Output 0 when not drawing (before the first start, after the run, after rst).
-Mid-run changes of size/en are a modelling choice (live read), so the harness only makes them with --live.
+  start : the object's decode fires: k = 0 and the 8-step start1/start2 window opens (also mid-window: restarts it).
+          Wins over a same-clk step.
+  step  : one ring step: k += 1. The window closes when k reaches 8 (start1 = k 0-3, start2 = k 4-7).
+  size  : 00 -> 1, 01 -> 2, 10 -> 4, 11 -> 8 (missile NUSIZ D5-D4, ball CTRLPF D5-D4). Read LIVE every clk.
+  en    : supplied by the caller. Read live.
+  Output = window open AND k < width(size now) AND en. So a pixel is drawn iff k < width(now): a shrink below k ends the
+  run at once (no step needed), and a growth while the window is still open draws from the current k, even if the
+  run had already ended at the old width. After the window closes (k = 8) or after rst, output is 0.
 """
 
 
@@ -26,8 +28,7 @@ class TiaMbgfx:
         elif start:
             self.active = 1; self.cnt = 0
         elif step and self.active:
-            if self.cnt + 1 >= width(size):
+            self.cnt += 1
+            if self.cnt >= 8:
                 self.active = 0; self.cnt = 0
-            else:
-                self.cnt += 1
-        return int(self.active and en)
+        return int(self.active and self.cnt < width(size) and en)

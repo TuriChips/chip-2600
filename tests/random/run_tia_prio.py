@@ -3,7 +3,7 @@
 
   --dut ref | --dut mutant:NAME | --dut rtl   (rtl: iverilog tb_tia_prio.sv + rtl/control/tia_prio.v)
 Random p0 m0 p1 m1 pf bl score pfp right blk (per-seed bias) and four colour registers (often with duplicates/zeros).
-Vectors with SCORE=1 and (BL=1 or PFP=1) are UNSETTLED (spec 6.9 [check], turichips#48): run through the DUT but not compared; counted.
+All vectors are compared: spec 6.9 encoder (turichips#73) settles SCORE+BL and SCORE+PFP.
 Colour registers are drawn so the four values differ most of the time, so a wrong source register shows as a diff.
 """
 import argparse, os, random, subprocess, sys
@@ -13,8 +13,9 @@ sys.path.insert(0, os.path.join(ROOT, "ref"))
 import tia_prio as M
 
 MUTANTS = ["pfp_ignored", "pfp_inverted", "p1_above_p0", "pf_above_p1", "bk_above_pf", "m0_not_p0", "m1_not_p1", "bl_not_pf",
-           "score_ignored", "score_swapped_halves", "score_always_colup0", "score_on_bl_pf_normal", "blk_ignored", "blk_lum_only",
-           "blk_col_only", "lum_col_swapped_bits", "bk_uses_colupf", "score_when_pf_off", "score_beats_player"]
+           "score_ignored", "score_swapped_halves", "score_always_colup0", "blk_ignored", "blk_lum_only",
+           "blk_col_only", "lum_col_swapped_bits", "bk_uses_colupf", "score_when_pf_off", "score_beats_player",
+           "score_pf_below_p1_left", "score_pfp_wins", "score_bl_colup"]
 
 
 def mut(kind, v):
@@ -36,11 +37,15 @@ def mut(kind, v):
         s = M.prio(0, 0, 0, 0, pf, bl, score, pfp, right, 0, c0, c1, cf, cb)[0:2]; lum, col = s
     if k == "bk_above_pf" and not pfp and gf and not g0 and not g1 and not blk: lum, col = cb & 7, cb >> 3
     if k == "bk_uses_colupf" and not (g0 or g1 or gf) and not blk: lum, col = cf & 7, cf >> 3
-    if k == "score_on_bl_pf_normal" and score and not pfp and bl and pf and not g0 and not g1 and not blk:
-        c = c1 if right else c0; lum, col = c & 7, c >> 3
     if k == "score_when_pf_off" and score and not pfp and not pf and not bl and not g0 and not g1 and not blk:
         c = c1 if right else c0; lum, col = c & 7, c >> 3
-    if k == "score_beats_player" and score and not pfp and pf and not bl and (g0 or g1) and not blk:
+    if k == "score_beats_player" and score and not pfp and pf and (p0 or m0) and not blk:
+        c = c1 if right else c0; lum, col = c & 7, c >> 3    # SCORE-PF colour wins over P0/M0 (spec: P0/M0 still win)
+    if k == "score_pf_below_p1_left" and score and not right and not pfp and pf and (p1 or m1) and not (p0 or m0) and not blk:
+        lum, col = c1 & 7, c1 >> 3     # the old model: P1 above SCORE-PF on the left half
+    if k == "score_pfp_wins" and score and pfp and (pf or bl) and not blk:
+        c = c1 if right else c0; lum, col = c & 7, c >> 3
+    if k == "score_bl_colup" and score and bl and not pf and not pfp and not (g0 or g1) and not blk:
         c = c1 if right else c0; lum, col = c & 7, c >> 3
     if k == "blk_lum_only" and blk:
         s = M.prio(p0, m0, p1, m1, pf, bl, score, pfp, right, 0, c0, c1, cf, cb); lum, col = 0, s[1]
@@ -92,8 +97,6 @@ def main():
         for i, v in enumerate(stim):
             sc, pfp, bl = v[6], v[7], v[5]
             blk_n += v[9]; sc_n += sc; pfp_n += pfp
-            if M.unsettled(sc, pfp, bl):
-                unset += 1; unset_diff += ref[i] != dut[i]; continue
             cmp_n += 1
             if ref[i] != dut[i]: d.append(i)
         tot += len(d)
@@ -101,7 +104,7 @@ def main():
             bad += 1; i = d[0]
             print(f"seed {sd}: {len(d)} diffs; first at vec {i}: ref={ref[i]} dut={dut[i]}; stim={stim[i]}")
     print(f"dut={a.dut} seeds={a.seeds} seed0={a.seed0} vecs/seed={a.vecs} total_vecs={a.seeds*a.vecs} compared={cmp_n} "
-          f"unsettled_excluded={unset} (SCORE=1 with BL=1 or PFP=1; of these placeholder-vs-DUT differences={unset_diff}, not counted) "
+          
           f"score_vecs={sc_n} pfp_vecs={pfp_n} blk_vecs={blk_n} seeds_with_diffs={bad} diffs={tot}")
     sys.exit(1 if tot else 0)
 

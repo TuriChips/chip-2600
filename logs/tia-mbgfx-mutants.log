@@ -1,0 +1,14 @@
+dut=mutant:width_x2_at_01  diffs=6401 
+dut=mutant:width_8_as_4  diffs=7151 
+dut=mutant:width_off_by_one  diffs=4833 
+dut=mutant:no_restart  diffs=20557 
+dut=mutant:start_no_reset_cnt  diffs=12781 
+dut=mutant:en_ignored  diffs=18447 
+dut=mutant:en_latched_at_start  diffs=10393 
+dut=mutant:step_beats_start  diffs=14931 
+dut=mutant:output_after_end  diffs=52625 
+dut=mutant:rst_ignored  diffs=241 
+dut=mutant:size_latched_at_start  diffs=18837 
+dut=mutant:end_at_cnt_eq_last  diffs=13909 
+dut=mutant:no_growth_after_end  diffs=7346 
+dut=mutant:width_sampled_on_step  diffs=2497 
