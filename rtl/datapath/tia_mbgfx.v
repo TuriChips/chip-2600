@@ -9,7 +9,7 @@
 //   en               input        object enabled. The caller builds it, outside this block:
 //                                 missile: ENAMx D1 AND NOT RESMPx D1
 //                                 ball:    VDELBL ? ENABL old : ENABL new
-//   gfx              output       1 while drawing and en = 1, else 0
+//   gfx              output       1 while the 8-step window is open, k < width(size now) and en = 1, else 0
 // `start` wins over `step` in the same clock. size and en are read live.
 // Which clock `start` fires on (position counter, copies) is turichips#48, not decided here.
 module tia_mbgfx (
@@ -24,8 +24,10 @@ module tia_mbgfx (
     reg       active;
     reg [2:0] cnt;   // clocks drawn so far, 0..7
 
-    wire [2:0] last = (3'd1 << size) - 3'd1;   // width - 1
+    wire [3:0] width = 4'd1 << size;   // 1, 2, 4, 8
 
+    // Window: open from start until the 8th step (k = 0..7). Pixel drawn iff window open and k < width(size now)
+    // (spec 6.5, turichips#73): a shrink ends drawing at once, a growth draws again from the current k.
     always @(posedge clk) begin
         if (rst) begin
             active <= 1'b0;
@@ -34,10 +36,10 @@ module tia_mbgfx (
             active <= 1'b1;
             cnt    <= 3'd0;
         end else if (step && active) begin
-            if (cnt == last) active <= 1'b0;
+            if (cnt == 3'd7) active <= 1'b0;
             cnt <= cnt + 3'd1;
         end
     end
 
-    assign gfx = active & en;
+    assign gfx = active & ({1'b0, cnt} < width) & en;
 endmodule
