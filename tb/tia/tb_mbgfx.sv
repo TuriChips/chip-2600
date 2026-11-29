@@ -90,7 +90,7 @@ module tb_mbgfx;
     // start+step from idle also draws and counts from the next clock only
     size = 1; tick(1, 1, 0); chk("T5 start+step from idle draws", g, 1); tick(1, 0, 0); chk("T5 start+step from idle: 1 step left", g, 1); tick(1, 0, 0); chk("T5 start+step from idle ends", g, 0);
     // width changed mid-run is read live: the run ends when steps reach the new width
-    // (narrowing below the steps already done is not in the spec, not tested)
+    // (narrowing below k and growth after run end: spec 6.5, tested below)
     size = 0; en = 1; tick(0, 1, 0); size = 3;                       // widen before the first step
     repeat (7) tick(1, 0, 0); chk("T5 live width: widened to 8 before step 1: still drawing after 7 steps", g, 1);
     tick(1, 0, 0); chk("T5 live width: ends at 8 steps", g, 0);
