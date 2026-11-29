@@ -1,0 +1,10 @@
+dut=ref no_hmove: HM 0..15 x 3 lines, extra_pulses=0, failing_HM=0; hmove_line0: HM 0..15 x c 0..75 = 1216 cases, failing=0
+rc=0
+dut=mutant:nor2_zero no_hmove: HM 0..15 x 3 lines, extra_pulses=5131, failing_HM=16; hmove_line0: HM 0..15 x c 0..75 = 1216 cases, failing=1216
+rc=1
+dut=mutant:counter_q0_2 no_hmove: HM 0..15 x 3 lines, extra_pulses=0, failing_HM=0; hmove_line0: HM 0..15 x c 0..75 = 1216 cases, failing=32
+rc=1
+dut=mutant:counter_q0_8 no_hmove: HM 0..15 x 3 lines, extra_pulses=0, failing_HM=0; hmove_line0: HM 0..15 x c 0..75 = 1216 cases, failing=160
+rc=1
+dut=mutant:counter_q0_14 no_hmove: HM 0..15 x 3 lines, extra_pulses=0, failing_HM=0; hmove_line0: HM 0..15 x c 0..75 = 1216 cases, failing=288
+rc=1
