@@ -98,7 +98,25 @@ module tb_mbgfx;
     tick(1, 0, 0); tick(1, 0, 0); chk("T5 live width: widened to 4 at step 1: 3 steps done still drawing", g, 1);
     tick(1, 0, 0); chk("T5 live width: ends at 4", g, 0);
     // size does not change the output when idle
+    // (idle = after rst; after a run ends k stays at the old width and the start1/start2 window is open, spec 6.5)
+    tick(0, 0, 1);
     for (int s = 0; s < 4; s++) begin size = s; #1; chk("T5 idle output 0 for any size", g, 0); end
+    // spec 6.5: draws iff k < width(now)
+    // 1. shrink below k ends drawing at once, no step needed
+    size = 3; en = 1; tick(0, 1, 0); repeat (3) tick(1, 0, 0); chk("T5 shrink: size 8, 3 steps drawing", g, 1);
+    size = 0; #1; chk("T5 shrink: size 0 at k=3 ends drawing the same clock", g, 0);
+    size = 1; #1; chk("T5 shrink: size 2 at k=3 (2<3) still hidden", g, 0);
+    size = 3; #1; chk("T5 shrink: back to size 8 at k=3 draws again", g, 1);
+    // 2. growth after the run ended at the old width, window still open: draws from current k
+    tick(0, 0, 1);
+    size = 2; en = 1; tick(0, 1, 0); repeat (4) tick(1, 0, 0); chk("T5 growth: 4-wide run ended at k=4", g, 0);
+    size = 3; #1; chk("T5 growth after run end (k=4 < 8): draws", g, 1);
+    tick(1, 0, 0); tick(1, 0, 0); tick(1, 0, 0); chk("T5 growth: k=7 still drawing", g, 1);
+    tick(1, 0, 0); chk("T5 growth: ends at k=8", g, 0);
+    // 3. after the 8th step the window is closed: growth draws nothing
+    tick(0, 0, 1);
+    size = 0; en = 1; tick(0, 1, 0); repeat (8) tick(1, 0, 0);
+    for (int s = 0; s < 4; s++) begin size = s; #1; chk($sformatf("T5 window closed after 8 steps: size=%0d draws nothing", s), g, 0); end
     // rst stops a run and clears; step after rst does not draw; start after rst works
     size = 3; en = 1; tick(0, 1, 0); tick(1, 0, 0); chk("T5 pre-rst drawing", g, 1);
     tick(0, 0, 1); chk("T5 rst stops the run", g, 0);

@@ -8,16 +8,19 @@ PASS (5778 checks)
 pf: PASS (5778 checks)
 PASS (8824 checks)
 pgfx: PASS (8824 checks)
-PASS (414 checks)
-mbgfx: PASS (414 checks)
+PASS (426 checks)
+mbgfx: PASS (426 checks)
 REPORT open objs=000001(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUPF
-REPORT open objs=000011(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUPF
+REPORT open objs=000011(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUP0
 REPORT open objs=000101(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUP1
-REPORT open objs=000111(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUP1
+FAIL T9 A objs=000110 score=1 pfp=0 right=0: got col=3 lum=5 expected col=9 lum=2
+REPORT open objs=000111(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUP0
 REPORT open objs=001001(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUP1
-REPORT open objs=001011(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUP1
+FAIL T9 A objs=001010 score=1 pfp=0 right=0: got col=3 lum=5 expected col=9 lum=2
+REPORT open objs=001011(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUP0
 REPORT open objs=001101(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUP1
-REPORT open objs=001111(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUP1
+FAIL T9 A objs=001110 score=1 pfp=0 right=0: got col=3 lum=5 expected col=9 lum=2
+REPORT open objs=001111(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUP0
 REPORT open objs=010001(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUP0
 REPORT open objs=010011(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUP0
 REPORT open objs=010101(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUP0
@@ -43,7 +46,7 @@ REPORT open objs=111011(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUP0
 REPORT open objs=111101(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUP0
 REPORT open objs=111111(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=0: shows COLUP0
 REPORT open objs=000001(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=1: shows COLUPF
-REPORT open objs=000011(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=1: shows COLUPF
+REPORT open objs=000011(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=1: shows COLUP1
 REPORT open objs=000101(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=1: shows COLUP1
 REPORT open objs=000111(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=1: shows COLUP1
 REPORT open objs=001001(p0 m0 p1 m1 pf bl) score=1 pfp=0 right=1: shows COLUP1
@@ -170,9 +173,12 @@ REPORT open objs=111011(p0 m0 p1 m1 pf bl) score=1 pfp=1 right=1: shows COLUPF
 REPORT open objs=111101(p0 m0 p1 m1 pf bl) score=1 pfp=1 right=1: shows COLUPF
 REPORT open objs=111110(p0 m0 p1 m1 pf bl) score=1 pfp=1 right=1: shows COLUPF
 REPORT open objs=111111(p0 m0 p1 m1 pf bl) score=1 pfp=1 right=1: shows COLUPF
+FAIL T9 B objs=000110 score=1 pfp=0 right=0: got col=a lum=1 expected col=5 lum=6
+FAIL T9 B objs=001010 score=1 pfp=0 right=0: got col=a lum=1 expected col=5 lum=6
+FAIL T9 B objs=001110 score=1 pfp=0 right=0: got col=a lum=1 expected col=5 lum=6
 INFO 320 open-case inputs reported (not asserted), 1753 checks
-PASS: 1753 checks
-prio: PASS: 1753 checks
+FAIL: 6 of 1753 checks
+prio: FAIL: 6 of 1753 checks
 PASS tb_objpos (1369 checks)
 objpos: PASS tb_objpos (1369 checks)
-tia: ALL PASS
+tia: FAILURES

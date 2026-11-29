@@ -1,0 +1,17 @@
+== poly
+poly: PASS (1032 checks)
+== regs
+regs: PASS (116947 checks)
+== cx
+cx: PASS (657 checks)
+== pf
+pf: PASS (5778 checks)
+== pgfx
+pgfx: PASS (8824 checks)
+== mbgfx
+mbgfx: PASS (426 checks)
+== prio
+prio: FAIL: 6 of 1753 checks
+== objpos
+objpos: PASS tb_objpos (1369 checks)
+tia: FAILURES
