@@ -1,0 +1,3 @@
+INFO 2073 checks
+PASS: 2073 checks
+tb/tia/tb_prio.sv:102: $finish called at 2066000 (1ps)
