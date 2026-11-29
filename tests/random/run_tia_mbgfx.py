@@ -3,7 +3,7 @@
 
   --dut ref | --dut mutant:NAME | --dut rtl   (rtl: iverilog tb_tia_mbgfx.sv + rtl/datapath/tia_mbgfx.v)
 Three objects per run (M0, M1, BL), each with its own scan, random step/start/size/en streams. size and en
-change only while that object is idle unless --live (live-read is a model choice, see ref/tia_mbgfx.py).
+change at any time (live read, spec 6.5 k < width(now), default); --no-live restricts to while that object's window is closed.
 Stimulus line (hex): rst | per object: step start size en
 RTL ports expected (rtl/datapath/tia_mbgfx.v, #51): clk rst step start size[1:0] en -> gfx.
 """
@@ -15,7 +15,7 @@ import tia_mbgfx as M
 
 MUTANTS = ["width_x2_at_01", "width_8_as_4", "width_off_by_one", "no_restart", "start_no_reset_cnt",
            "en_ignored", "en_latched_at_start", "step_beats_start", "output_after_end", "rst_ignored",
-           "size_latched_at_start"]
+           "size_latched_at_start", "end_at_cnt_eq_last", "no_growth_after_end", "width_sampled_on_step"]
 
 
 class Mut(M.TiaMbgfx):
@@ -35,6 +35,12 @@ class Mut(M.TiaMbgfx):
         if k == "size_latched_at_start":
             if start and not rst: self.lat = size
             if self.lat is not None and not start: size = self.lat
+        if k in ("no_growth_after_end", "end_at_cnt_eq_last") and not rst:
+            return self.old(k, step, start, size, en)
+        if k == "width_sampled_on_step" and not rst:
+            r = S.step(self, rst, step, start, size, en)   # width judged only at start/step, not every clk
+            if start or step or not hasattr(self, "lim"): self.lim = M.width(size)
+            return int(self.active and self.cnt < self.lim and en)
         if k == "width_off_by_one" and not rst and not start and step and self.active and self.cnt + 1 >= M.width(size) and size == 3:
             self.cnt += 1; return int(self.active and en)   # 8 lasts 9
         if k == "start_no_reset_cnt" and start and not rst:
@@ -42,6 +48,19 @@ class Mut(M.TiaMbgfx):
         if k == "output_after_end" and not rst and not start and step and self.active and self.cnt + 1 >= M.width(size):
             S.step(self, rst, step, start, size, en); self.active = 1; self.cnt = M.width(size) - 1; return 0
         return S.step(self, rst, step, start, size, en)
+
+
+def _old(self, k, step, start, size, en):
+    """The pre-#79 model: a run ends when a step reaches the width and then stays ended, growth later draws nothing.
+    end_at_cnt_eq_last: ends only when cnt == width-1 exactly on a step (a shrink below k keeps drawing, to the 8-step cap)."""
+    if start: self.on = 1; self.cnt = 0
+    elif step and getattr(self, "on", 0):
+        end = (self.cnt + 1 == M.width(size)) if k == "end_at_cnt_eq_last" else (self.cnt + 1 >= M.width(size))
+        if end or self.cnt + 1 >= 8: self.on = 0; self.cnt = 0
+        else: self.cnt += 1
+    self.active = getattr(self, "on", 0)
+    return int(self.active and en)
+Mut.old = _old
 
 
 def gen_stim(rng, n, live):
@@ -83,7 +102,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=200); ap.add_argument("--seed0", type=int, default=1)
     ap.add_argument("--clks", type=int, default=5000); ap.add_argument("--dut", default="ref")
-    ap.add_argument("--live", action="store_true")
+    ap.add_argument("--no-live", dest="live", action="store_false", help="size/en change only while idle")
     a = ap.parse_args()
     tot = bad = ones = starts = restarts = off = 0; w = [0] * 4
     for sd in range(a.seed0, a.seed0 + a.seeds):
