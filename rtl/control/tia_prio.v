@@ -13,13 +13,12 @@
 // Behaviour
 //   Normal: P0/M0 (COLUP0) > P1/M1 (COLUP1) > PF/BL (COLUPF) > BK (COLUBK).
 //   PFP = 1: PF/BL > P0/M0 > P1/M1 > BK.
-//   SCORE = 1, PFP = 0, PF = 1, BL = 0: PF takes COLUP0 (right = 0) or COLUP1 (right = 1).
+//   SCORE = 1: PF acts as P0 (left) / P1 (right) for priority; BL does not.
 //   blk = 1: lum = 0, col = 0.
 //
-// OPEN (spec 6.9 [check], turichips#48, LD s5 "PRIORITY ENCODER"): the colour when SCORE = 1
-// with BL = 1, and when SCORE = 1 with PFP = 1, is NOT settled.  The placeholder below
-// (score_pf, one expression) takes the SCORE colour only for PFP = 0, PF = 1, BL = 0; every
-// other case uses COLUPF.  A ruling changes only that one line.
+// Encoder per spec 6.9 (turichips#73): G0 = PF.SCORE.~right, G1 = PF.SCORE.right (PF only, not BL);
+//   PP = (PF+BL).PFP; SelP0 = ~PP.(P0+M0+G0); SelP1 = ~PP.~SelP0.(P1+M1+G1);
+//   SelPF = ~SelP0.~SelP1.(PF+BL); else BK.
 module tia_prio (
     input  wire       p0,
     input  wire       m0,
@@ -38,29 +37,14 @@ module tia_prio (
     output wire [2:0] lum,
     output wire [3:0] col
 );
-    wire g0 = p0 | m0;
-    wire g1 = p1 | m1;
-    wire gf = pf | bl;
+    wire g0    = pf & score & ~right;
+    wire g1    = pf & score & right;
+    wire pp    = (pf | bl) & pfp;
+    wire selp0 = ~pp & (p0 | m0 | g0);
+    wire selp1 = ~pp & ~selp0 & (p1 | m1 | g1);
+    wire selpf = ~selp0 & ~selp1 & (pf | bl);
 
-    // OPEN CASES live here (SCORE with BL, SCORE with PFP): one-line change when ruled.
-    wire score_pf = score & ~pfp & pf & ~bl;
-
-    wire [6:0] pfcol = score_pf ? (right ? colup1 : colup0) : colupf;
-
-    reg [6:0] sel;
-    always @* begin
-        if (pfp) begin
-            if (gf)      sel = pfcol;
-            else if (g0) sel = colup0;
-            else if (g1) sel = colup1;
-            else         sel = colubk;
-        end else begin
-            if (g0)      sel = colup0;
-            else if (g1) sel = colup1;
-            else if (gf) sel = pfcol;
-            else         sel = colubk;
-        end
-    end
+    wire [6:0] sel = selp0 ? colup0 : selp1 ? colup1 : selpf ? colupf : colubk;
 
     assign lum = blk ? 3'd0 : sel[2:0];
     assign col = blk ? 4'd0 : sel[6:3];
