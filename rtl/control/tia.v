@@ -1,0 +1,225 @@
+// tia (rtl/control/tia.v): the TIA chip, top level (spec 2.1 ports, 4 clocks, 6 behaviour).  Owner: Zura.
+// Wires the existing blocks unchanged; no logic of its own beyond the glue listed below.
+//
+// Ports: exactly spec 2.1 (clk rst phi0 phi2 cs rw a d_in d_out d_oe rdy syn blk lum col aud0 aud1 inpt).
+//
+// Internal nets and the block that drives them
+//   Bus glue (this file)
+//     sel          chip select: ~cs[0] & ~cs[3] & cs[1] & cs[2]   [OPEN: CS1/CS2 enabling levels, spec 2.1/8.1 unsettled; 1 assumed]
+//     a_l d_l sel_l rw_l   bus sampled on every clk while phi2 = 1, so they hold the values at the Phi2 high->low edge
+//     phi2_q       phi2 one tick ago
+//     wr           1-tick write pulse the tick after Phi2 falls: ~phi2 & phi2_q & sel_l & ~rw_l  -> tia_regs.wr
+//     rd_en        phi2 & rw & sel: reads are valid while Phi2 is high -> gates d_oe
+//   tia_regs (u_regs)   vsync vblank nusiz0/1 colup0/1/f/bk ctrlpf refp0/1 pf0-2 audc/audf/audv0/1 grp0/1 new/old enam0/1
+//                       enabl new/old hm* vdelp0/1 vdelbl resmp0/1, strobes wsync_s rsync_s resp0_s resp1_s resm0_s resm1_s
+//                       resbl_s hmove_s hmclr_s cxclr_s
+//   tia_htime (u_htime) hphi1 hphi2 ccstep clkhi q shb hblank hsync cburst syn blk rdy aphi1 aphi2 cntd phi0 ce hmove_lat
+//                       (syn, blk, rdy, phi0 go straight to the ports; clkhi cburst hsync ce cntd-unused ones are waived below)
+//   rsyn (this file)    RSYNC level: rsync_s pulse held until the Phi0 rise (phi0 = 1)   -> tia_htime.rsyn   [OPEN, see issue]
+//   hp1t hp2t (glue)    hphi1 & ccstep, hphi2 & ccstep: one-tick enables for tia_hmove and the playfield
+//   tia_hmove (u_hmove) ec[4:0] = {BL,M1,M0,P1,P0} extra clocks, cnt, sec (cnt, sec unused)
+//   motck (glue)        ccstep & ~hblank: object clock, visible part of the line only (6.5)
+//   step_p0..step_bl    motck | ec[i]: step of each object's position counter and scanner  [OPEN: coincident pulses merge]
+//   tia_objpos x5       q_* start_main_* start_copy_*   (u_pos_p0 u_pos_p1 u_pos_m0 u_pos_m1 u_pos_bl)
+//   tia_pgfx x2         gfx_p0 gfx_p1 (start = start_main | start_copy, undelayed [OPEN: +4/+5 landing delay, #48])
+//   tia_mbgfx x3        gfx_m0 gfx_m1 gfx_bl (en built here: ENAM & ~RESMP, ball VDELBL mux; RESMP centring not modelled [OPEN])
+//   tia_hdec (u_hdec)   rhb decoded from htime's counter q (other decodes unused)
+//   pf_s1 pf_start_l    rhb sampled on HPHI1, pulse on HPHI2: one-box delay of RHB (6.4)  -> start of the left playfield scan
+//   pf_start_r          cntd & HPHI2 tick: start of the right half (CLK 148)
+//   right               1 from the right-half start until SHB   -> tia_pf.right, tia_prio.right
+//   tia_pf (u_pf)       pf     (step = hp2t: once per 4 colour clocks)
+//   tia_cx (u_cx)       cx[14:0]   (en = ccstep, vblank = tia_regs.vblank[0])
+//   tia_inpt (u_inpt)   inpt_l[5:0]
+//   tia_rd (u_rd)       rd_out[1:0] rd_oe[1:0]  (combinational on a[3:0]) -> d_out, d_oe & {2{rd_en}}
+//   tia_audio (u_aud)   aud0 aud1 (dbg_* unused)
+//   tia_prio (u_prio)   lum col
+//
+// Lint waivers: unused-output wires are named *_unused and listed in the one UNUSEDSIGNAL block at the bottom.
+`default_nettype none
+module tia (
+    input  wire       clk,
+    input  wire       rst,
+    output wire       phi0,
+    input  wire       phi2,
+    input  wire [3:0] cs,
+    input  wire       rw,
+    input  wire [5:0] a,
+    input  wire [7:0] d_in,
+    output wire [1:0] d_out,
+    output wire [1:0] d_oe,
+    output wire       rdy,
+    output wire       syn,
+    output wire       blk,
+    output wire [2:0] lum,
+    output wire [3:0] col,
+    output wire [3:0] aud0,
+    output wire [3:0] aud1,
+    input  wire [5:0] inpt
+);
+    // ---------------- bus ----------------
+    wire sel = ~cs[0] & ~cs[3] & cs[1] & cs[2];
+    reg  [5:0] a_l;
+    reg  [7:0] d_l;
+    reg        sel_l, rw_l, phi2_q;
+    always @(posedge clk) begin
+        phi2_q <= phi2;
+        if (phi2) begin
+            a_l <= a; d_l <= d_in; sel_l <= sel; rw_l <= rw;
+        end
+    end
+    wire wr = ~phi2 & phi2_q & sel_l & ~rw_l;
+    wire rd_en = phi2 & rw & sel;
+
+    // ---------------- registers ----------------
+    wire        vsync, refp0, refp1, enam0, enam1, enabl_new, enabl_old;
+    wire        vdelp0, vdelp1, vdelbl, resmp0, resmp1;
+    wire [2:0]  vblank;
+    wire [4:0]  nusiz0, nusiz1, ctrlpf, audf0, audf1;
+    wire [6:0]  colup0, colup1, colupf, colubk;
+    wire [3:0]  pf0, audc0, audc1, audv0, audv1, hmp0, hmp1, hmm0, hmm1, hmbl;
+    wire [7:0]  pf1, pf2, grp0_new, grp0_old, grp1_new, grp1_old;
+    wire        wsync_s, rsync_s, resp0_s, resp1_s, resm0_s, resm1_s, resbl_s, hmove_s, hmclr_s, cxclr_s;
+
+    tia_regs u_regs (
+        .clk(clk), .rst(rst), .wr(wr), .a(a_l), .d(d_l),
+        .vsync(vsync), .vblank(vblank), .nusiz0(nusiz0), .nusiz1(nusiz1),
+        .colup0(colup0), .colup1(colup1), .colupf(colupf), .colubk(colubk),
+        .ctrlpf(ctrlpf), .refp0(refp0), .refp1(refp1), .pf0(pf0), .pf1(pf1), .pf2(pf2),
+        .audc0(audc0), .audc1(audc1), .audf0(audf0), .audf1(audf1), .audv0(audv0), .audv1(audv1),
+        .grp0_new(grp0_new), .grp0_old(grp0_old), .grp1_new(grp1_new), .grp1_old(grp1_old),
+        .enam0(enam0), .enam1(enam1), .enabl_new(enabl_new), .enabl_old(enabl_old),
+        .hmp0(hmp0), .hmp1(hmp1), .hmm0(hmm0), .hmm1(hmm1), .hmbl(hmbl),
+        .vdelp0(vdelp0), .vdelp1(vdelp1), .vdelbl(vdelbl), .resmp0(resmp0), .resmp1(resmp1),
+        .wsync_s(wsync_s), .rsync_s(rsync_s), .resp0_s(resp0_s), .resp1_s(resp1_s),
+        .resm0_s(resm0_s), .resm1_s(resm1_s), .resbl_s(resbl_s),
+        .hmove_s(hmove_s), .hmclr_s(hmclr_s), .cxclr_s(cxclr_s)
+    );
+
+    // ---------------- horizontal timing ----------------
+    wire hphi1, hphi2, ccstep, clkhi_unused, shb, hblank, hsync_unused, cburst_unused;
+    wire cntd, ce_unused, hmove_lat_unused, aphi1, aphi2, cntd_unused;
+    wire [5:0] hq;
+
+    // RSYNC level: the 1-tick strobe held until the Phi0 rise (spec 4.2)
+    reg rsyn_q;
+    wire rsyn = rsync_s | (rsyn_q & ~phi0);
+    always @(posedge clk) rsyn_q <= rst ? 1'b0 : rsyn;
+
+    tia_htime u_htime (
+        .clk(clk), .rst(rst), .rsyn(rsyn), .wsync_s(wsync_s), .hmove_s(hmove_s),
+        .vsync(vsync), .vblank(vblank[0]),
+        .hphi1(hphi1), .hphi2(hphi2), .ccstep(ccstep), .clkhi(clkhi_unused), .q(hq),
+        .shb(shb), .hblank(hblank), .hsync(hsync_unused), .cburst(cburst_unused),
+        .syn(syn), .blk(blk), .rdy(rdy), .aphi1(aphi1), .aphi2(aphi2),
+        .cntd(cntd), .phi0(phi0), .ce(ce_unused), .hmove_lat(hmove_lat_unused)
+    );
+    assign cntd_unused = 1'b0;
+
+    wire hp1t = hphi1 & ccstep;
+    wire hp2t = hphi2 & ccstep;
+
+    // ---------------- HMOVE and object clocks ----------------
+    wire [4:0] ec;
+    wire [3:0] hm_cnt_unused;
+    wire       hm_sec_unused;
+    tia_hmove u_hmove (
+        .clk(clk), .rst(rst), .hphi1(hp1t), .hphi2(hp2t), .hmove_s(hmove_s),
+        .hmp0(hmp0), .hmp1(hmp1), .hmm0(hmm0), .hmm1(hmm1), .hmbl(hmbl),
+        .ec(ec), .cnt(hm_cnt_unused), .sec(hm_sec_unused)
+    );
+
+    wire motck   = ccstep & ~hblank;
+    wire step_p0 = motck | ec[0];
+    wire step_p1 = motck | ec[1];
+    wire step_m0 = motck | ec[2];
+    wire step_m1 = motck | ec[3];
+    wire step_bl = motck | ec[4];
+
+    // ---------------- objects ----------------
+    wire [5:0] q_p0_unused, q_p1_unused, q_m0_unused, q_m1_unused, q_bl_unused;
+    wire sm_p0, sc_p0, sm_p1, sc_p1, sm_m0, sc_m0, sm_m1, sc_m1, sm_bl, sc_bl_unused;
+    tia_objpos u_pos_p0 (.clk(clk), .rst(rst), .step(step_p0), .res(resp0_s), .nusiz(nusiz0[2:0]),
+                         .q(q_p0_unused), .start_main(sm_p0), .start_copy(sc_p0));
+    tia_objpos u_pos_p1 (.clk(clk), .rst(rst), .step(step_p1), .res(resp1_s), .nusiz(nusiz1[2:0]),
+                         .q(q_p1_unused), .start_main(sm_p1), .start_copy(sc_p1));
+    tia_objpos u_pos_m0 (.clk(clk), .rst(rst), .step(step_m0), .res(resm0_s), .nusiz(nusiz0[2:0]),
+                         .q(q_m0_unused), .start_main(sm_m0), .start_copy(sc_m0));
+    tia_objpos u_pos_m1 (.clk(clk), .rst(rst), .step(step_m1), .res(resm1_s), .nusiz(nusiz1[2:0]),
+                         .q(q_m1_unused), .start_main(sm_m1), .start_copy(sc_m1));
+    tia_objpos u_pos_bl (.clk(clk), .rst(rst), .step(step_bl), .res(resbl_s), .nusiz(3'b000),
+                         .q(q_bl_unused), .start_main(sm_bl), .start_copy(sc_bl_unused));
+
+    wire gfx_p0, gfx_p1, gfx_m0, gfx_m1, gfx_bl;
+    tia_pgfx u_gfx_p0 (.clk(clk), .rst(rst), .step(step_p0), .start(sm_p0 | sc_p0), .nusiz(nusiz0[2:0]),
+                       .grp_new(grp0_new), .grp_old(grp0_old), .vdel(vdelp0), .refl(refp0), .gfx(gfx_p0));
+    tia_pgfx u_gfx_p1 (.clk(clk), .rst(rst), .step(step_p1), .start(sm_p1 | sc_p1), .nusiz(nusiz1[2:0]),
+                       .grp_new(grp1_new), .grp_old(grp1_old), .vdel(vdelp1), .refl(refp1), .gfx(gfx_p1));
+    tia_mbgfx u_gfx_m0 (.clk(clk), .rst(rst), .step(step_m0), .start(sm_m0 | sc_m0), .size(nusiz0[4:3]),
+                        .en(enam0 & ~resmp0), .gfx(gfx_m0));
+    tia_mbgfx u_gfx_m1 (.clk(clk), .rst(rst), .step(step_m1), .start(sm_m1 | sc_m1), .size(nusiz1[4:3]),
+                        .en(enam1 & ~resmp1), .gfx(gfx_m1));
+    tia_mbgfx u_gfx_bl (.clk(clk), .rst(rst), .step(step_bl), .start(sm_bl), .size(ctrlpf[4:3]),
+                        .en(vdelbl ? enabl_old : enabl_new), .gfx(gfx_bl));
+
+    // ---------------- playfield ----------------
+    wire rhb, shs_unused, rhs_unused, rcb_unused, lrhb_unused, cnt_unused, end_unused, err_unused;
+    tia_hdec u_hdec (.q(hq), .shs(shs_unused), .rhs(rhs_unused), .rcb(rcb_unused), .rhb(rhb),
+                     .lrhb(lrhb_unused), .cnt(cnt_unused), .end_(end_unused), .err(err_unused));
+
+    reg pf_s1, right_q;
+    wire pf_start_l = pf_s1 & hp2t;
+    wire pf_start_r = cntd & hp2t;
+    wire right      = right_q | pf_start_r;
+    always @(posedge clk) begin
+        if (rst) begin
+            pf_s1   <= 1'b0;
+            right_q <= 1'b0;
+        end else begin
+            if (hp1t) pf_s1 <= rhb;
+            if (shb) right_q <= 1'b0;
+            else if (pf_start_r) right_q <= 1'b1;
+        end
+    end
+
+    wire pf_bit;
+    tia_pf u_pf (.clk(clk), .rst(rst), .step(hp2t), .start(pf_start_l | pf_start_r), .right(right),
+                 .pf_ref(ctrlpf[0]), .pf0(pf0), .pf1(pf1), .pf2(pf2), .pf(pf_bit));
+
+    // ---------------- collisions, inputs, read mux ----------------
+    wire [14:0] cx;
+    tia_cx u_cx (.clk(clk), .rst(rst), .p0(gfx_p0), .p1(gfx_p1), .m0(gfx_m0), .m1(gfx_m1), .bl(gfx_bl),
+                 .pf(pf_bit), .vblank(vblank[0]), .en(ccstep), .cxclr(cxclr_s), .cx(cx));
+
+    wire [5:0] inpt_l;
+    tia_inpt u_inpt (.clk(clk), .rst(rst), .inpt_pin(inpt), .vblank(vblank), .inpt(inpt_l));
+
+    wire [1:0] rd_out, rd_oe;
+    tia_rd u_rd (.clk(clk), .rst(rst), .a(a[3:0]), .cx(cx), .inpt(inpt_l), .d_out(rd_out), .d_oe(rd_oe));
+    assign d_out = rd_out;
+    assign d_oe  = rd_oe & {2{rd_en}};
+
+    // ---------------- audio ----------------
+    wire [4:0] dbg_n0_unused, dbg_n1_unused, dbg_v0_unused, dbg_v1_unused;
+    wire [3:0] dbg_s0_unused, dbg_s1_unused;
+    tia_audio u_aud (.clk(clk), .rst(rst), .aphi1(aphi1), .aphi2(aphi2),
+                     .audc0(audc0), .audc1(audc1), .audf0(audf0), .audf1(audf1), .audv0(audv0), .audv1(audv1),
+                     .aud0(aud0), .aud1(aud1),
+                     .dbg_n0(dbg_n0_unused), .dbg_n1(dbg_n1_unused), .dbg_s0(dbg_s0_unused), .dbg_s1(dbg_s1_unused),
+                     .dbg_v0(dbg_v0_unused), .dbg_v1(dbg_v1_unused));
+
+    // ---------------- priority and colour ----------------
+    tia_prio u_prio (.p0(gfx_p0), .m0(gfx_m0), .p1(gfx_p1), .m1(gfx_m1), .pf(pf_bit), .bl(gfx_bl),
+                     .score(ctrlpf[1]), .pfp(ctrlpf[2]), .right(right), .blk(blk),
+                     .colup0(colup0), .colup1(colup1), .colupf(colupf), .colubk(colubk),
+                     .lum(lum), .col(col));
+
+    // Waiver: block outputs the chip has no use for (debug taps, decodes, test observation points).
+    /* verilator lint_off UNUSEDSIGNAL */
+    wire unused_ok = &{1'b0, clkhi_unused, hsync_unused, cburst_unused, ce_unused, hmove_lat_unused, cntd_unused,
+                       hm_cnt_unused, hm_sec_unused, q_p0_unused, q_p1_unused, q_m0_unused, q_m1_unused, q_bl_unused,
+                       sc_bl_unused, shs_unused, rhs_unused, rcb_unused, lrhb_unused, cnt_unused, end_unused, hmclr_s,
+                       err_unused, dbg_n0_unused, dbg_n1_unused, dbg_s0_unused, dbg_s1_unused, dbg_v0_unused, dbg_v1_unused,
+                       a_l[5:4], d_l};
+    /* verilator lint_on UNUSEDSIGNAL */
+endmodule
+`default_nettype wire
