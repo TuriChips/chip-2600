@@ -1,0 +1,18 @@
+# tia_hmove random run, RTL = rtl/datapath/tia_hmove.v from PR #98 (ada/chip-2600-94 17aff45, incl. the d1 <= sl | hmove_s review fix), 2026-12-01
+dut=rtl hphi=clk seeds=200 seed0=1 clks/seed=6000 total_clks=1200000 strobes=6427 hm_rewrites=39272 ec_clk_highs=320385 oracle_fails=0 seeds_with_diffs=0 diffs=0
+dut=rtl hphi=half seeds=200 seed0=1 clks/seed=6000 total_clks=1200000 strobes=3965 hm_rewrites=39229 ec_clk_highs=383748 oracle_fails=0 seeds_with_diffs=0 diffs=0
+# second HMOVE during a pass allowed ([check] spec 6.6, report only; first 3 of the differing seeds, then totals):
+seed 1: 66 diffs; first at clk 829: ref=(0, 7, 0) dut=(0, 7, 1); stim=[0, 0, 1, 0, 9, 13, 5, 15, 9]
+seed 2: 245 diffs; first at clk 432: ref=(0, 14, 0) dut=(0, 14, 1); stim=[0, 0, 1, 1, 1, 0, 3, 6, 9]
+seed 3: 8 diffs; first at clk 5357: ref=(0, 12, 0) dut=(0, 12, 1); stim=[0, 0, 1, 0, 6, 2, 7, 5, 7]
+dut=rtl hphi=clk seeds=200 seed0=1 clks/seed=6000 total_clks=1200000 strobes=25240 hm_rewrites=39124 ec_clk_highs=626825 oracle_fails=0 seeds_with_diffs=116 diffs=23650 (second HMOVE allowed: [check], reported only)
+# cause of seed 21 clk 11 (the first diff there): a 2nd strobe in the same CLK as HPHI1 while SEC is high. RTL d1 <= sl | hmove_s re-arms (SEC does not clear the strobe); ref/model: SEC wins the tie. Both are readings of the [check] 'SEC clears the latch' for a strobe inside the SEC step.
+# harness self-check: planted bugs in the model, all must differ
+dut=mutant:d7_not_inverted hphi=clk seeds=20 seed0=1 ... oracle_fails=1280 seeds_with_diffs=20 diffs=15711
+dut=mutant:sec_never_clears_latch hphi=clk seeds=20 seed0=1 ... oracle_fails=1280 seeds_with_diffs=20 diffs=105316
+dut=mutant:no_nor2_term hphi=clk seeds=20 seed0=1 ... oracle_fails=1200 seeds_with_diffs=20 diffs=14169
+dut=mutant:preset_15_on_sec hphi=clk seeds=20 seed0=1 ... oracle_fails=1280 seeds_with_diffs=20 diffs=53849
+dut=mutant:match_off_by_one hphi=clk seeds=20 seed0=1 ... oracle_fails=1280 seeds_with_diffs=20 diffs=10701
+dut=mutant:ec_not_gated_by_hphi1 hphi=clk seeds=20 seed0=1 ... oracle_fails=1120 seeds_with_diffs=20 diffs=42527
+dut=mutant:rst_counter_0_nor2_0 hphi=clk seeds=20 seed0=1 ... oracle_fails=106 seeds_with_diffs=20 diffs=5711
+dut=mutant:strobe_latch_set_wins hphi=clk seeds=20 seed0=1 clks/seed=6000 total_clks=120000 strobes=2590 hm_rewrites=5172 ec_clk_highs=64915 oracle_fails=0 seeds_with_diffs=11 diffs=3213 (second HMOVE allowed: [check], reported only)
