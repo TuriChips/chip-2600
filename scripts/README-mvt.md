@@ -30,3 +30,5 @@ Exit status is 0 only if every ROM passed (`--all`: exactly 54 and 27). A ROM is
 
 ## The stub
 `tests/mvt/a2600_stub.sv` is **not the 2600**: no CPU, no TIA. It has the §2.3 ports, writes `$81`–`$83` then `$A5` to `$80`, and draws a made-up 262-line frame. It exists so the runner can be built and dry-run before `a2600` lands; every stub result line says `STUB`. Its log is `logs/mvt-stub.log`: self-tests PASS, screenshots FAIL (it draws no MVT picture), which is the expected outcome. Without `--stub` the runner needs the real RTL (`rtl/files.f` for `TOP=a2600`) and refuses to run until it exists.
+
+Known limit (first real run): the self-test verdict is any 2-clock-stable write of data to the $80 mirror, so a stack push of $A5/$5A to a mirror could false-pass. Check the first real failures by hand.

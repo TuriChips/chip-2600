@@ -20,11 +20,11 @@ for a in "$@"; do case $a in --stub) stub=1;; --all) all=1;; --check) check=1; s
 
 if [ $stub = 1 ]; then SRC=tests/mvt/a2600_stub.sv; BIN=$OUT/stub; TAG="STUB (tests/mvt/a2600_stub.sv, not the 2600)"
 else
-  [ -f rtl/control/a2600.v ] || [ -f rtl/top.v ] || { echo "run_mvt: no a2600 RTL on this branch yet; use --stub for the dry run" >&2; exit 2; }
+  [ -f rtl/files.f ] && grep -rqE '^[[:space:]]*module[[:space:]]+a2600\b' rtl || { echo "run_mvt: no a2600 RTL on this branch yet; use --stub for the dry run" >&2; exit 2; }
   SRC="-f rtl/files.f"; BIN=$OUT/rtl; TAG="RTL"
 fi
 mkdir -p $OUT $LOGD
-if [ ! -x $BIN/Va2600 ] || [ tests/mvt/mvt_main.cpp -nt $BIN/Va2600 ] || [ $stub = 1 -a $SRC -nt $BIN/Va2600 ]; then
+if [ ! -x $BIN/Va2600 ] || [ tests/mvt/mvt_main.cpp -nt $BIN/Va2600 ] || [ $stub = 1 -a $SRC -nt $BIN/Va2600 ] || [ $stub = 0 -a -n "$(find rtl -type f -newer $BIN/Va2600 -print -quit)" ]; then
   verilator --cc --exe --build -O1 -Wno-fatal --top-module a2600 -Mdir $BIN $SRC $PWD/tests/mvt/mvt_main.cpp -o Va2600 >$OUT/build-$(basename $BIN).log 2>&1 \
     || { echo "run_mvt: verilator build failed, see $OUT/build-$(basename $BIN).log" >&2; tail -20 $OUT/build-$(basename $BIN).log >&2; exit 2; }
 fi
