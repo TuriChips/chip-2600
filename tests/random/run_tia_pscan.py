@@ -144,8 +144,10 @@ def run_rtl(seed, rows, nusiz, grp, go, vdel, refp):
     sf, of, vvp = (os.path.join(bd, f"pscan_s{seed}.{e}") for e in ("stim", "out", "vvp"))
     with open(sf, "w") as f:
         for a, sA, sB in rows: f.write("0 %x %x %x %x %x %x %x %x\n" % (a, sA, sB, nusiz, grp, go, vdel, refp))
-    if not os.path.exists(vvp):
-        subprocess.run(["iverilog", "-g2005", "-o", vvp, os.path.join(HERE, "tb_tia_pscan.sv"), os.path.join(ROOT, "rtl", "datapath", "tia_pgfx.v")], check=True)
+    srcs = [os.path.join(HERE, "tb_tia_pscan.sv"), os.path.join(ROOT, "rtl", "datapath", "tia_pgfx.v")]
+    # rebuild when missing or older than either source (a stale netlist can pass falsely)
+    if not os.path.exists(vvp) or os.path.getmtime(vvp) < max(os.path.getmtime(x) for x in srcs):
+        subprocess.run(["iverilog", "-g2005", "-o", vvp] + srcs, check=True)
     subprocess.run(["vvp", "-n", vvp, f"+STIM={sf}", f"+OUT={of}", f"+N={len(rows)}"], check=True, stdout=subprocess.DEVNULL)
     return [0] * 68 + [int(l) for l in open(of)]
 
