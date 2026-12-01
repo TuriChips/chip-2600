@@ -163,3 +163,21 @@ Run: `tests/tia/run_tia.sh` (case `hmove`, `rtl/datapath/tia_hmove.v`, #94). Por
 | §5, §6.6 | After `rst` with no HMOVE: no pulse in 5 lines for HM 0…15 (NOR2 = 1, counter = 15); `rst` in a jam clears it | A, H | written |
 
 Not covered: a second HMOVE during a pass (§6.6 [check]); the interplay of an extra pulse with MOTCK (§6.5); the real HMCLR/HMOVE decode (`tia_regs`); a strobe pulse longer than one CLK; HMxx writes at other write-cycle phases than CLK 3k. The jam value 57 per line is counted from CLK 228 on; the ripple counter's `cnt` is not asserted.
+
+## TIA audio (`tb/tia/tb_audio.sv`, spec §6.10, §8.2 T10, §5 audio reset, chip-2600#110)
+Run: `heavy tests/tia/run_tia.sh` (runs `audio` on `rtl/datapath/tia_audio_ch.v`; `AUDIO_ONLY=BD` runs only those sections). About 5.5 minutes in Icarus. **Block under test: one channel, `tia_audio_ch`** (`tia_audio` has two). Ports `clk rst aphi1 aphi2 audf audc audv aud` (agreed by the RTL header); the AΦ levels come from the testbench. Expected values come from an event model in the bench written from the §6.10 equations (n1 ← …, Q-step enable, s6 ← NOT P), the "Timing" bullets and the "After an RSYNC" rule. Cross-checks: the model's per-CLK output equals `audio_sim.py`'s `Channel` for all 18 section-A runs I hashed (`logs/tia-tb-audio-hash-xcheck.log`, script `tests/tia/selfcheck/audio_hash_xcheck.py`), and the bench passes the scratch model `tests/tia/selfcheck/audio.v` and fails 8 mutants (`logs/tia-tb-audio-selfcheck.log`) (`tests/tia/selfcheck/run_audio.sh`). **Run on Ada's RTL (`tia_audio_ch`, #109): PASS, 12064 of 12064 checks, `logs/tia-tb-audio-rtl.log`.** The first line after `rst` has no AΦ1 (SHB = 0, Beru #110), so the bench does not drive the CLK 4 pulse of line 0; with F = 0/1 the first match comes after the divider wraps (~17 lines), so run length has +20 lines.
+
+| Spec | Behaviour | Test | Status |
+|------|-----------|------|--------|
+| §6.10, §8.2 | All 16 AUDC × AUDF 0/1/31, 2 SPG poly periods + 64 lead-in steps from `rst`, AUDC/AUDF/AUDV written in cycle 0; every CLK compared with the model | A "AUDC=… AUDF=…" | written |
+| §6.10 closure | The output bit stream (one sample per noise-clock step) has exactly the SPG p.43 period: 1 (codes 0, 11, constant 1), 15, 465 (2, 3), 2 (4, 5), 31 (6, 7, 9, 10), 511, 6 (12, 13), 93 (14, 15) | A (period check) | written |
+| §6.10 timing | The output changes only at CLK 40/152 of a line (plain lines, V constant), the Q chain not one CLK earlier or later | A (edge check + per-CLK compare at posedge+1 and pre-edge) | written |
+| §6.10 | AUDF lowered below the running count (31→0, 31→3, 16→0, 16→3) and raised (3→31, 0→31): wraps through 31, matches at F; 3 write times, all 16 codes | B | written |
+| §6.10 | AUDC written (all 16 × 16 old/new, AUDF 0 and 1) and AUDF written (6 old/new pairs × 16 codes; 31 → the divider's current value ±3) at c = 0, 1, 2, 12, 13, 22, 23, 24, 25, 26, 48, 49. c = 1, 25 are inside AΦ1, 12, 49 inside AΦ2 | C | written |
+| §6.10 [check] | Write at c = 11 (CLK 36, the AΦ2 rise) | not asserted | **skipped** |
+| §6.10, D5 | AUDV written in every write cycle for 12 lines (random value), `aud` follows at once, 16 codes × AUDF 0/1 | D | written |
+| §6.10 After an RSYNC | RSYNC in write cycle c = 0…75 (except 23, 47), 16 codes × AUDF 0/1/31, 3 or 4 warm-up lines (14–16 for AUDF 31); lost AΦ2, doubled AΦ1 (also a stretched one, driven as two pulses), new line's AΦ1 at origin + 4 | E | written |
+| §6.10 [check] | RSYNC at c = 23, 47 (the Φ2 fall coincides with the LRHB/CNT decode edge) | not asserted | **skipped** |
+| §5 | `rst` in the middle of a run returns the audio nodes to the reset state (the §5 Decision; the held TΦ1 samples are what registers = 0 give) | F | written |
+
+Not covered: the real top's waveform for a stretched AΦ1 (c = 0, 24) is driven as two pulses; the §6.10 [check] on the Q-box clock edge; the AUDF inter-cell wiring (behaviour is pinned by SPG p.42 and the A runs). The modes 6, 7, 14, 15 have two cycles in hardware; the model's one follows from §5 and the first AUDC write (here cycle 0, before the first AΦ1).

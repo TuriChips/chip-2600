@@ -6,7 +6,7 @@ cd "$(git rev-parse --show-toplevel)"; mkdir -p build logs; rc=0; L=logs/tia-tb-
 run() { # name tb sources...
   n=$1; tb=$2; shift 2
   iverilog -g2012 -o build/$n.vvp "$tb" "$@" >>"$L" 2>&1 || { echo "$n: COMPILE FAIL" | tee -a "$L"; rc=1; return; }
-  out=$(vvp -n build/$n.vvp); echo "== $n"; echo "$out" | grep -vE 'finish' >>"$L"
+  out=$(vvp -n build/$n.vvp ${AUDIO_ONLY:+$( [ $n = audio ] && echo +only=$AUDIO_ONLY )}); echo "== $n"; echo "$out" | grep -vE 'finish' >>"$L"
   echo "$n: $(echo "$out" | grep -E '^(PASS|FAIL:)')" | tee -a "$L"; echo "$out" | grep -q '^PASS' || rc=1; }
 run poly tb/tia/tb_poly.sv rtl/datapath/tia_poly6.v rtl/datapath/tia_objdec.v rtl/control/tia_hdec.v
 run regs tb/tia/tb_regs.sv rtl/control/tia_regs.v
@@ -17,5 +17,7 @@ if [ -f rtl/datapath/tia_mbgfx.v ]; then run mbgfx tb/tia/tb_mbgfx.sv rtl/datapa
 if [ -f rtl/control/tia_prio.v ]; then run prio tb/tia/tb_prio.sv rtl/control/tia_prio.v; else echo "prio: SKIPPED (rtl/control/tia_prio.v not merged, chip-2600#61)" | tee -a "$L"; fi
 if [ -f rtl/datapath/tia_objpos.v ]; then run objpos tb/tia/tb_objpos.sv rtl/datapath/tia_objpos.v rtl/datapath/tia_poly6.v rtl/datapath/tia_objdec.v; else echo "objpos: SKIPPED (rtl/datapath/tia_objpos.v not merged)" | tee -a "$L"; fi
 if [ -f rtl/datapath/tia_hmove.v ]; then run hmove tb/tia/tb_hmove.sv rtl/datapath/tia_hmove.v; else echo "hmove: SKIPPED (rtl/datapath/tia_hmove.v not merged, chip-2600#94)" | tee -a "$L"; fi
+# T10 audio: about 5.5 minutes (Icarus), so run the whole script through `heavy`. Sections: AUDIO_ONLY=ACE etc. (A modes, B AUDF change, C writes in pulses, D AUDV, E RSYNC, F rst).
+if [ -f rtl/datapath/tia_audio_ch.v ]; then run audio tb/tia/tb_audio.sv rtl/datapath/tia_audio_ch.v; else echo "audio: SKIPPED (rtl/datapath/tia_audio_ch.v not merged, chip-2600#109)" | tee -a "$L"; fi
 [ $rc -eq 0 ] && echo "tia: ALL PASS" | tee -a "$L" || echo "tia: FAILURES" | tee -a "$L"
 exit $rc
