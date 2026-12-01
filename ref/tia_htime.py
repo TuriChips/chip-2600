@@ -19,9 +19,9 @@ State (spec 4.1/4.2, every cell HPHI1-in / HPHI2-out):
   boxes  : D1 / D2 / DL sample their decode in HPHI1 and change their output in HPHI2 (4 CLK per box, spec 4.1 table).
            HB DL: S = RHB&~hml | LRHB&hml, R = SHB (acts at once).   HS DL: S = SHS, R = D1(RHS).
            CB DL: S = RCB, R = D1(RHS).   AP1 = D2(SHB, LRHB).   AP2 = D2(RHS, CNT).   CNTD = D1(CNT).
-  hml    : HMOVE blank latch (6.6): set by the HMOVE strobe, cleared at each counter-reset tick (SHB start); the strobe wins a same-tick tie
-           and stays set through the rest of SHB's CLK 0-4 ([check]: the spec does not say; with the real 3-half strobe window at c = 0 it ends up set either way).
-  wl     : WSYNC latch (6.3): set by the WSYNC strobe, released by SHB (RDY lead time [check]; SHB wins a tie: [check]).
+  hml    : HMOVE blank latch (6.6): S = SEC (strobe latch -> D1 -> SEC), R = SHB, stepped at each HPHI2 edge, SEC wins (spec 6.6, #104)
+           The strobe is never applied to the latch directly (the old model did, and put c = 74/75 on the wrong line).
+  wl     : WSYNC latch (6.3): set by the WSYNC strobe, released by SHB; the strobe window is modelled per half, so c = 75 (all inside SHB) is ignored and c = 0 sets in its last half (full line), spec 6.3.
 
 Inputs (all levels sampled at this half): rst, wsync, rsync, hmove (write-strobe windows: high for the 3 halves in which Phi2 is
 low after a write's Phi2 fall, i.e. h = 6c + 6 .. 6c + 8 from the line origin for a write in CPU cycle c, spec 4.2), vsync
@@ -63,6 +63,7 @@ for _c, _s in ((4, SHS), (8, RHS), (12, RCB), (16, RHB), (18, LRHB), (36, CNT), 
 
 
 class TiaHtime:
+    SEC_WINS = True            # blank latch tie SEC & SHB: set (spec 6.6, MVT hmove-line-end); False only for the harness self-check
     SYN_MODE = 'or'            # [check] spec 6.2: 'or' | 'xor' | 'and'
 
     def __init__(self, ring0=(0, 0), div0=(0, 0, 0, 0)):
@@ -79,6 +80,7 @@ class TiaHtime:
         self.s_hb = self.s_hs = self.s_cb = self.s_rhs = self.s_a1 = self.s_a2 = self.s_cn = 0
         self.vis = self.hs = self.cb = self.d1rhs = self.a1 = self.a2 = self.cntd = 0
         self.hml = self.wl = 0
+        self.hsl = self.hd1 = self.sec = 0      # HMOVE strobe latch, its D1 master (HPHI1) and SEC (HPHI2 output), spec 6.6
         self.was_h2 = 0
         self.res = 0           # 1 in the halves where RESPHI0 fires (internal, not an output)
         self.h = 1             # the reset tick is half 0 (CLK = 1); the next step() is half 1 (CLK = 0)
@@ -144,10 +146,21 @@ class TiaHtime:
             self.cb = int((self.s_cb or self.cb) and not self.d1rhs)
             self.vis = int((self.s_hb or self.vis) and not self.shb)
             self.a1, self.a2, self.cntd = self.s_a1, self.s_a2, self.s_cn
-        if res:
-            self.hml = 0                  # cleared on each counter-reset tick (SHB start, spec 6.6: "cleared by SHB")
-        if hmove:
-            self.hml = 1                  # a strobe in the same tick wins, and a strobe inside SHB's CLK 0-4 (c = 0) sets: [check] tie-break
+        # HMOVE (spec 6.6): strobe latch -> D1 (HPHI1 in, HPHI2 out) = SEC; SEC clears the strobe latch.  Blank latch S = SEC, R = SHB,
+        # stepped at each HPHI2 edge, SEC in the new step wins (so c = 74 and 75 set it for the NEXT line, c <= 19 for this one).
+        if h2:
+            self.sec = self.hd1
+        if self.sec:
+            self.hsl = 0
+        elif hmove:
+            self.hsl = 1
+        if h1:
+            self.hd1 = self.hsl
+        if first2:
+            if self.sec and (self.SEC_WINS or not self.shb):
+                self.hml = 1
+            elif self.shb:
+                self.hml = 0
         if self.shb:
             self.wl = 0                   # WSYNC released at SHB, which clears at once; a write while SHB is high is ignored [check]
         elif wsync:

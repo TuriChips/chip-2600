@@ -28,3 +28,25 @@ dut=mutant:syn_and seeds=20 ... structural_fails=0 seeds_with_diffs=20 diffs=115
 dut=mutant:aphi1_no_lrhb seeds=20 ... structural_fails=0 seeds_with_diffs=20 diffs=4442 by_signal={'aphi1': 4442}
 dut=mutant:blk_ignores_vblank seeds=20 ... structural_fails=0 seeds_with_diffs=20 diffs=61088 by_signal={'blk': 61088}
 dut=mutant:count_58 seeds=20 ... structural_fails=3 seeds_with_diffs=18 diffs=272756 by_signal={'phi0': 57263, 'shb': 4977, 'hblank': 23539, 'hsync': 11826, 'syn': 5709, 'blk': 11644, 'rdy': 14354, 'aphi1': 8921, 'aphi2': 8029, 'cntd': 3587, 'q': 110596, 'hmove_lat': 12311}
+
+# chip-2600#106: model and harness aligned with spec #104 (HMOVE blank latch S = SEC R = SHB, WSYNC c = 0 / 75, directed c = 0..75). Rerun on main e9418f2 RTL.
+$ run_tia_htime.py --dut rtl --seeds 100 --strobe 1 --pulse-pos 2 --rsync-level
+directed cases=152 (HMOVE and WSYNC, c = 0..75) failures=0 diffs_vs_ref=0
+dut=rtl seeds=100 seed0=1 halves/seed=12000 total_halves=1200000 strobe=1 overlap=False writes wsync/rsync/hmove=28276/3019/20127 vsync+vblank_toggles=115145 SHB_rises=4466 structural_fails=0 seeds_with_diffs=0 diffs=0 by_signal={}
+$ run_tia_htime.py --dut rtl --seeds 100 --strobe 3 --rsync-level --poweron
+directed cases=152 (HMOVE and WSYNC, c = 0..75) failures=0 diffs_vs_ref=0
+dut=rtl seeds=100 seed0=1 halves/seed=12000 total_halves=1200000 strobe=3 overlap=False writes wsync/rsync/hmove=28403/3067/20157 vsync+vblank_toggles=114987 SHB_rises=4502 structural_fails=0 seeds_with_diffs=0 diffs=0 by_signal={}
+# --hmove-gap 0 (HMOVE writes closer than 3 CPU cycles, not reachable from a 6502): RTL differs from model/spec
+seed 27: 40 diffs; first at half 5611 on hmove_lat: ref=(0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1) dut=(0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0); stim=[0, 0, 0, 0, 0, 0]
+dut=rtl seeds=30 seed0=1 halves/seed=12000 total_halves=360000 strobe=3 overlap=False writes wsync/rsync/hmove=9323/838/9332 vsync+vblank_toggles=34918 SHB_rises=1289 structural_fails=0 seeds_with_diffs=6 diffs=148 by_signal={'hmove_lat': 148}
+# harness self-check: planted model bugs, 20 seeds each, all must fail
+directed cases=152 (HMOVE and WSYNC, c = 0..75) failures=2 diffs_vs_ref=596
+dut=mutant:hml_strobe_direct seeds=20 seed0=1 halves/seed=12000 total_halves=240000 strobe=3 overlap=False writes wsync/rsync/hmove=5572/617/3986 vsync+vblank_toggles=23370 SHB_rises=896 structural_fa
+directed cases=152 (HMOVE and WSYNC, c = 0..75) failures=1 diffs_vs_ref=488
+dut=mutant:hml_shb_wins seeds=20 seed0=1 halves/seed=12000 total_halves=240000 strobe=3 overlap=False writes wsync/rsync/hmove=5572/617/3986 vsync+vblank_toggles=23370 SHB_rises=896 structural_fails=0
+directed cases=152 (HMOVE and WSYNC, c = 0..75) failures=2 diffs_vs_ref=5
+dut=mutant:wsync_ignores_shb seeds=20 seed0=1 halves/seed=12000 total_halves=240000 strobe=3 overlap=False writes wsync/rsync/hmove=5572/617/3986 vsync+vblank_toggles=23370 SHB_rises=896 structural_fa
+directed cases=152 (HMOVE and WSYNC, c = 0..75) failures=22 diffs_vs_ref=18184
+dut=mutant:no_hmove_comb seeds=20 seed0=1 halves/seed=12000 total_halves=240000 strobe=3 overlap=False writes wsync/rsync/hmove=5572/617/3986 vsync+vblank_toggles=23370 SHB_rises=896 structural_fails=
+directed cases=152 (HMOVE and WSYNC, c = 0..75) failures=75 diffs_vs_ref=102600
+dut=mutant:wsync_never_released seeds=20 seed0=1 halves/seed=12000 total_halves=240000 strobe=3 overlap=False writes wsync/rsync/hmove=5572/617/3986 vsync+vblank_toggles=23370 SHB_rises=896 structural
