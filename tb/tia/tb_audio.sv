@@ -273,6 +273,7 @@ module tb_audio;
 
     end
     $display("%0d scenario runs", total_runs);
+    nchk++;
     if (npre) fail($sformatf("pre-edge: %0d CLK", npre));
     if (errs == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", errs, nchk);
     $finish;
