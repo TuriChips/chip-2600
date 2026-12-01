@@ -1,0 +1,7 @@
+rule=all cases=5760 (HMOVE c in 0,2,6,10,14,19 x HM x RES c 10..69) with a pulse in W: 401
+oracle/model failures: 0 []
+rules differ in 159 cases, only for RES c mod 4 = [2] (the unsettled [check] cases, spec 6.5)
+examples (HMOVE c, HM, RES c, adv_total 'first', 'all'): [(0, 0, 10, 155, 154), (0, 1, 10, 156, 155), (0, 1, 14, 153, 152)]
+c = 5 reference case (MVT hmove-reset-merge): pulse lost under both rules = True
+mutant pulse_beats_res  caught
+mutant res_3c3_only     caught
