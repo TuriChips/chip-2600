@@ -13,14 +13,14 @@ def trace(code, F, lines):
         for c in range(228):
             if ln == 0 and c == 3: ch.audc, ch.audf = code, F
             for t, k in A.LINE_EVENTS:
-                if t == c:
+                if t == c and not (ln == 0 and c == 4):   # no AΦ1 in the first line after rst (SHB = 0, Beru #110)
                     before = ch.s[3]; ch.event(k)
                     if k == 'A2': hold, until = before, c + 4
             tr.append(hold if c < until else ch.s[3])
         until -= 228
     return tr
 for code, F in [(0, 0), (0, 1), (0, 31)] + [(c, 0) for c in range(1, 16)]:
-    steps = 2 * spg(code) + 64; nl = (steps * (F + 1) + 1) // 2 + 3
+    steps = 2 * spg(code) + 64; nl = (steps * (F + 1) + 1) // 2 + 20
     hv = 0x811c9dc5
     for b in trace(code, F, nl): hv = ((hv ^ (11 if b else 0)) * 0x01000193) & 0xffffffff
     print("hash A code %d F %d: %08x" % (code, F, hv))

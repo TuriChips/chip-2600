@@ -18,6 +18,6 @@ if [ -f rtl/control/tia_prio.v ]; then run prio tb/tia/tb_prio.sv rtl/control/ti
 if [ -f rtl/datapath/tia_objpos.v ]; then run objpos tb/tia/tb_objpos.sv rtl/datapath/tia_objpos.v rtl/datapath/tia_poly6.v rtl/datapath/tia_objdec.v; else echo "objpos: SKIPPED (rtl/datapath/tia_objpos.v not merged)" | tee -a "$L"; fi
 if [ -f rtl/datapath/tia_hmove.v ]; then run hmove tb/tia/tb_hmove.sv rtl/datapath/tia_hmove.v; else echo "hmove: SKIPPED (rtl/datapath/tia_hmove.v not merged, chip-2600#94)" | tee -a "$L"; fi
 # T10 audio: about 5.5 minutes (Icarus), so run the whole script through `heavy`. Sections: AUDIO_ONLY=ACE etc. (A modes, B AUDF change, C writes in pulses, D AUDV, E RSYNC, F rst).
-if [ -f rtl/datapath/tia_audio.v ]; then run audio tb/tia/tb_audio.sv rtl/datapath/tia_audio.v; else echo "audio: SKIPPED (rtl/datapath/tia_audio.v not merged, chip-2600#109)" | tee -a "$L"; fi
+if [ -f rtl/datapath/tia_audio_ch.v ]; then run audio tb/tia/tb_audio.sv rtl/datapath/tia_audio_ch.v; else echo "audio: SKIPPED (rtl/datapath/tia_audio_ch.v not merged, chip-2600#109)" | tee -a "$L"; fi
 [ $rc -eq 0 ] && echo "tia: ALL PASS" | tee -a "$L" || echo "tia: FAILURES" | tee -a "$L"
 exit $rc

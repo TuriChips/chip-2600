@@ -2,8 +2,9 @@
 // Expected values come from the spec only: the closed-form equations of 6.10 "Feedback", its "Timing" and "After an RSYNC" rules, and the SPG p.43 mode
 // periods it lists. Nothing is read from the RTL, ref/ or audio_sim.py. The checks below are an event model written here from those equations.
 //
-// Interface proposed for the block (Ada, #109; the spec does not fix port names):
-//   tia_audio(clk, rst, aphi1, aphi2, audf[4:0], audc[3:0], audv[3:0], aud[3:0])
+// Block under test: one channel, tia_audio_ch (Ada, #109; tia_audio = two of them). First line after rst has no AΦ1 (SHB = 0 after reset, Beru #110), so its CLK 4 pulse is not driven.
+// Ports:
+//   tia_audio_ch(clk, rst, aphi1, aphi2, audf[4:0], audc[3:0], audv[3:0], aud[3:0])
 //   clk    one CLK colour clock per cycle (the spec's "CLK" index).  rst: synchronous, 1 = the section 5 state.
 //   aphi1/aphi2  the audio clock levels from the HSync decode: aphi1 high for CLK 4..7 and 76..79 of the line, aphi2 for CLK 36..39 and 148..151
 //                (spec: "high CLK 4-8", i.e. the pulse ends at the edge into CLK 8).  Driven by the testbench, also through RSYNC lines.
@@ -19,7 +20,7 @@
 module tb_audio;
   logic clk = 0, rst = 0, aphi1 = 0, aphi2 = 0;
   logic [4:0] audf = 0; logic [3:0] audc = 0, audv = 0; wire [3:0] aud;
-  tia_audio dut (.clk(clk), .rst(rst), .aphi1(aphi1), .aphi2(aphi2), .audf(audf), .audc(audc), .audv(audv), .aud(aud));
+  tia_audio_ch dut (.clk(clk), .rst(rst), .aphi1(aphi1), .aphi2(aphi2), .audf(audf), .audc(audc), .audv(audv), .aud(aud));
   always #5 clk = ~clk;
 
   int errs = 0, nchk = 0;
@@ -88,7 +89,7 @@ module tb_audio;
     int c; int tt [4]; tt[0] = 4; tt[1] = 36; tt[2] = 76; tt[3] = 148;
     c = -1; for (int i = 0; i < rs_l.size(); i++) if (rs_l[i] == gl) c = rs_w[i];
     for (int i = 0; i < 4; i++)
-      if (c < 0 || tt[i] - 4 <= 3*c + 3) begin ev_t.push_back(gorg + tt[i]); ev_k.push_back((i % 2) + 1); end
+      if ((gl == 0 && i == 0) ? 0 : (c < 0 || tt[i] - 4 <= 3*c + 3)) begin ev_t.push_back(gorg + tt[i]); ev_k.push_back((i % 2) + 1); end
     gorg += (c < 0) ? 228 : 3*c + 6;
     gl++;
   endtask
@@ -172,7 +173,7 @@ module tb_audio;
     for (int code = 0; code < 16; code++) for (int fi = 0; fi < 3; fi++) begin
       F = (fi == 0) ? 0 : (fi == 1) ? 1 : 31;
       P = spg_period(code); steps = 2*P + 64;
-      nl = (steps * (F + 1) + 1) / 2 + 3;
+      nl = (steps * (F + 1) + 1) / 2 + 20;  // +20: after rst the first AΦ2 has no AΦ1, v runs ahead, and F = 0/1 first matches after the wrap (~17 lines, Beru)
       clear_sched(); wrc(0, 0, 0, F); wrc(0, 0, 1, code); wrc(0, 0, 2, 11);
       seqrec = 1; seq.delete();
       run($sformatf("A AUDC=%0d AUDF=%0d", code, F), nl * 228, 1);

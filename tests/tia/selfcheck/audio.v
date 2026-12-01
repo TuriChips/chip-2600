@@ -1,6 +1,6 @@
 // Scratch model of tia_audio for the T10 self-check (tests/tia/selfcheck/run_audio.sh), written from the spec 6.10 closed-form equations with the
 // port convention of tb/tia/tb_audio.sv. Not the RTL, not a design: it only shows that the bench passes a correct block and fails the mutants.
-module tia_audio(input clk, input rst, input aphi1, input aphi2, input [4:0] audf, input [3:0] audc, input [3:0] audv, output [3:0] aud);
+module tia_audio_ch(input clk, input rst, input aphi1, input aphi2, input [4:0] audf, input [3:0] audc, input [3:0] audv, output [3:0] aud);
   reg a1p, a2p; reg [4:0] n; reg [3:0] s; reg [4:0] v; reg x1, x2, sn1, sn5, sen;
   wire c0=audc[0], c1=audc[1];
   wire t = (audc[1:0]==0) ? s[3] : n[2];

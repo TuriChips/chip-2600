@@ -1,10 +1,10 @@
 unmutated audio model (sections A-F): PASS
-mutant AUDC for the Q step taken at AΦ1 end, not at AΦ2 end (write in AΦ2 missed) (section C): FAIL: 86 of 8064 checks
-mutant Q chain shows one CLK late (section B): FAIL: 216 of 288 checks
-mutant AUDF/AUDC sampled at the AΦ1 rise, not its end (write in AΦ1 missed) (section C): FAIL: 402 of 8064 checks
-mutant Q6 polarity inverted (section B): FAIL: 228 of 288 checks
-mutant AUDV one CLK late (two flops) (section D): FAIL: 24 of 32 checks
-mutant Q chain steps iff G2 = 1 (section B): FAIL: 270 of 288 checks
-mutant divider reload instead of reset (v <- F) (section B): FAIL: 179 of 288 checks
-mutant a doubled AΦ1 acts as a pair (step lost-AΦ2 pairs) (section E): FAIL: 743 of 3552 checks
+mutant AUDC for the Q step taken at AΦ1 end, not at AΦ2 end (write in AΦ2 missed) (section C): FAIL: 27 of 8064 checks
+mutant Q chain shows one CLK late (section B): FAIL: 180 of 288 checks
+mutant AUDF/AUDC sampled at the AΦ1 rise, not its end (write in AΦ1 missed) (section C): FAIL: 138 of 8064 checks
+mutant Q6 polarity inverted (section B): FAIL: 192 of 288 checks
+mutant AUDV one CLK late (two flops) (section D): FAIL: 12 of 32 checks
+mutant Q chain steps iff G2 = 1 (section B): FAIL: 222 of 288 checks
+mutant divider reload instead of reset (v <- F) (section B): FAIL: 182 of 288 checks
+mutant a doubled AΦ1 acts as a pair (step lost-AΦ2 pairs) (section E): FAIL: 304 of 3552 checks
 audio selfcheck: ALL AS EXPECTED
