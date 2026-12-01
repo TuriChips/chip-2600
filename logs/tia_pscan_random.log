@@ -1,0 +1,7 @@
+1x random: lines=2000 differences_vs_oracle=0 (lines where reading A would differ from this rule: 559 [check], not failing)
+example: {181: [6, 8, 9, 11, 13], 129: [6, 13]} want {181: [6, 8, 9, 11, 13], 129: [6, 13]} ; reading A gives {181: [6, 7, 9, 10, 12, 14], 129: [6, 7, 14]}
+cells (1x/2x/4x, every pulse position): 0 errors
+mutant reading_A: caught
+mutant defer_taken_too: caught
+mutant consumed_taken: caught
+PASS
