@@ -186,13 +186,13 @@ module tb_top;
         if (first_bit_x0 >= 0 && xx == first_bit_x0 && pl[xx + 8]) e = st[xx + 8];
         if (lit(line, xx) !== e) bad = bad + 1;
         // C6 inside the same scene: the odd tick equals the even tick
-        if (r_lum[ptick(line, xx) + OFF] !== r_lum[ptick(line, xx) + OFF + 1] || r_col[ptick(line, xx) + OFF] !== r_col[ptick(line, xx) + OFF + 1]) bad = bad + 1000;
+        if (r_lum[ptick(line, xx) + OFF] !== r_lum[ptick(line, xx) + OFF + 1] || r_col[ptick(line, xx) + OFF] !== r_col[ptick(line, xx) + OFF + 1]) bad = bad + 1000000;
       end
       nchk = nchk + 1;
       if (bad != 0) begin
         fails = fails + 1;
         if (fails <= 80) begin
-          $display("FAIL: %0s line %0d (a=%0d b=%0d) %0d pixel(s) differ; lit now:", tag, line, ctx1, ctx2, bad);
+          $display("FAIL: %0s line %0d (a=%0d b=%0d) %0d pixel(s) differ, %0d C6 mismatch(es); lit now:", tag, line, ctx1, ctx2, bad % 1000000, bad / 1000000);
           $write("   got ");
           for (xx = 0; xx < 160; xx = xx + 1) if (lit(line, xx)) $write("%0d ", xx);
           $write("\n   exp ");
@@ -458,7 +458,8 @@ module tb_top;
           W(8, A_GRP0, cur); W(9, A_HMP0, 8'h90); W(cres, A_RESP0, 8'h00); W(76 + cmv, A_HMOVE, 8'h00);
           run_scene(3 * 456);
           clear_sets; for (k2 = 0; k2 < 8; k2 = k2 + 1) st[x0 + k2 + 8] = cur[7 - k2]; pl[xe0 + 8] = 1;
-          check_row(1, (xe0 >= x0) ? x0 : -1, "T6P player line 1", cmv, x0);
+          // x_e == x0 (pulse on the first pixel) is not asserted: spec 6.5 "0 in n+1" vs "consumed" is open, chip-2600#136
+          if (xe0 != x0) check_row(1, -1, "T6P player line 1", cmv, x0);
           clear_sets; for (k2 = 0; k2 < 8; k2 = k2 + 1) st[x0 + k2 + 8] = cur[7 - k2];
           check_row(2, -1, "T6P player line 2 (net zero)", cmv, x0);
           nsc = nsc + 1;
