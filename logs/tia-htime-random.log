@@ -1,0 +1,30 @@
+# tia_htime random run vs ref/tia_htime.py. RTL = rtl/control/tia_htime.v from PR #93 (zura/chip-2600-93 c95e078), 2026-12-01
+# RTL files: tia_htime.v tia_hdec.v tia_poly6.v (main). 200 seeds x 12000 halves (= 26 lines) per config.
+## --strobe 1 --pulse-pos 2 --rsync-level
+dut=rtl seeds=200 seed0=1 halves/seed=12000 total_halves=2400000 strobe=1 overlap=False writes wsync/rsync/hmove=55387/7226/55503 vsync+vblank_toggles=230537 SHB_rises=9841 structural_fails=0 seeds_with_diffs=0 diffs=0 by_signal={}
+## --strobe 1 --pulse-pos 2 --rsync-level --poweron
+seed 142: 118 diffs; first at half 9736 on shb: ref=(0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0) dut=(0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1, 1, 0); stim=[0, 0, 0, 0, 1, 1]
+dut=rtl seeds=200 seed0=1 halves/seed=12000 total_halves=2400000 strobe=1 overlap=False writes wsync/rsync/hmove=55696/7257/55392 vsync+vblank_toggles=230569 SHB_rises=9902 structural_fails=0 seeds_with_diffs=1 diffs=118 by_signal={'phi0': 36, 'shb': 8, 'hsync': 8, 'syn': 4, 'aphi1': 8, 'q': 54}
+## --strobe 1 --pulse-pos 0 --rsync-level
+dut=rtl seeds=200 seed0=1 halves/seed=12000 total_halves=2400000 strobe=1 overlap=False writes wsync/rsync/hmove=55388/7226/55510 vsync+vblank_toggles=230537 SHB_rises=9841 structural_fails=0 seeds_with_diffs=0 diffs=0 by_signal={}
+## --strobe 3 --rsync-level
+dut=rtl seeds=200 seed0=1 halves/seed=12000 total_halves=2400000 strobe=3 overlap=False writes wsync/rsync/hmove=55386/7226/55506 vsync+vblank_toggles=230537 SHB_rises=9841 structural_fails=0 seeds_with_diffs=0 diffs=0 by_signal={}
+## --strobe 1 --pulse-pos 2 --rsync-level --overlap --poweron
+seed 88: 103 diffs; first at half 296 on hmove_lat: ref=(0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0) dut=(0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1); stim=[0, 0, 0, 0, 1, 0]
+seed 142: 118 diffs; first at half 9736 on shb: ref=(0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0) dut=(0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1, 1, 0); stim=[0, 0, 0, 0, 1, 1]
+seed 167: 25 diffs; first at half 452 on hmove_lat: ref=(0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0) dut=(0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1); stim=[0, 0, 0, 0, 0, 1]
+seed 193: 55 diffs; first at half 436 on hmove_lat: ref=(0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0) dut=(0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1); stim=[0, 0, 0, 0, 0, 0]
+dut=rtl seeds=200 seed0=1 halves/seed=12000 total_halves=2400000 strobe=1 overlap=True writes wsync/rsync/hmove=57392/7671/57152 vsync+vblank_toggles=230569 SHB_rises=9875 structural_fails=0 seeds_with_diffs=4 diffs=301 by_signal={'phi0': 36, 'shb': 8, 'hsync': 8, 'syn': 4, 'aphi1': 8, 'q': 54, 'hmove_lat': 183}
+# The 4 differing seeds above are the SHB-overlap cases that are excluded by default (spec silent, filed as a [check] tie-break question):
+#  seeds 88, 167, 193: HMOVE strobe whose tick coincides with the counter-reset tick (c = 75). Model: SHB clears the HMOVE latch over both RESPHI0 halves; RTL: the strobe wins and the latch is cleared only on the first reset tick, so hmove_lat (and, one line later, the comb) differ.
+#  seed 142: rst in the middle of an RSYN level window leaves a 1-tick RSYN right after reset. Model: RSYNL set in that tick, the HPHI1 sample sees it and the counter resets; RTL: RSYNL is one tick behind, the sample is missed, the counter steps instead. Not reachable without a reset inside a strobe window.
+# harness self-check: planted bugs in the model, 20 seeds each, every one must differ
+dut=mutant:ring_steps_odd seeds=20 ... structural_fails=10 seeds_with_diffs=20 diffs=838305 by_signal={'phi0': 119797, 'hphi1': 59877, 'hphi2': 119045, 'shb': 8494, 'hblank': 81121, 'hsync': 50103, 'syn': 25959, 'blk': 41412, 'rdy': 25563, 'aphi1': 21159, 'aphi2': 18416, 'cntd': 7067, 'q': 235808, 'hmove_lat': 24484}
+dut=mutant:no_hmove_comb seeds=20 ... structural_fails=0 seeds_with_diffs=20 diffs=190976 by_signal={'hblank': 7477, 'blk': 3560, 'hmove_lat': 179939}
+dut=mutant:rsync_ignored seeds=20 ... structural_fails=0 seeds_with_diffs=13 diffs=495825 by_signal={'hphi1': 55102, 'hphi2': 54196, 'shb': 8118, 'hblank': 71847, 'hsync': 28262, 'syn': 14373, 'blk': 35678, 'rdy': 36250, 'aphi1': 12564, 'aphi2': 9658, 'cntd': 3875, 'q': 131871, 'hmove_lat': 34031}
+dut=mutant:wsync_never_released seeds=20 ... structural_fails=0 seeds_with_diffs=20 diffs=48337 by_signal={'rdy': 48337}
+dut=mutant:end_no_reset seeds=20 ... structural_fails=1 seeds_with_diffs=18 diffs=262354 by_signal={'shb': 2528, 'hblank': 42230, 'hsync': 17638, 'syn': 8992, 'blk': 21179, 'rdy': 22780, 'aphi1': 6217, 'aphi2': 7553, 'cntd': 3338, 'q': 109228, 'hmove_lat': 20671}
+dut=mutant:syn_and seeds=20 ... structural_fails=0 seeds_with_diffs=20 diffs=115806 by_signal={'syn': 115806}
+dut=mutant:aphi1_no_lrhb seeds=20 ... structural_fails=0 seeds_with_diffs=20 diffs=4442 by_signal={'aphi1': 4442}
+dut=mutant:blk_ignores_vblank seeds=20 ... structural_fails=0 seeds_with_diffs=20 diffs=61088 by_signal={'blk': 61088}
+dut=mutant:count_58 seeds=20 ... structural_fails=3 seeds_with_diffs=18 diffs=272756 by_signal={'phi0': 57263, 'shb': 4977, 'hblank': 23539, 'hsync': 11826, 'syn': 5709, 'blk': 11644, 'rdy': 14354, 'aphi1': 8921, 'aphi2': 8029, 'cntd': 3587, 'q': 110596, 'hmove_lat': 12311}
