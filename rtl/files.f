@@ -9,3 +9,5 @@ rtl/datapath/tia_poly6.v
 rtl/datapath/tia_objdec.v
 rtl/datapath/tia_objpos.v
 rtl/control/tia_prio.v
+rtl/control/tia_hdec.v
+rtl/control/tia_htime.v
