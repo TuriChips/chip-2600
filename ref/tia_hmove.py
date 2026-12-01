@@ -71,6 +71,51 @@ def pulses(hm, c, halves=456 * 2, hm_changes=None, q0=15, nor2_0=1, strobe_on=Tr
     return out
 
 
+class TiaHmove:
+    """Per-clk stateful form of pulses() for the RTL port list (chip-2600#97): step(rst, hphi1, hphi2, hmove_s, hm) with
+    hm = five HM D7..D4 nibbles (P0, P1, M0, M1, BL) -> (ec[5], cnt, sec).  hphi1 / hphi2 are enables of any width; every
+    update is idempotent while an enable is held, as pulses() applies it on both halves.  ec[i] = hphi1 & L[i]; the
+    outputs are the state after the edge.  Reset (spec 5): counter 15 in both stages, L = 0 with NOR2 = 1, M delayed = 0,
+    strobe latch and SEC = 0.  SEC wins a tie with the strobe latch's set (as in pulses())."""
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.sl = self.d1 = self.x = 0
+        self.q = self.qm = 15
+        self.L = [0] * 5
+        self.nor2 = [1] * 5
+        self.md = [0] * 5
+
+    def step(self, rst, h1, h2, s, hm):
+        if rst:
+            self.reset()
+        else:
+            if h2:
+                self.x = self.d1
+                self.q = self.qm
+                self.L = [int(not (n or m)) for n, m in zip(self.nor2, self.md)]
+            if self.x:
+                self.sl = 0
+            elif s:
+                self.sl = 1
+            if h1:
+                z = int(self.q == 15)
+                v = int((not z) or self.x)
+                nq, b = 0, v
+                for i in range(4):
+                    bit = (self.q >> i) & 1
+                    nq |= (bit ^ b) << i
+                    b = b & (1 - bit)
+                self.qm = nq
+                self.d1 = self.sl
+                self.nor2 = [int(not (l or self.x)) for l in self.L]
+                self.md = [int(self.q == 15 - (h ^ 8)) for h in hm]
+        ec = sum((int(h1 and l) << i) for i, l in enumerate(self.L))
+        return ec, self.q, self.x
+
+
 if __name__ == '__main__':
     print('HMOVE: extra pulses per HM value, write cycle c = 0..75 (all must equal HM ^ 8)')
     bad = 0
