@@ -103,7 +103,9 @@ module tia_htime (
     wire node2_n = upd2 ? node1 : node2;                          // HPHI2 pass gate (reset NOR input of DIR)
     wire rst_ctr = upd2 & node1;                                  // counter reset acts as HPHI2 starts
     wire step    = upd2;
+    /* verilator lint_off UNUSEDSIGNAL */ // shb_start: kept as a named observation point, no consumer in the chip
     wire shb_start = upd2 & node1;                               // each counter-reset tick (SHB loads 1; also when RSYNC held it high)
+    /* verilator lint_on UNUSEDSIGNAL */
 
     tia_poly6 u_cnt (.clk(clk), .step(step), .rst(rst | rst_ctr), .q(q));
 

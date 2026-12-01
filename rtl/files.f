@@ -14,3 +14,9 @@ rtl/control/tia_prio.v
 rtl/control/tia_hdec.v
 rtl/control/tia_htime.v
 rtl/datapath/tia_hmove.v
+rtl/control/tia_regs.v
+rtl/datapath/tia_pf.v
+rtl/control/tia_cx.v
+rtl/control/tia_inpt.v
+rtl/control/tia_rd.v
+rtl/control/tia.v
