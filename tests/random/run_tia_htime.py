@@ -11,8 +11,8 @@ pulse at --pulse-pos of the window).  Per opportunity: nothing (default), or WSY
 VBLANK D1 toggle.  Rare rst.  Power-on (D7): without --poweron the run starts from the spec 5 reset state (reset tick = half 0, CLK = 1, ring 00); with --poweron the
 reset tick is followed by a random ring phase, CLK level, counter (any of 64 states, ERR included) and divider state, forced into
 the RTL by hierarchical writes. Every half from the reset tick on is compared (--skip N drops the first N).
-Excluded by default, reported with --overlap: a strobe whose window's last half falls in SHB (c = 75 for RSYNC [check], and WSYNC/HMOVE in the
-same cycle: the set/reset tie with SHB is not in the spec).
+Excluded by default, reported with --overlap: an RSYNC whose window's last half falls in SHB (c = 75 [check]).  WSYNC/HMOVE at c = 0, 74, 75 are
+included since spec #104 (6.3, 6.6) and are also run as DIRECTED cases (every c = 0..75, below), because random seeds rarely hit them.
 Compared per half: all 15 of tia_htime.OUTS (phi0 hphi1 hphi2 shb hblank hsync syn blk rdy aphi1 aphi2 cntd q ccstep hmove_lat).  Not compared:
 cburst (its reset value is a choice, D4) and ce.  CNTD's phase is [check] (spec 4.1): --waive cntd drops it.
 RTL port names default to the issue's list (PORTS below); override with --ports file.json {"model signal": "rtl port"}.
@@ -31,7 +31,8 @@ IN_PORTS = {"wsync": "wsync_s", "rsync": "rsyn", "hmove": "hmove_s", "vsync": "v
 WIDTH = {"q": 6}
 DEFAULT_SYNC_FIELDS = None
 MUTANTS = ["ring_steps_odd", "no_hmove_comb", "rsync_ignored", "wsync_never_released", "end_no_reset",
-           "syn_and", "aphi1_no_lrhb", "blk_ignores_vblank", "count_58"]
+           "syn_and", "aphi1_no_lrhb", "blk_ignores_vblank", "count_58",
+           "hml_strobe_direct", "hml_shb_wins", "wsync_ignores_shb"]
 
 
 class Mut(M.TiaHtime):
@@ -43,6 +44,10 @@ class Mut(M.TiaHtime):
         if k == "no_hmove_comb": hmove = 0
         old = self.wl
         r = super().step(rst, wsync, rsync, hmove, vsync, vblank)
+        if k == "hml_strobe_direct" and hmove and not rst:     # the pre-#104 reading: the strobe sets the blank latch itself
+            self.hml = 1; r = self.outputs(vsync, vblank)
+        if k == "wsync_ignores_shb" and wsync and not rst:     # SHB does not gate the WSYNC window
+            self.wl = 1; r = self.outputs(vsync, vblank)
         if k == "wsync_never_released" and old and not self.wl and not rst:
             self.wl = 1
             r = self.outputs(vsync, vblank)
@@ -60,6 +65,7 @@ class Mut(M.TiaHtime):
 def make_model(kind):
     if kind is None: return M.TiaHtime()
     m = Mut(); m.kind = kind
+    if kind == "hml_shb_wins": m.SEC_WINS = False      # c = 74 tie resolved as clear
     if kind in ("count_58", "end_no_reset"):
         # END decode one state late (58 states per line) / never decoded
         old = m.step
@@ -80,7 +86,7 @@ def make_model(kind):
 
 def gen_stim(rng, n, args, p_op, p_rs, p_rst, warm, pwr=None):
     """Model-driven: the write window of a CPU cycle starts at the half in which the model's phi0 falls (Phi2 low after the fall)."""
-    m = M.TiaHtime(); stim = []; prev_phi = None; left = 0; cur = (0, 0, 0); vs = vb = 0; wlen = args.strobe
+    m = M.TiaHtime(); stim = []; prev_phi = None; left = 0; cur = (0, 0, 0); last_hm = -10**9; vs = vb = 0; wlen = args.strobe
     for h in range(n):
         rst = int(h == 0 or rng.random() < p_rst)
         newwin = None
@@ -92,9 +98,11 @@ def gen_stim(rng, n, args, p_op, p_rs, p_rst, warm, pwr=None):
             if r < p_op:
                 reg = rng.choices(("wsync", "hmove", "rsync"), weights=(4, 4, 8 * p_rs + 0.0001))[0]
                 cur = (int(reg == "wsync"), int(reg == "rsync"), int(reg == "hmove"))
-                left = 3
+                if reg == "hmove" and h - last_hm < 6 * args.hmove_gap: cur = (0, 0, 0)   # real 6502 writes are >= 3 cycles apart (STA zp)
+                left = 3 if any(cur) else 0
+                if cur[2]: last_hm = h
                 # exclusion: SHB high in the window's last half (c = 75 and the SHB tie)
-                if not args.overlap:
+                if not args.overlap and cur[1]:
                     t = copy.copy(m)
                     sh = 0
                     for j in range(3):
@@ -202,6 +210,57 @@ def structural(out):
     return bad
 
 
+def seg_on(seg, x, reg): return bool(seg[x][reg])
+
+
+def directed(a, get):
+    """Directed HMOVE / WSYNC at every CPU cycle c = 0..75 of one line (chip-2600#106).  One concatenated run: each case is a reset, a free run,
+    and one strobe in line L.  Expected results are written from spec 6.3 / 6.6 and checked on the DUT trace itself (no model code):
+      HMOVE at c: comb (HBLANK ends at CLK 76, not 68) on line L for c <= 19, on line L+1 for c = 74, 75, nowhere for 20..73.
+      WSYNC at c: RDY low from the write window's first non-SHB half to the next SHB (c = 0: CLK 4 to the next line, a full line), never low for c = 75.
+    Returns (list of failures, trace compare diffs vs ref)."""
+    free = [[1, 0, 0, 0, 0, 0]] + [[0, 0, 0, 0, 0, 0]] * (5 * 456)
+    f = get("dfree", free)
+    shb = [o[M.OUTS.index("shb")] for o in f]
+    ups = [t for t in range(1, len(shb)) if shb[t] and not shb[t - 1]]
+    O = ups[1]; n = O + 4 * 456
+    hbi, rdi = M.OUTS.index("hblank"), M.OUTS.index("rdy")
+    def fall(tr, o):      # first half in [o+8, o+456) with HBLANK = 0, relative to o
+        for t in range(o + 8, o + 456):
+            if not tr[t][hbi]: return t - o
+        return None
+    base = fall(f, O)
+    bad = []
+    if base != 136: bad.append(f"free-run HBLANK falls at half {base}, want 136 (CLK 68)")
+    cases = []
+    for reg in (1, 3):                # stim column: 1 = wsync, 3 = hmove
+        for c in range(76):
+            win = [O + 6 * c + 6 + j for j in range(3)]
+            on = win if a.strobe == 3 else [win[a.pulse_pos]]
+            seg = [[1 if t == 0 else 0, 0, 0, 0, 0, 0] for t in range(n)]
+            for t in on: seg[t][reg] = 1
+            cases.append((reg, c, seg))
+    stim = [r for _, _, seg in cases for r in seg]
+    out = get("dir", stim)
+    ref = trace(stim, None)
+    diffs = sum(1 for x, y in zip(ref, out) for u, v in zip(x, y) if u != v)
+    for i, (reg, c, seg) in enumerate(cases):
+        tr = out[i * n:(i + 1) * n]
+        if reg == 3:
+            t = [x for x in range(n) if seg_on(seg, x, reg)][0] - O          # first half of the strobe, relative to the origin
+            f0, f1, f2 = fall(tr, O), fall(tr, O + 456), fall(tr, O + 912)
+            # caught at the HPHI1 (half 8m+4/5): SEC 2 CLK later; the comb needs it set before the HB DL samples RHB (CLK 66 = half 132).
+            # Same line iff the strobe is on by half 125 (c <= 19); next line iff caught at/after the HPHI1 at CLK 226 (half 446) (c = 74, 75).
+            want = (152 if t <= 125 else 136, 152 if 446 <= t <= 460 else 136, 136)
+            if (f0, f1, f2) != want: bad.append(f"HMOVE c={c}: HBLANK falls (line L, L+1, L+2) = {(f0, f1, f2)}, want {want}")
+        else:
+            low = [t for t in range(O, O + 912) if not tr[t][rdi]]
+            t = [x for x in range(O + 8, O + 456) if seg_on(seg, x, reg)][:1]   # first strobe half outside SHB (CLK 0-4 of line L); later-line SHB writes are ignored
+            want = list(range(t[0], O + 456)) if t else []
+            if low != want: bad.append(f"WSYNC c={c}: RDY low halves {low[:1]}..{low[-1:]} ({len(low)}), want {want[:1]}..{want[-1:]} ({len(want)})")
+    return bad, diffs, len(cases)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=100); ap.add_argument("--seed0", type=int, default=1)
@@ -209,6 +268,7 @@ def main():
     ap.add_argument("--strobe", type=int, choices=(1, 3), default=3); ap.add_argument("--overlap", action="store_true")
     ap.add_argument("--pulse-pos", type=int, choices=(0, 1, 2), default=2); ap.add_argument("--rsync-level", action="store_true")
     ap.add_argument("--poweron", action="store_true", help="D7: random ring phase, CLK, counter (incl. ERR) and divider at power-on (RTL: hierarchical write to tia_htime.p/clk_r/u_cnt.q/l1t..q2)")
+    ap.add_argument("--hmove-gap", type=int, default=3, help="min CPU cycles between HMOVE writes (default 3, the real minimum, STA zp). 0 = any: finds an RTL difference when a strobe overlaps SEC (see README)")
     ap.add_argument("--skip", type=int, default=0); ap.add_argument("--waive", default="")
     ap.add_argument("--rtl", nargs="*", default=["rtl/control/tia_htime.v", "rtl/control/tia_hdec.v", "rtl/datapath/tia_poly6.v"])
     ap.add_argument("--ports"); ap.add_argument("--syn", default="or")
@@ -222,6 +282,9 @@ def main():
     free = [[1, 0, 0, 0, 0, 0]] + [[0, 0, 0, 0, 0, 0]] * (5 * 456)
     sb = structural(get("free", free))
     for b in sb: print("structural:", b)
+    db, dd, dn = directed(a, get)
+    for b in db: print("directed:", b)
+    print(f"directed cases={dn} (HMOVE and WSYNC, c = 0..75) failures={len(db)} diffs_vs_ref={dd}")
     tot = bad = 0; writes = {"wsync": 0, "rsync": 0, "hmove": 0}; per = {n: 0 for n in M.OUTS}; origins = 0; vtog = 0
     for sd in range(a.seed0, a.seed0 + a.seeds):
         rng = random.Random(sd)
@@ -247,7 +310,7 @@ def main():
     print(f"dut={a.dut} seeds={a.seeds} seed0={a.seed0} halves/seed={a.halves} total_halves={a.seeds * a.halves} strobe={a.strobe} overlap={a.overlap} "
           f"writes wsync/rsync/hmove={writes['wsync']}/{writes['rsync']}/{writes['hmove']} vsync+vblank_toggles={vtog} SHB_rises={origins} "
           f"structural_fails={len(sb)} seeds_with_diffs={bad} diffs={tot} by_signal={ {k: v for k, v in per.items() if v} }")
-    sys.exit(1 if tot or sb else 0)
+    sys.exit(1 if tot or sb or db or dd else 0)
 
 if __name__ == "__main__":
     main()
