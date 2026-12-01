@@ -1,0 +1,14 @@
+model random OK
+model system OK
+model pixel OK
+model period OK
+hmove_late_check pulse list vs half-clock model: OK, 0 differences over c=0..75 x HM 0..15
+mutant no_merge             caught by random,pixel
+mutant add_one              caught by random,system,pixel
+mutant swap_2_0             caught by random,pixel
+mutant hb_pulses_dropped    caught by random,system
+mutant counter_per_advance  caught by random,period
+mutant adv_wins_res         caught by random
+mutant merge_in_hblank      caught by random
+self-check good trace: OK
+planted faults caught: [('strobe short', True), ('strobe long', True), ('reg flips', True), ('odd-tick blk', True), ('d_oe in write cycle', True)]
