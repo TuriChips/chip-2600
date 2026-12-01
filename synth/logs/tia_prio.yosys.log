@@ -22,13 +22,13 @@
  Yosys 0.33 (git sha1 2584903a060)
 
 
--- Running command `read_liberty -lib /tmp/tmp.DqoP8edEfv/f.lib; read_verilog -I rtl/control rtl/control/tia_prio.v;
+-- Running command `read_liberty -lib /tmp/tmp.mhrbf4sDCL/f.lib; read_verilog -I rtl/control rtl/control/tia_prio.v;
    hierarchy -check -top tia_prio; proc; flatten; opt; wreduce; alumacc; opt; memory -nomap -nordff; memory_map; opt -full; techmap; opt -fast;
    dfflegalize -cell $_DFF_P_ 01 -cell $_DLATCH_P_ x;
-   dfflibmap -liberty /tmp/tmp.DqoP8edEfv/f.lib; abc -D 100000 -liberty /tmp/tmp.DqoP8edEfv/f.lib; opt_clean -purge; check -assert;
-   tee -o synth/logs/tia_prio.stat.txt stat -liberty /tmp/tmp.DqoP8edEfv/f.lib; write_verilog -noattr -noexpr /tmp/tmp.DqoP8edEfv/tia_prio.v' --
+   dfflibmap -liberty /tmp/tmp.mhrbf4sDCL/f.lib; abc -D 100000 -liberty /tmp/tmp.mhrbf4sDCL/f.lib; opt_clean -purge; check -assert;
+   tee -o synth/logs/tia_prio.stat.txt stat -liberty /tmp/tmp.mhrbf4sDCL/f.lib; write_verilog -noattr -noexpr /tmp/tmp.mhrbf4sDCL/tia_prio.v' --
 
-1. Executing Liberty frontend: /tmp/tmp.DqoP8edEfv/f.lib
+1. Executing Liberty frontend: /tmp/tmp.mhrbf4sDCL/f.lib
 Imported 364 cell types from liberty file.
 
 2. Executing Verilog-2005 frontend: rtl/control/tia_prio.v
@@ -51,12 +51,11 @@ Removed 0 unused modules.
 Cleaned up 0 empty switches.
 
 4.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
-Marked 7 switch rules as full_case in process $proc$rtl/control/tia_prio.v:51$11 in module tia_prio.
 Removed a total of 0 dead cases.
 
 4.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
 Removed 0 redundant assignments.
-Promoted 1 assignment to connection.
+Promoted 0 assignments to connections.
 
 4.4. Executing PROC_INIT pass (extract init attributes).
 
@@ -64,29 +63,17 @@ Promoted 1 assignment to connection.
 
 4.6. Executing PROC_ROM pass (convert switches to ROMs).
 Converted 0 switches.
-<suppressed ~7 debug messages>
 
 4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
-Creating decoders for process `\tia_prio.$proc$rtl/control/tia_prio.v:51$11'.
-     1/7: $7\sel[6:0]
-     2/7: $6\sel[6:0]
-     3/7: $5\sel[6:0]
-     4/7: $4\sel[6:0]
-     5/7: $3\sel[6:0]
-     6/7: $2\sel[6:0]
-     7/7: $1\sel[6:0]
 
 4.8. Executing PROC_DLATCH pass (convert process syncs to latches).
-No latch inferred for signal `\tia_prio.\sel' from process `\tia_prio.$proc$rtl/control/tia_prio.v:51$11'.
 
 4.9. Executing PROC_DFF pass (convert process syncs to FFs).
 
 4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
 
 4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
-Found and cleaned up 7 empty switches in `\tia_prio.$proc$rtl/control/tia_prio.v:51$11'.
-Removing empty process `tia_prio.$proc$rtl/control/tia_prio.v:51$11'.
-Cleaned up 7 empty switches.
+Cleaned up 0 empty switches.
 
 4.12. Executing OPT_EXPR pass (perform const folding).
 Optimizing module tia_prio.
@@ -100,27 +87,16 @@ Optimizing module tia_prio.
 
 6.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\tia_prio'.
-Removed a total of 0 cells.
+<suppressed ~12 debug messages>
+Removed a total of 4 cells.
 
 6.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
 Running muxtree optimizer on module \tia_prio..
   Creating internal representation of mux trees.
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
-    dead port 2/2 on $mux $procmux$66.
-    dead port 2/2 on $mux $procmux$60.
-    dead port 1/2 on $mux $procmux$58.
-    dead port 2/2 on $mux $procmux$51.
-    dead port 1/2 on $mux $procmux$49.
-    dead port 1/2 on $mux $procmux$46.
-    dead port 1/2 on $mux $procmux$39.
-    dead port 1/2 on $mux $procmux$33.
-    dead port 1/2 on $mux $procmux$30.
-    dead port 1/2 on $mux $procmux$24.
-    dead port 1/2 on $mux $procmux$21.
-    dead port 1/2 on $mux $procmux$18.
-Removed 12 multiplexer ports.
-<suppressed ~4 debug messages>
+Removed 0 multiplexer ports.
+<suppressed ~3 debug messages>
 
 6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_prio.
@@ -134,7 +110,7 @@ Removed a total of 0 cells.
 
 6.7. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \tia_prio..
-Removed 0 unused cells and 47 unused wires.
+Removed 0 unused cells and 13 unused wires.
 <suppressed ~1 debug messages>
 
 6.8. Executing OPT_EXPR pass (perform const folding).
@@ -148,7 +124,7 @@ Running muxtree optimizer on module \tia_prio..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~4 debug messages>
+<suppressed ~3 debug messages>
 
 6.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_prio.
@@ -189,7 +165,7 @@ Running muxtree optimizer on module \tia_prio..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~4 debug messages>
+<suppressed ~3 debug messages>
 
 9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_prio.
@@ -251,7 +227,7 @@ Running muxtree optimizer on module \tia_prio..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~4 debug messages>
+<suppressed ~3 debug messages>
 
 12.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_prio.
@@ -304,12 +280,12 @@ Generating RTLIL representation for module `\_90_lut'.
 Successfully finished Verilog frontend.
 
 13.2. Continuing TECHMAP pass.
-Using extmapper simplemap for cells of type $or.
 Using extmapper simplemap for cells of type $not.
 Using extmapper simplemap for cells of type $and.
+Using extmapper simplemap for cells of type $or.
 Using extmapper simplemap for cells of type $mux.
 No more expansions possible.
-<suppressed ~92 debug messages>
+<suppressed ~96 debug messages>
 
 14. Executing OPT pass (performing simple optimizations).
 
@@ -596,14 +572,14 @@ Mapping DFF cells in module `\tia_prio':
 17. Executing ABC pass (technology mapping using ABC).
 
 17.1. Extracting gate netlist of module `\tia_prio' to `<abc-temp-dir>/input.blif'..
-Extracted 78 gates and 117 wires to a netlist network with 38 inputs and 7 outputs.
+Extracted 46 gates and 85 wires to a netlist network with 38 inputs and 7 outputs.
 
 17.1.1. Executing ABC.
 Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
 ABC: ABC command line: "source <abc-temp-dir>/abc.script".
 ABC: 
 ABC: + read_blif <abc-temp-dir>/input.blif 
-ABC: + read_lib -w /tmp/tmp.DqoP8edEfv/f.lib 
+ABC: + read_lib -w /tmp/tmp.mhrbf4sDCL/f.lib 
 ABC: Parsing finished successfully.  Parsing time =     0.08 sec
 ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_12" without logic function.
 ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_3" without logic function.
@@ -679,8 +655,8 @@ ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxbp_2
 ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_1".
 ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_2".
 ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_4".
-ABC: Library "sky130_fd_sc_hd__tt_025C_1v80" from "/tmp/tmp.DqoP8edEfv/f.lib" has 290 cells (74 skipped: 62 seq; 0 tri-state; 12 no func; 0 dont_use).  Time =     0.13 sec
-ABC: Memory =   18.57 MB. Time =     0.13 sec
+ABC: Library "sky130_fd_sc_hd__tt_025C_1v80" from "/tmp/tmp.mhrbf4sDCL/f.lib" has 290 cells (74 skipped: 62 seq; 0 tri-state; 12 no func; 0 dont_use).  Time =     0.12 sec
+ABC: Memory =   18.57 MB. Time =     0.12 sec
 ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
 ABC: + strash 
 ABC: + &get -n 
@@ -699,25 +675,28 @@ ABC: + &put
 ABC: + write_blif <abc-temp-dir>/output.blif 
 
 17.1.2. Re-integrating ABC results.
-ABC RESULTS:   sky130_fd_sc_hd__nand4bb_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__or2_0 cells:        3
-ABC RESULTS:   sky130_fd_sc_hd__mux2i_1 cells:        7
-ABC RESULTS:   sky130_fd_sc_hd__nor2_1 cells:       10
-ABC RESULTS:   sky130_fd_sc_hd__and2_0 cells:       14
+ABC RESULTS:   sky130_fd_sc_hd__and3b_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__or2_0 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__o21a_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__a311oi_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__nor3_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o41a_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o41ai_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o21ai_0 cells:        9
+ABC RESULTS:   sky130_fd_sc_hd__nand3_1 cells:        7
 ABC RESULTS:   sky130_fd_sc_hd__a21o_1 cells:        7
-ABC RESULTS:   sky130_fd_sc_hd__o21ai_0 cells:       21
-ABC RESULTS:   sky130_fd_sc_hd__nand2_1 cells:       21
-ABC RESULTS:   sky130_fd_sc_hd__a21bo_1 cells:        7
-ABC RESULTS:   sky130_fd_sc_hd__a21oi_1 cells:       21
-ABC RESULTS:        internal signals:       72
+ABC RESULTS:   sky130_fd_sc_hd__a21oi_1 cells:        7
+ABC RESULTS:   sky130_fd_sc_hd__nor2_1 cells:        7
+ABC RESULTS:   sky130_fd_sc_hd__a211oi_1 cells:        7
+ABC RESULTS:        internal signals:       40
 ABC RESULTS:           input signals:       38
 ABC RESULTS:          output signals:        7
 Removing temp directory.
 
 18. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \tia_prio..
-Removed 0 unused cells and 62 unused wires.
-<suppressed ~7 debug messages>
+Removed 0 unused cells and 66 unused wires.
+<suppressed ~8 debug messages>
 
 19. Executing CHECK pass (checking for obvious problems).
 Checking module tia_prio...
@@ -727,31 +706,34 @@ Found and reported 0 problems.
 
 === tia_prio ===
 
-   Number of wires:                121
-   Number of wire bits:            150
+   Number of wires:                 62
+   Number of wire bits:             91
    Number of public wires:          16
    Number of public wire bits:      45
    Number of memories:               0
    Number of memory bits:            0
    Number of processes:              0
-   Number of cells:                112
-     sky130_fd_sc_hd__a21bo_1        7
+   Number of cells:                 53
+     sky130_fd_sc_hd__a211oi_1       7
      sky130_fd_sc_hd__a21o_1         7
-     sky130_fd_sc_hd__a21oi_1       21
-     sky130_fd_sc_hd__and2_0        14
-     sky130_fd_sc_hd__mux2i_1        7
-     sky130_fd_sc_hd__nand2_1       21
-     sky130_fd_sc_hd__nand4bb_1      1
-     sky130_fd_sc_hd__nor2_1        10
-     sky130_fd_sc_hd__o21ai_0       21
-     sky130_fd_sc_hd__or2_0          3
+     sky130_fd_sc_hd__a21oi_1        7
+     sky130_fd_sc_hd__a311oi_1       1
+     sky130_fd_sc_hd__and3b_1        1
+     sky130_fd_sc_hd__nand3_1        7
+     sky130_fd_sc_hd__nor2_1         7
+     sky130_fd_sc_hd__nor3_1         1
+     sky130_fd_sc_hd__o21a_1         2
+     sky130_fd_sc_hd__o21ai_0        9
+     sky130_fd_sc_hd__o41a_1         1
+     sky130_fd_sc_hd__o41ai_1        1
+     sky130_fd_sc_hd__or2_0          2
 
-   Chip area for module '\tia_prio': 636.860800
+   Chip area for module '\tia_prio': 316.553600
 
 21. Executing Verilog backend.
 Dumping module `\tia_prio'.
 
 Warnings: 26 unique messages, 234 total
-End of script. Logfile hash: e7f35a3848, CPU: user 0.54s system 0.02s, MEM: 36.35 MB peak
+End of script. Logfile hash: b598a0fa74, CPU: user 0.53s system 0.02s, MEM: 36.52 MB peak
 Yosys 0.33 (git sha1 2584903a060)
-Time spent: 30% 1x abc (0 sec), 20% 2x read_liberty (0 sec), ...
+Time spent: 28% 1x abc (0 sec), 20% 2x read_liberty (0 sec), ...

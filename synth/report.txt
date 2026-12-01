@@ -1,4 +1,4 @@
-Atari 2600 block synthesis, sky130_fd_sc_hd tt_025C_1v80, yosys 0.33, clock 100 ns, ideal wires. Toolchain v0.10.2 (Makefile pin); RTL = chip-2600 main de32114.
+Atari 2600 block synthesis, sky130_fd_sc_hd tt_025C_1v80, yosys 0.33, clock 100 ns, ideal wires. Toolchain v0.10.2 (Makefile pin); RTL = chip-2600 main 5bfc47c.
 block          cells  flops  latch    area_um2  worst path: data arrival ns (slack)
 m6532           3330   1085      0 43047.536000  6.086 (slack 93.781 at 100 ns)
 tia_regs         660    166      0 5904.412800  3.816 (slack 96.060 at 100 ns)
@@ -10,19 +10,28 @@ tia_inpt          13      2      0  108.854400  0.542 (slack 99.458 at 100 ns)
 tia_rd            27      0      0  182.675200  0.782 (slack 99.218 at 100 ns)
 tia_pf            43      5      0  404.137600  1.835 (slack 98.165 at 100 ns)
 tia_pgfx          43      6      0  414.147200  1.352 (slack 98.532 at 100 ns)
-tia_mbgfx         25      4      0  200.192000  0.956 (slack 98.920 at 100 ns)
-tia_prio         112      0      0  636.860800  1.307 (slack 98.693 at 100 ns)
+tia_mbgfx         20      4      0  173.916800  0.900 (slack 99.005 at 100 ns)
+tia_prio          53      0      0  316.553600  1.813 (slack 98.187 at 100 ns)
 tia_objpos        34      6      0  331.568000  1.205 (slack 98.647 at 100 ns)
+tia_htime        160     35      0 1323.769600  2.235 (slack 97.642 at 100 ns)
+tia_hmove        122     26      0 1152.355200  1.087 (slack 98.832 at 100 ns)
+tia_audio        249     47      0 2054.470400  1.459 (slack 98.419 at 100 ns)
 
 full chip tia / a2600: not synthesised, RTL not on main yet.
 
 == warnings
 m6532: ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
 m6532: Warnings: 26 unique messages, 234 total
+tia_audio: ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
+tia_audio: Warnings: 26 unique messages, 234 total
 tia_cx: ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
 tia_cx: Warnings: 26 unique messages, 234 total
 tia_hdec: ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
 tia_hdec: Warnings: 26 unique messages, 234 total
+tia_hmove: ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
+tia_hmove: Warnings: 26 unique messages, 234 total
+tia_htime: ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
+tia_htime: Warnings: 26 unique messages, 234 total
 tia_inpt: ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
 tia_inpt: Warnings: 26 unique messages, 234 total
 tia_mbgfx: ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
