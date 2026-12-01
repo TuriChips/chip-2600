@@ -16,13 +16,23 @@ sys.path.insert(0, os.path.join(ROOT, "ref"))
 import tia_objclk as K, tia_pscan as S
 
 
-def drive(grp, nusiz, n0, ecs, n=228, hb_end=68, mode_a=False, refp=0, cls=S.PlayerScan):
-    """one line: ObjClock gives advances, start fires at n0 on the first advance. -> list of bit per clock, taken log."""
-    oc = K.ObjClock(); sc = cls(mode_a=mode_a); out = []
+def stim_line(grp, nusiz, n0, ecs, n=228, hb_end=68, refp=0, on_second=False, vdel=0, grp_old=None):
+    """[(adv, stA, stB)] per visible clock from ObjClock; the start fires at n0 on the first advance (or the second when on_second and adv = 2)."""
+    oc = K.ObjClock(); rows = []
     for c in range(n):
         a = oc.advances(int(c < hb_end), int(c in ecs))
-        # keep ObjClock's own state coherent: advances() is stateful (skip), counter not needed here
-        out.append(sc.step(0, a, int(c == n0 and a >= 1), 0, nusiz, grp, grp, 0, refp) if c >= hb_end else 0)
+        if c < hb_end: continue
+        sA = int(c == n0 and a >= 1 and not (on_second and a == 2)); sB = int(c == n0 and a == 2 and on_second)
+        rows.append((a, sA, sB))
+    return rows
+
+
+def drive(grp, nusiz, n0, ecs, n=228, hb_end=68, mode_a=False, refp=0, cls=S.PlayerScan, on_second=False, vdel=0, grp_old=None):
+    """one line: ObjClock gives advances, start fires at n0 on the first advance. -> list of bit per clock, taken log."""
+    sc = cls(mode_a=mode_a); out = [0] * hb_end
+    go = grp if grp_old is None else grp_old
+    for a, sA, sB in stim_line(grp, nusiz, n0, ecs, n, hb_end, refp, on_second):
+        out.append(sc.step(0, a, sA, sB, nusiz, grp, go, vdel, refp))
     return out, sc.taken_log
 
 
@@ -128,9 +138,53 @@ def mutant_run(kind):
     return ok
 
 
+def run_rtl(seed, rows, nusiz, grp, go, vdel, refp):
+    import subprocess
+    bd = os.path.join(ROOT, "build"); os.makedirs(bd, exist_ok=True)
+    sf, of, vvp = (os.path.join(bd, f"pscan_s{seed}.{e}") for e in ("stim", "out", "vvp"))
+    with open(sf, "w") as f:
+        for a, sA, sB in rows: f.write("0 %x %x %x %x %x %x %x %x\n" % (a, sA, sB, nusiz, grp, go, vdel, refp))
+    if not os.path.exists(vvp):
+        subprocess.run(["iverilog", "-g2005", "-o", vvp, os.path.join(HERE, "tb_tia_pscan.sv"), os.path.join(ROOT, "rtl", "datapath", "tia_pgfx.v")], check=True)
+    subprocess.run(["vvp", "-n", vvp, f"+STIM={sf}", f"+OUT={of}", f"+N={len(rows)}"], check=True, stdout=subprocess.DEVNULL)
+    return [0] * 68 + [int(l) for l in open(of)]
+
+
+def check_rtl(seeds):
+    """random lines, RTL vs ref/tia_pscan.py. Differences at or before the first column the pulses change are FAILURES; later ones are [check]
+    (spec 6.5), counted and printed, not failing. Also: every no-pulse line must be identical."""
+    fail = chk = lines = changed = 0; shown = 0
+    for sd in range(seeds):
+        r = random.Random(1000 + sd)
+        nus = r.choice((0, 0, 5, 7)); n0 = r.randrange(70, 190); grp = r.randrange(256); go = r.randrange(256)
+        vdel = r.randrange(2); refp = r.randrange(2); on2 = r.random() < 0.3
+        ecs = set(n0 + r.choice((-2, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, r.randrange(-3, 40))) for _ in range(r.choice((0, 1, 1, 2, 3, 5))))
+        ecs.discard(n0 - 1)
+        ecs = {e for e in ecs}
+        want, _ = drive(grp, nus, n0, ecs, refp=refp, on_second=on2, vdel=vdel, grp_old=go)
+        base, _ = drive(grp, nus, n0, set(), refp=refp, vdel=vdel, grp_old=go)
+        rows = stim_line(grp, nus, n0, ecs, refp=refp, on_second=on2)
+        got = run_rtl(sd, rows, nus, grp, go, vdel, refp)
+        lines += 1
+        fc = next((i for i in range(len(want)) if want[i] != base[i]), None)
+        if fc is not None: changed += 1
+        for i in range(len(want)):
+            if got[i] != want[i]:
+                if fc is None or i <= fc:
+                    fail += 1
+                    if shown < 5: shown += 1; print(f"  FAIL seed {sd}: nusiz={nus} n0={n0} ecs={sorted(ecs)} grp={grp:02x} first diff x={i-68} got={px(got)} want={px(want)}")
+                else: chk += 1
+                break
+    return lines, changed, fail, chk
+
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--seeds", type=int, default=2000); ap.add_argument("--mutants", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("--seeds", type=int, default=2000); ap.add_argument("--mutants", action="store_true"); ap.add_argument("--dut", default="ref"); ap.add_argument("--rtl-seeds", type=int, default=600)
     a = ap.parse_args(); fail = 0
+    if a.dut == "rtl":
+        l, ch, f, c = check_rtl(a.rtl_seeds)
+        print(f"rtl: lines={l} lines_with_a_pulse_effect={ch} failures(at/before first changed column)={f} [check] lines differing past it={c}")
+        print("PASS" if not f else "FAIL"); sys.exit(1 if f else 0)
     n, bad, tail = check_random(a.seeds)
     print(f"1x random: lines={n} differences_vs_oracle={bad} (lines where reading A would differ from this rule: {tail} [check], not failing)")
     fail += bad

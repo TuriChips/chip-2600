@@ -1,0 +1,2 @@
+rtl: lines=600 lines_with_a_pulse_effect=203 failures(at/before first changed column)=0 [check] lines differing past it=0
+PASS
