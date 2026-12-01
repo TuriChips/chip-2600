@@ -17,7 +17,10 @@
 //                                 missile: 0, 2 or 6 advances after the first pixel for 1x / 101 / 111 (MVT missile-reset-lock:
 //                                 missile first pixel = player first pixel + 4 / 6 / 10). Feed it to that missile's tia_objpos lock_in.
 // Merge rule (spec 6.5, MVT merge-delivery): an update with 2 advances steps the scan twice, except that a second advance that
-// would carry the scan off bit 0 in the same update that started it is consumed: bit 0 is never skipped. GRP and size read live.
+// would carry the scan off bit 0 in the same update that started it is consumed: bit 0 is never skipped.
+// A 2x/4x scan already counting takes the second advance only in the first clock of its 2nd, 4th, ... bit (idx odd, sub 0, state before the update).
+// A start in the same update (stretched: pend) takes the second advance as its delayed start.
+// A second advance the scan does not take is taken in n + 1 instead (spec 6.5, #136): 1 advance in n, 1 in n + 1. GRP and size read live.
 `default_nettype none
 module tia_pgfx (
     input  wire       clk,
@@ -37,7 +40,7 @@ module tia_pgfx (
     output reg        gfx,
     output reg        lockpt
 );
-    reg       active, pend, ismain;
+    reg       active, pend, ismain, dfr;   // dfr: a second advance the scan did not take is owed in the next update
     reg [2:0] idx;
     reg [1:0] sub;
     reg [2:0] a;     // advances since the first pixel (saturates at 7)
@@ -47,13 +50,13 @@ module tia_pgfx (
     wire [2:0] lp = (nusiz == 3'b111) ? 3'd6 : (nusiz == 3'b101) ? 3'd2 : 3'd0;
 
     wire [7:0] gsel = vdel ? grp_old : grp_new;
-    reg       n_act, n_pend, n_main, hit, began;
+    reg       n_act, n_pend, n_main, hit, began, n_dfr;
     reg [2:0] n_idx, n_a; reg [1:0] n_sub;
     task automatic adv(input st, input mn, input second);
         reg wasbegan;
         begin
             wasbegan = began;
-            if (pend) begin                    // delayed start of a stretched mode
+            if (n_pend) begin                  // delayed start of a stretched mode
                 n_pend = 1'b0; n_act = 1'b1; n_idx = 3'd0; n_sub = 2'd0; n_a = 3'd0; began = 1'b1;
                 if (n_main) hit = hit | (lp == 3'd0);
             end else if (st) begin
@@ -61,7 +64,8 @@ module tia_pgfx (
                 else begin n_act = 1'b1; n_idx = 3'd0; n_sub = 2'd0; n_a = 3'd0; began = 1'b1; n_main = mn; hit = hit | (mn & lp == 3'd0); end
                 if (strch) n_main = mn;
             end else if (n_act) begin
-                if (!(second && wasbegan && n_idx == 3'd0 && n_sub == last)) begin
+                if (second && (strch ? ~(sub == 2'd0 & idx[0]) : (wasbegan && n_idx == 3'd0 && n_sub == last))) n_dfr = 1'b1;   // not taken (1x: consumed; 2x/4x: refused off the bit-stepping phase, state before this update): taken in n + 1 (spec 6.5, #136)
+                else begin
                     if (n_a != 3'd7) n_a = n_a + 3'd1;
                     if (n_main && n_a == lp && n_a != 3'd0 && n_a != 3'd7) hit = 1'b1;
                     if (n_sub == last) begin
@@ -74,16 +78,17 @@ module tia_pgfx (
         end
     endtask
     always @* begin
-        n_act = active; n_pend = pend; n_main = ismain; n_idx = idx; n_sub = sub; n_a = a; hit = 1'b0; began = 1'b0;
+        n_act = active; n_pend = pend; n_main = ismain; n_idx = idx; n_sub = sub; n_a = a; hit = 1'b0; began = 1'b0; n_dfr = 1'b0;
+        if (dfr) adv(1'b0, 1'b0, 1'b0);       // the owed advance, a plain tick (n + 1 has adv1 = adv2 = 0)
         if (adv1) adv(stA, mainA, 1'b0);
         if (adv2) adv(stB, mainB, 1'b1);
     end
 
     always @(posedge clk) begin
         if (rst) begin
-            active <= 1'b0; pend <= 1'b0; ismain <= 1'b0; idx <= 3'd0; sub <= 2'd0; a <= 3'd0; gfx <= 1'b0; lockpt <= 1'b0;
+            active <= 1'b0; pend <= 1'b0; ismain <= 1'b0; dfr <= 1'b0; idx <= 3'd0; sub <= 2'd0; a <= 3'd0; gfx <= 1'b0; lockpt <= 1'b0;
         end else if (cc) begin
-            active <= n_act; pend <= n_pend; ismain <= n_main; idx <= n_idx; sub <= n_sub; a <= n_a; lockpt <= hit;
+            active <= n_act; pend <= n_pend; ismain <= n_main; dfr <= n_dfr; idx <= n_idx; sub <= n_sub; a <= n_a; lockpt <= hit;
         end else begin
             gfx <= active & gsel[refl ? idx : ~idx];
         end
