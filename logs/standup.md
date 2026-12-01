@@ -11,3 +11,8 @@
 - Passed: `tb_top` CS, C2, C4, C3, DOE on the RTL (`logs/tia-top-rtl.log`), mutant self-check ALL AS EXPECTED, 8 of 8 (`logs/tia-top-mutants.log`).
 - In progress: C6, PER, T6M, T6P, T6R fail on main because `tia.v` still steps objects with `motck | ec` (#126 / PR #133, Zura wiring); rerun after both land.
 - Blocked: nothing (those sections wait on #133 and Zura's wiring of it).
+
+## 2026-12-02 Titus (#96)
+- Passed: `tb_htime` T1–T3 and §5 reset on `tia_htime`, 9679710 checks (`logs/tia-htime-rtl.log`); 13/13 mutants fail (`logs/tia-htime-mutants.log`).
+- In progress: PR #145 awaits Zura's review; then the next task from the board.
+- Blocked: nothing.
