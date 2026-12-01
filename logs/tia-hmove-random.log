@@ -16,3 +16,6 @@ dut=mutant:match_off_by_one hphi=clk seeds=20 seed0=1 ... oracle_fails=1280 seed
 dut=mutant:ec_not_gated_by_hphi1 hphi=clk seeds=20 seed0=1 ... oracle_fails=1120 seeds_with_diffs=20 diffs=42527
 dut=mutant:rst_counter_0_nor2_0 hphi=clk seeds=20 seed0=1 ... oracle_fails=106 seeds_with_diffs=20 diffs=5711
 dut=mutant:strobe_latch_set_wins hphi=clk seeds=20 seed0=1 clks/seed=6000 total_clks=120000 strobes=2590 hm_rewrites=5172 ec_clk_highs=64915 oracle_fails=0 seeds_with_diffs=11 diffs=3213 (second HMOVE allowed: [check], reported only)
+dut=rtl hphi=clk seeds=200 seed0=1 clks/seed=6000 total_clks=1200000 strobes=6427 hm_rewrites=39272 ec_clk_highs=320385 oracle_fails=0 seeds_with_diffs=0 diffs=0
+dut=rtl hphi=half seeds=200 seed0=1 clks/seed=6000 total_clks=1200000 strobes=3965 hm_rewrites=39229 ec_clk_highs=383748 oracle_fails=0 seeds_with_diffs=0 diffs=0
+# rerun above: main 75a4271 (Ada's tia_hmove merged), 2026-12-01
