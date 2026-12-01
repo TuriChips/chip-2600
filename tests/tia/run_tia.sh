@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TIA tests T1-T5, T7, T8, read map (spec 4.1, 5, 6.1, 6.4, 6.5, 6.6, 6.7, 6.8) on rtl/datapath/tia_poly6.v, tia_objdec.v, tia_pf.v and rtl/control/tia_hdec.v, tia_regs.v, tia_cx.v, tia_inpt.v, tia_rd.v.
+# TIA tests T1-T5, T6, T7, T8, read map (spec 4.1, 5, 6.1, 6.4, 6.5, 6.6, 6.7, 6.8) on rtl/datapath/tia_poly6.v, tia_objdec.v, tia_pf.v and rtl/control/tia_hdec.v, tia_regs.v, tia_cx.v, tia_inpt.v, tia_rd.v.
 # Usage: tests/tia/run_tia.sh   (Icarus). Log: logs/tia-tb-rtl.log. Exit 1 on any failure.
 set -u
 cd "$(git rev-parse --show-toplevel)"; mkdir -p build logs; rc=0; L=logs/tia-tb-rtl.log; : > "$L"
@@ -16,5 +16,6 @@ if [ -f rtl/datapath/tia_pgfx.v ]; then run pgfx tb/tia/tb_pgfx.sv rtl/datapath/
 if [ -f rtl/datapath/tia_mbgfx.v ]; then run mbgfx tb/tia/tb_mbgfx.sv rtl/datapath/tia_mbgfx.v; else echo "mbgfx: SKIPPED (rtl/datapath/tia_mbgfx.v not merged, chip-2600#51)" | tee -a "$L"; fi
 if [ -f rtl/control/tia_prio.v ]; then run prio tb/tia/tb_prio.sv rtl/control/tia_prio.v; else echo "prio: SKIPPED (rtl/control/tia_prio.v not merged, chip-2600#61)" | tee -a "$L"; fi
 if [ -f rtl/datapath/tia_objpos.v ]; then run objpos tb/tia/tb_objpos.sv rtl/datapath/tia_objpos.v rtl/datapath/tia_poly6.v rtl/datapath/tia_objdec.v; else echo "objpos: SKIPPED (rtl/datapath/tia_objpos.v not merged)" | tee -a "$L"; fi
+if [ -f rtl/datapath/tia_hmove.v ]; then run hmove tb/tia/tb_hmove.sv rtl/datapath/tia_hmove.v; else echo "hmove: SKIPPED (rtl/datapath/tia_hmove.v not merged, chip-2600#94)" | tee -a "$L"; fi
 [ $rc -eq 0 ] && echo "tia: ALL PASS" | tee -a "$L" || echo "tia: FAILURES" | tee -a "$L"
 exit $rc

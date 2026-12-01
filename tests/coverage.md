@@ -147,3 +147,19 @@ Run: `tests/tia/run_tia.sh` (case `objpos`, log `logs/tia-tb-rtl.log`: PASS, 136
 | §6.5 | `rst` clears from all 40 states, with and without `step`/`res` | E "rst …" | written |
 
 Not covered (spec §10 [check], turichips#48): +4/+5 landing delays, stretched-mode +1, "one count later" start, HMOVE, RESMP. The NUSIZ → copy-enable mapping is from SPG p.39/Towers until LD s3 is read; if that changes, `copy_at` in the bench changes with it. Known, not mine to fix here: the `pgfx` self-check lines in `logs/tia-tb-selfcheck.log` are empty (the scratch `pgfx.v` has port names `refl`/`gfx` that no longer match the bench), unchanged from main.
+
+## TIA HMOVE (`tb/tia/tb_hmove.sv`, spec §6.6, §5, §8.2 T6, chip-2600#95)
+Run: `tests/tia/run_tia.sh` (case `hmove`, `rtl/datapath/tia_hmove.v`, #94). Port names from Ada's header: `clk rst hphi1 hphi2 hmove_s hmp0 hmp1 hmm0 hmm1 hmbl` → `ec[4:0]` = {bl, m1, m0, p1, p0}, `cnt`, `sec`. Time is the CLK index from the §4.1 origin (HΦ2 in CLK 4m, HΦ1 in 4m + 2); `ec` is read at the end of each CLK. A strobe in write cycle c is `hmove_s` for the one CLK 3c + 3. An HMxx write at MVT cycle k (= c + 1) changes the `hm` inputs at CLK 3k. Expected values are written in the bench from §6.6 (HM ^ 8 pulses, first pulse at D + 8 with D the first HΦ1 CLK ≥ 3c + 3, spacing 4); the bench reads neither the RTL nor `ref/tia_hmove.py`. HMCLR is a module-level `hm` = 0 here (the register block is `tia_regs`'s job). Log: `logs/tia-tb-rtl.log`, `logs/tia-hmove-rtl.log`.
+
+| Spec | Behaviour | Test | Status |
+|------|-----------|------|--------|
+| §6.6 Result | Every HM 0…15 on every object (each object a different HM), strobe in every write cycle c = 0…75: exactly HM ^ 8 pulses, first at the first HΦ1 sampling SEC + 4 CLK, then every 4 CLK, and nothing else in 5 lines | `tb_hmove` B "c=… HM=…" | written |
+| §6.6 Result | Standard strobe (`STA WSYNC; STA HMOVE`, c = 2), HM 0…15: pulses at CLK 18, 22, …, 18 + 4(n − 1), the 15th at 74 | B2 | written |
+| §6.6 Result | First pulse CLK 14 for c = 0 and 1 (SEC sampled at 10), 18 for c = 2 (14), 22 for c = 3 (18) | C | written |
+| §6.6 MVT item | Rewrite HM $70 → $60 at k = 10…40, c = 2: k ≤ 19 and 20…23: 14 pulses; k = 24: jam (57 pulses per line, lines 2…4); k ≥ 25: 15 pulses; the other four objects unaffected | D | written |
+| §6.6 MVT item | `hmove-stuck-latch`: $70 → $00 at k = 19 jams at 57 pulses per line | E | written |
+| §6.6 MVT item | `hmove-stuck-release`: after the jam, a rewrite to nibble 8 ($80) frees the latch, any other nibble (0…7, 9…15) keeps it | F | written |
+| §6.6, §4.2 | HMCLR (HM = 0): before the strobe gives 8 pulses; after the 15th pulse (k ≥ 26) changes nothing; during the pass at k = 5…15 gives 8 pulses, at k = 16…24 jams (57 per line), k ≥ 25 15 pulses | G | written |
+| §5, §6.6 | After `rst` with no HMOVE: no pulse in 5 lines for HM 0…15 (NOR2 = 1, counter = 15); `rst` in a jam clears it | A, H | written |
+
+Not covered: a second HMOVE during a pass (§6.6 [check]); the interplay of an extra pulse with MOTCK (§6.5); the real HMCLR/HMOVE decode (`tia_regs`); a strobe pulse longer than one CLK; HMxx writes at other write-cycle phases than CLK 3k. The jam value 57 per line is counted from CLK 228 on; the ripple counter's `cnt` is not asserted.
