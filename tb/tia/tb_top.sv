@@ -1,0 +1,491 @@
+// Testbench T11 (TIA top level, spec 4.3 C1-C6) and the T6 visible-region pulse cases (spec 6.5 "Object clock", 8.2).  Owner: Titus.
+// DUT: module `tia` (spec 2.1 ports only).  Everything is judged from the ports; expected values come from the spec, not the RTL.
+//
+// Tick convention (spec 4.3): "input value in tick t" = the value the DUT samples at the clk edge that starts tick t (the bench drives it
+// 1 ps... 1 ns after the edge that starts tick t-1); "output value in tick t" = the value 0.5 ns after the edge that starts tick t
+// (registered outputs have updated, combinational outputs see tick t's inputs).  C1: phi2 = (t mod 6) >= 3 from the line origin.
+//
+// Origin: the bench does not read any RTL state.  Spec 4.1 puts the first visible pixel (blk falls) at CLK 68 = tick 136 of a plain line,
+// so the bench measures when blk first falls after rst and calls that tick 136.  Every scene resets, skips to the second origin
+// after rst (so line 0 is a full line) and numbers ticks tt from there: line L = ticks 456*L ..., CPU cycle c of line L = cycle 76*L + c.
+//
+// Tests (name prefixes of the ok/FAIL lines):
+//   C1   phi0 = (t mod 6) >= 3 (D3: phi2 = phi0) in every scene without RSYNC
+//   CS   all 16 cs values: a COLUBK write and a read take effect only for cs = 0010 (spec 2.1, 4.3 ruling 1); d_oe only when selected
+//   C2   bus junk while phi2 = 0 (selected, R/W = 0, COLUBK address, other data) changes nothing; data/address are the tick 6c+5 values
+//   C4   COLUBK from tick 6c+6 (not 6c+5) for every write cycle c = 22..74
+//   C3   strobes as 3-tick levels through the top: WSYNC c = 0, 1, 74, 75 (rdy), RSYNC c = 40 (new origin at tick 6c+12),
+//        HMOVE c = 0, 19, 20, 30, 73, 74, 75 (comb: blank ends at CLK 76 or 68), CXCLR c = 61 (collision read before/after)
+//   DOE  d_oe = phi2 & R/W & select & read-map mask, in every tick, random bus, all addresses and cs values
+//   C6   syn, blk, lum, col constant over both ticks of every colour clock, in busy random scenes
+//   PER  object counter period = 160 advances: P0, M0 and BL sit at the same pixel on every line (RESxx at 7 cycles each)
+//   T6M  one HMOVE pulse (HM = 9) and 15 pulses (HM = 7) in the visible region: a 1-px missile is swallowed, widened or clean
+//   T6P  one pulse on a player (GRP0 = 0xB5 and 0x81): state at x_e lost, state at x_e + 1 drawn twice, first bit never skipped
+//   T6R  RESM0 on an advance: the reset wins, the missile lands at s + 4 whatever pulse falls in the window
+`timescale 1ns/1ps
+module tb_top;
+  localparam OFF  = 1536;
+  localparam NREC = 16384;
+  localparam [3:0] SEL = 4'b0010;       // spec 2.1: CS0 = 0, CS1 = 1, CS2 = 0, CS3 = 0
+  reg clk = 0, rst = 0, phi2 = 0, rw = 1;
+  reg [3:0] cs = 4'b0001;
+  reg [5:0] a = 0, inpt = 6'h3f;
+  reg [7:0] d = 0;
+  wire phi0, rdy, syn, blk;
+  wire [1:0] d_out, d_oe;
+  wire [2:0] lum;
+  wire [3:0] col, aud0, aud1;
+  tia dut (.clk(clk), .rst(rst), .phi0(phi0), .phi2(phi2), .cs(cs), .rw(rw), .a(a), .d_in(d), .d_out(d_out), .d_oe(d_oe),
+           .rdy(rdy), .syn(syn), .blk(blk), .lum(lum), .col(col), .aud0(aud0), .aud1(aud1), .inpt(inpt));
+  always #5 clk = ~clk;
+
+  integer fails = 0, nchk = 0;
+  task ck(input ok, input [8*80-1:0] msg);
+    begin
+      nchk = nchk + 1;
+      if (!ok) begin fails = fails + 1; if (fails <= 80) $display("FAIL: %0s", msg); end
+    end
+  endtask
+
+  // ---- recorded outputs / inputs, indexed tt + OFF ----
+  reg       r_syn [0:NREC-1], r_blk [0:NREC-1], r_rdy [0:NREC-1], r_phi0 [0:NREC-1];
+  reg [2:0] r_lum [0:NREC-1];
+  reg [3:0] r_col [0:NREC-1];
+  reg [1:0] r_doe [0:NREC-1], r_dout [0:NREC-1];
+  reg       i_phi2 [0:NREC-1], i_rw [0:NREC-1];
+  reg [3:0] i_cs [0:NREC-1];
+  reg [5:0] i_a [0:NREC-1];
+
+  // ---- bus operations by absolute CPU cycle (76*line + c) ----
+  reg [1:0] op_k [0:1023];     // 0 none, 1 write, 2 read
+  reg [3:0] op_cs [0:1023];
+  reg [5:0] op_a [0:1023];
+  reg [7:0] op_d [0:1023];
+  integer mode = 0;            // 0 = operations, 1 = random bus
+  integer junk_en = 0;         // 1 = while phi2 = 0 drive a selected write to COLUBK with data FE
+  integer tk = 0;              // current tick, tt
+  integer skip = 0;
+  integer seed = 1;
+
+  task clear_ops;
+    integer i;
+    begin for (i = 0; i < 1024; i = i + 1) begin op_k[i] = 0; op_cs[i] = SEL; op_a[i] = 0; op_d[i] = 0; end end
+  endtask
+  task W(input integer ca, input [5:0] ad, input [7:0] dt);
+    begin op_k[ca] = 1; op_cs[ca] = SEL; op_a[ca] = ad; op_d[ca] = dt; end
+  endtask
+  task R(input integer ca, input [5:0] ad);
+    begin op_k[ca] = 2; op_cs[ca] = SEL; op_a[ca] = ad; op_d[ca] = 8'h00; end
+  endtask
+
+  // write addresses (spec 6.1)
+  localparam [5:0] A_VSYNC = 6'h00, A_VBLANK = 6'h01, A_WSYNC = 6'h02, A_RSYNC = 6'h03, A_NUSIZ0 = 6'h04, A_COLUP0 = 6'h06,
+                   A_COLUPF = 6'h08, A_COLUBK = 6'h09, A_CTRLPF = 6'h0A, A_RESP0 = 6'h10, A_RESP1 = 6'h11, A_RESM0 = 6'h12,
+                   A_RESBL = 6'h14, A_GRP0 = 6'h1B, A_GRP1 = 6'h1C, A_ENAM0 = 6'h1D, A_ENABL = 6'h1F, A_HMP0 = 6'h20,
+                   A_HMM0 = 6'h22, A_HMOVE = 6'h2A, A_CXCLR = 6'h2C;
+
+  integer rnd;
+  task drive(input integer tt);
+    integer ph, cy;
+    begin
+      ph = ((tt % 6) + 6) % 6;
+      phi2 = (ph >= 3);                                     // C1
+      if (mode == 1) begin
+        rnd = $random(seed);
+        if (rnd[0]) cs = SEL; else begin rnd = $random(seed); cs = rnd[3:0]; end
+        rnd = $random(seed); rw = rnd[0];
+        rnd = $random(seed); a = rnd[5:0];
+        rnd = $random(seed); d = rnd[7:0];
+      end else if (ph >= 3) begin
+        cy = (tt - 3) / 6;
+        if (tt >= 3 && cy < 1024 && op_k[cy] != 0) begin
+          cs = op_cs[cy]; rw = (op_k[cy] == 2); a = op_a[cy]; d = op_d[cy];
+        end else begin cs = 4'b0001; rw = 1; a = 0; d = 0; end
+      end else if (junk_en) begin
+        cs = SEL; rw = 0; a = A_COLUBK; d = 8'hFE;
+      end else begin
+        cs = 4'b0001; rw = 1; a = 0; d = 0;
+      end
+    end
+  endtask
+
+  task tick;
+    begin
+      @(posedge clk); #0.5;
+      r_syn[tk+OFF] = syn; r_blk[tk+OFF] = blk; r_rdy[tk+OFF] = rdy; r_phi0[tk+OFF] = phi0;
+      r_lum[tk+OFF] = lum; r_col[tk+OFF] = col; r_doe[tk+OFF] = d_oe; r_dout[tk+OFF] = d_out;
+      i_phi2[tk+OFF] = phi2; i_rw[tk+OFF] = rw; i_cs[tk+OFF] = cs; i_a[tk+OFF] = a;
+      tk = tk + 1;
+      #0.5; drive(tk);
+    end
+  endtask
+
+  // reset, then ticks tt = -skip ... nt-1
+  task run_scene(input integer nt);
+    begin
+      rst = 1; drive(0);
+      repeat (4) @(posedge clk);
+      #1 rst = 0; tk = -skip; drive(tk);
+      while (tk < nt) tick;
+    end
+  endtask
+
+  // ---- calibration: first tick (counted from the first tick after rst falls) at which blk falls = tick 136 of the line ----
+  integer origin_u;
+  task calibrate;
+    integer u, prev, found;
+    begin
+      clear_ops; mode = 0; junk_en = 0; skip = 0;
+      rst = 1; drive(0); repeat (4) @(posedge clk);
+      #1 rst = 0; tk = 0; drive(0);
+      prev = 0; found = -1;
+      for (u = 0; u < 1200 && found < 0; u = u + 1) begin
+        @(posedge clk); #0.5;
+        if (prev == 1 && blk === 1'b0) found = u;
+        prev = (blk === 1'b1);
+        tk = tk + 1; #0.5; drive(tk);
+      end
+      origin_u = found - 136;
+      skip = (((origin_u % 456) + 456) % 456) + 456;
+      $display("calibration: blk first falls %0d ticks after rst, origin %0d ticks after rst, scenes start %0d ticks after rst", found, origin_u, skip);
+      ck(found >= 0, "calibration: blk never fell after rst");
+    end
+  endtask
+
+  // ---- pixel helpers: pixel x of line L = colour clock 68 + x = ticks 2n, 2n+1 ----
+  function integer ptick(input integer L, input integer x);
+    ptick = 456 * L + 2 * (68 + x);
+  endfunction
+  function lit(input integer L, input integer x);   // missile/player/ball colour: lum 7 col 0 (COLUP = 0E)
+    lit = (r_lum[ptick(L, x) + OFF] == 3'd7) && (r_col[ptick(L, x) + OFF] == 4'd0) && (r_blk[ptick(L, x) + OFF] === 1'b0);
+  endfunction
+
+  task setup_common;     // COLUP0 = COLUPF = 0E (lum 7), COLUBK = 0, NUSIZ0 = 0, CTRLPF = 0
+    begin W(5, A_COLUP0, 8'h0E); W(6, A_COLUPF, 8'h0E); W(7, A_NUSIZ0, 8'h00); end
+  endtask
+
+  // first extra pulse colour clock for an HMOVE write in cycle c (spec 6.6 Result): the strobe is caught by the first HPHI1
+  // (CLK = 2 mod 4) at or after w = 3c + 3, SEC is sampled 4 CLK later, the first pulse 4 CLK after that
+  function integer first_pulse(input integer c);
+    integer w, caught;
+    begin w = 3 * c + 3; caught = w + (((2 - (w % 4)) + 4) % 4); first_pulse = caught + 8; end
+  endfunction
+
+  // ---- expected pixel row for object state = set, with extra pulses at pixels pl[] ----
+  reg st  [0:511];          // object state by pixel (index x + 8 so x_e + 1 and x = -8 are in range)
+  reg pl  [0:511];
+  integer x, L, n, i;
+
+  task check_row(input integer line, input integer first_bit_x0, input [8*20-1:0] tag, input integer ctx1, input integer ctx2);
+    // expected: out(x) = pl(x) ? st(x+1) : st(x); with the player first-bit rule when first_bit_x0 >= 0 and pl(x0)
+    integer xx, bad; reg e;
+    begin
+      bad = 0;
+      for (xx = 0; xx < 160; xx = xx + 1) begin
+        e = pl[xx + 8] ? st[xx + 9] : st[xx + 8];
+        if (first_bit_x0 >= 0 && xx == first_bit_x0 && pl[xx + 8]) e = st[xx + 8];
+        if (lit(line, xx) !== e) bad = bad + 1;
+        // C6 inside the same scene: the odd tick equals the even tick
+        if (r_lum[ptick(line, xx) + OFF] !== r_lum[ptick(line, xx) + OFF + 1] || r_col[ptick(line, xx) + OFF] !== r_col[ptick(line, xx) + OFF + 1]) bad = bad + 1000;
+      end
+      nchk = nchk + 1;
+      if (bad != 0) begin
+        fails = fails + 1;
+        if (fails <= 80) begin
+          $display("FAIL: %0s line %0d (a=%0d b=%0d) %0d pixel(s) differ; lit now:", tag, line, ctx1, ctx2, bad);
+          $write("   got ");
+          for (xx = 0; xx < 160; xx = xx + 1) if (lit(line, xx)) $write("%0d ", xx);
+          $write("\n   exp ");
+          for (xx = 0; xx < 160; xx = xx + 1) begin
+            e = pl[xx + 8] ? st[xx + 9] : st[xx + 8];
+            if (first_bit_x0 >= 0 && xx == first_bit_x0 && pl[xx + 8]) e = st[xx + 8];
+            if (e) $write("%0d ", xx);
+          end
+          $write("\n");
+        end
+      end
+    end
+  endtask
+
+  task clear_sets;
+    integer k; begin for (k = 0; k < 512; k = k + 1) begin st[k] = 0; pl[k] = 0; end end
+  endtask
+
+  // =========================================================================================================
+  integer cc, cv, c2, t0, xe0, Xm, np, cres, cmv, j, pat, x0, k2, nsc, nbad;
+  integer fall, expfall, ln, p;
+  reg [7:0] cur;
+  reg okv;
+
+  initial begin
+    $dumpfile("build/tb_top.vcd");
+    calibrate;
+
+    // ------------------------------------------------------------------ CS: all 16 cs values
+    for (cv = 0; cv < 16; cv = cv + 1) begin
+      clear_ops; mode = 0; junk_en = 1;
+      W(30, A_COLUBK, 8'h2A);                       // col 2, lum 5
+      for (j = 0; j < 1; j = j + 1) begin op_k[40] = 2; op_cs[40] = cv[3:0]; op_a[40] = 6'h00; end   // CXM0P read
+      op_cs[30] = cv[3:0];
+      run_scene(912);
+      // COLUBK write took effect iff selected
+      okv = 1;
+      for (t0 = 6 * 30 + 6 + 4; t0 < 450; t0 = t0 + 2)
+        if (r_blk[t0 + OFF] === 1'b0)
+          if (!(cv[3:0] == SEL ? (r_lum[t0 + OFF] == 3'd5 && r_col[t0 + OFF] == 4'd2) : (r_lum[t0 + OFF] == 3'd0 && r_col[t0 + OFF] == 4'd0))) okv = 0;
+      ck(okv, "CS: COLUBK write effect does not match cs == 0010");
+      // d_oe: zero everywhere except the read's three phi2 = 1 ticks, where 11 iff selected
+      okv = 1;
+      for (t0 = 0; t0 < 912; t0 = t0 + 1)
+        if (t0 >= 6 * 40 + 3 && t0 <= 6 * 40 + 5) begin if (r_doe[t0 + OFF] !== (cv[3:0] == SEL ? 2'b11 : 2'b00)) okv = 0; end
+        else if (r_doe[t0 + OFF] !== 2'b00) okv = 0;
+      ck(okv, "CS: d_oe not (select & read & phi2) for this cs");
+      // C1: phi0 = (t mod 6) >= 3
+      okv = 1;
+      for (t0 = 0; t0 < 912; t0 = t0 + 1) if (r_phi0[t0 + OFF] !== ((t0 % 6) >= 3)) okv = 0;
+      ck(okv, "C1: phi0 != (t mod 6) >= 3");
+    end
+    $display("CS done: fails=%0d checks=%0d", fails, nchk);
+
+    // ------------------------------------------------------------------ C2 junk, C4 write timing: COLUBK at every c = 22..74
+    for (cc = 22; cc <= 74; cc = cc + 1) begin
+      clear_ops; mode = 0; junk_en = 1;
+      W(cc, A_COLUBK, 8'h2A);
+      run_scene(480);
+      ck(r_lum[6 * cc + 5 + OFF] == 3'd0 && r_col[6 * cc + 5 + OFF] == 4'd0 && r_lum[6 * cc + 4 + OFF] == 3'd0, "C4: COLUBK changed before tick 6c+6");
+      ck(r_lum[6 * cc + 6 + OFF] == 3'd5 && r_col[6 * cc + 6 + OFF] == 4'd2, "C4: COLUBK not new from tick 6c+6");
+      ck(r_lum[6 * cc + 7 + OFF] == 3'd5 && r_col[6 * cc + 7 + OFF] == 4'd2, "C4: COLUBK not held in tick 6c+7");
+      okv = 1;
+      for (t0 = 6 * cc + 6; t0 < 455; t0 = t0 + 1) if (r_lum[t0 + OFF] != 3'd5 || r_col[t0 + OFF] != 4'd2) okv = 0;
+      ck(okv, "C2: COLUBK lost or changed by bus junk during phi2 = 0");
+      okv = 1;
+      for (t0 = 136; t0 < 6 * cc + 6; t0 = t0 + 1) if (r_lum[t0 + OFF] != 3'd0 || r_col[t0 + OFF] != 4'd0) okv = 0;
+      ck(okv, "C2: COLUBK changed by bus junk before the write");
+    end
+    $display("C2/C4 done: fails=%0d checks=%0d", fails, nchk);
+
+    // ------------------------------------------------------------------ C3 strobes as 3-tick levels, observed through the top
+    // WSYNC (6.3): c = 0 parks a full line, c = 75 (window inside SHB) is ignored, c = 1 and 74 set and release at the next SHB
+    for (j = 0; j < 4; j = j + 1) begin
+      cc = (j == 0) ? 0 : (j == 1) ? 1 : (j == 2) ? 74 : 75;
+      clear_ops; mode = 0; junk_en = 0;
+      W(cc, A_WSYNC, 8'h00);
+      run_scene(960);
+      if (cc == 75) begin
+        okv = 1; for (t0 = 0; t0 < 900; t0 = t0 + 1) if (r_rdy[t0 + OFF] !== 1'b1) okv = 0;
+        ck(okv, "C3: WSYNC at c = 75 must be ignored (rdy stays 1)");
+      end else begin
+        okv = 1; for (t0 = 0; t0 < 6 * cc + 6; t0 = t0 + 1) if (r_rdy[t0 + OFF] !== 1'b1) okv = 0;
+        ck(okv, "C3: rdy low before the WSYNC window");
+        okv = 1; for (t0 = 6 * cc + 10; t0 < 456; t0 = t0 + 1) if (r_rdy[t0 + OFF] !== 1'b0) okv = 0;
+        ck(okv, "C3: rdy not low from the WSYNC window to SHB");
+        okv = 1; for (t0 = 460; t0 < 900; t0 = t0 + 1) if (r_rdy[t0 + OFF] !== 1'b1) okv = 0;
+        ck(okv, "C3: rdy not released after the next SHB");
+      end
+    end
+    // RSYNC c = 40: the counter resets, HBLANK on at CLK 3c+6 = tick 6c+12; the next blank end 136 ticks later
+    clear_ops; mode = 0; junk_en = 0;
+    W(40, A_RSYNC, 8'h00);
+    run_scene(780);
+    ck(r_blk[6 * 40 + 11 - 2 + OFF] === 1'b0 && r_blk[6 * 40 + 11 + OFF] === 1'b0, "C3: RSYNC c=40: blk on before tick 6c+12");
+    ck(r_blk[6 * 40 + 12 + OFF] === 1'b1 && r_blk[6 * 40 + 13 + OFF] === 1'b1, "C3: RSYNC c=40: blk not on at tick 6c+12");
+    ck(r_blk[6 * 40 + 12 + 134 + OFF] === 1'b1 && r_blk[6 * 40 + 12 + 136 + OFF] === 1'b0, "C3: RSYNC c=40: blk not off 136 ticks after the new origin");
+    okv = 1; for (t0 = 6 * 40 + 12 + 136; t0 < 6 * 40 + 12 + 456 - 1; t0 = t0 + 1) if (r_blk[t0 + OFF] !== 1'b0) okv = 0;
+    ck(okv, "C3: RSYNC c=40: new line is not 456 ticks long");
+    ck(r_blk[6 * 40 + 12 + 456 + OFF] === 1'b1, "C3: RSYNC c=40: no blank at the new line's second origin");
+    // HMOVE strobe at c: comb (blank ends at CLK 76 = tick 152) on line 0 for c <= 19, on line 1 for c = 74, 75, nowhere for 20..73
+    for (j = 0; j < 12; j = j + 1) begin
+      case (j) 0: cc = 0; 1: cc = 1; 2: cc = 3; 3: cc = 19; 4: cc = 20; 5: cc = 21; 6: cc = 30; 7: cc = 50; 8: cc = 73; 9: cc = 74; 10: cc = 75; default: cc = 2; endcase
+      clear_ops; mode = 0; junk_en = 0;
+      W(cc, A_HMOVE, 8'h00);
+      run_scene(1380);
+      for (ln = 0; ln < 3; ln = ln + 1) begin
+        fall = -1;
+        for (t0 = 456 * ln + 100; t0 < 456 * ln + 200 && fall < 0; t0 = t0 + 1) if (r_blk[t0 + OFF] === 1'b0 && r_blk[t0 - 1 + OFF] === 1'b1) fall = t0 - 456 * ln;
+        expfall = 136;
+        if (ln == 0 && cc <= 19) expfall = 152;
+        if (ln == 1 && (cc == 74 || cc == 75)) expfall = 152;
+        ck(fall == expfall, "C3: HMOVE comb: blank end tick wrong (expected 152 only where spec 6.6 says comb)");
+        if (fall != expfall) $display("   HMOVE c=%0d line %0d: blk fell at tick %0d expected %0d", cc, ln, fall, expfall);
+      end
+    end
+    // CXCLR level: P0 and P1 overlap in line 1 (CXPPMM D7), read at c = 60 (set), CXCLR at c = 61, read at c = 62 (clear)
+    for (j = 0; j < 3; j = j + 1) begin
+      cc = (j == 0) ? 61 : (j == 1) ? 62 : 70;       // CXCLR write cycle in line 1; read cycles follow
+      clear_ops; mode = 0; junk_en = 0;
+      setup_common;
+      W(8, A_GRP0, 8'hFF); W(9, A_GRP1, 8'hFF); W(40, A_RESP0, 8'h00); W(41, A_RESP1, 8'h00);
+      R(76 + 58, 6'h07); W(76 + cc, A_CXCLR, 8'h00); R(76 + cc + 1, 6'h07); R(76 + cc + 2, 6'h07);
+      run_scene(1000);
+      ck(r_dout[6 * (76 + 58) + 5 + OFF][1] === 1'b1 && r_doe[6 * (76 + 58) + 5 + OFF][1] === 1'b1, "C3: CXPPMM D7 not set before CXCLR");
+      ck(r_dout[6 * (76 + cc + 1) + 5 + OFF][1] === 1'b0, "C3: CXPPMM D7 not clear the cycle after CXCLR");
+      ck(r_dout[6 * (76 + cc + 2) + 5 + OFF][1] === 1'b0, "C3: CXPPMM D7 not clear two cycles after CXCLR");
+    end
+    $display("C3 done: fails=%0d checks=%0d", fails, nchk);
+
+    // ------------------------------------------------------------------ DOE: d_oe = phi2 & R/W & select & read-map mask, random bus
+    for (j = 0; j < 4; j = j + 1) begin
+      clear_ops; mode = 1; junk_en = 0; seed = 100 + j;
+      run_scene(1800);
+      mode = 0;
+      okv = 1; nbad = 0;
+      for (t0 = 0; t0 < 1800; t0 = t0 + 1) begin
+        // expected per spec 6.1 read map, address = a[3:0]; CXBLPF (6) D6 is [check]: only D7 asserted
+        cur = 8'h00;
+        if (i_phi2[t0 + OFF] && i_rw[t0 + OFF] && i_cs[t0 + OFF] == SEL) begin
+          if (i_a[t0 + OFF][3:0] <= 4'h7) cur[1:0] = 2'b11;
+          else if (i_a[t0 + OFF][3:0] <= 4'hD) cur[1:0] = 2'b10;
+        end
+        if (i_a[t0 + OFF][3:0] == 4'h6 && i_phi2[t0 + OFF] && i_rw[t0 + OFF] && i_cs[t0 + OFF] == SEL) begin
+          if (r_doe[t0 + OFF][1] !== 1'b1) begin okv = 0; nbad = nbad + 1; end
+        end else if (r_doe[t0 + OFF] !== cur[1:0]) begin
+          okv = 0; nbad = nbad + 1;
+          if (nbad <= 3) $display("   DOE tick %0d phi2=%b rw=%b cs=%b a=%h d_oe=%b expected %b", t0, i_phi2[t0 + OFF], i_rw[t0 + OFF], i_cs[t0 + OFF], i_a[t0 + OFF], r_doe[t0 + OFF], cur[1:0]);
+        end
+      end
+      ck(okv, "DOE: d_oe differs from phi2 & R/W & select & read map");
+    end
+    $display("DOE done: fails=%0d checks=%0d", fails, nchk);
+
+    if ($test$plusargs("quick")) begin   // CS, C2, C4, C3, DOE only (mutant self-check)
+      $display("checks: %0d  failures: %0d", nchk, fails);
+      if (fails == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", fails, nchk);
+      $finish;
+    end
+
+    // ------------------------------------------------------------------ C6 pixel outputs constant over both ticks of a colour clock
+    for (j = 0; j < 4; j = j + 1) begin
+      clear_ops; mode = 0; junk_en = 0; seed = 7 + j;
+      for (cc = 0; cc < 76 * 5; cc = cc + 1) begin
+        rnd = $random(seed);
+        if (rnd[2:0] != 0 || cc < 12) begin
+          // random write to any TIA register except RSYNC and WSYNC
+          rnd = $random(seed); n = rnd[15:8] % 45; if (n == 3 || n == 2) n = 9;
+          rnd = $random(seed);
+          if (cc < 12 && (cc % 4) == 0) begin n = 6'h08; rnd = 8'hFE; end          // COLUPF bright
+          if (cc < 12 && (cc % 4) == 1) begin n = 6'h0E; rnd = 8'hA5; end          // PF1 pattern
+          if (cc < 12 && (cc % 4) == 2) begin n = 6'h1B; rnd = 8'hFF; end          // GRP0
+          if (cc < 12 && (cc % 4) == 3) begin n = 6'h1D; rnd = 8'h02; end          // ENAM0
+          if (n == 6'h01) rnd = 8'h00;                                              // keep VBLANK off (video visible)
+          W(cc, n[5:0], rnd[7:0]);
+        end
+      end
+      run_scene(5 * 456);
+      okv = 1; nbad = 0;
+      for (n = 0; n < 5 * 228; n = n + 1) begin
+        if (r_syn[2 * n + OFF] !== r_syn[2 * n + 1 + OFF] || r_blk[2 * n + OFF] !== r_blk[2 * n + 1 + OFF] ||
+            r_lum[2 * n + OFF] !== r_lum[2 * n + 1 + OFF] || r_col[2 * n + OFF] !== r_col[2 * n + 1 + OFF]) begin
+          okv = 0; nbad = nbad + 1;
+          if (nbad <= 3) $display("   C6 colour clock %0d: syn %b/%b blk %b/%b lum %0d/%0d col %0d/%0d", n, r_syn[2*n+OFF], r_syn[2*n+1+OFF], r_blk[2*n+OFF], r_blk[2*n+1+OFF], r_lum[2*n+OFF], r_lum[2*n+1+OFF], r_col[2*n+OFF], r_col[2*n+1+OFF]);
+        end
+      end
+      ck(okv, "C6: a pixel output changed between the two ticks of a colour clock");
+    end
+    $display("C6 done: fails=%0d checks=%0d", fails, nchk);
+
+    // ------------------------------------------------------------------ PER: object counter period = 160 advances
+    // RESxx at cycle c in line 0: missile at 3c-61 and ball at 3c-61 (s+4), player at 3c-60 (s+5), on lines 1..4 (ball on 0..4)
+    for (j = 0; j < 7; j = j + 1) begin
+      case (j) 0: cc = 22; 1: cc = 30; 2: cc = 40; 3: cc = 50; 4: cc = 60; 5: cc = 66; default: cc = 71; endcase
+      // missile and ball together, then player alone (separate scenes: the player is 8 px wide and would overlap)
+      clear_ops; mode = 0; junk_en = 0; setup_common;
+      W(8, A_ENAM0, 8'h02); W(9, A_ENABL, 8'h02); W(cc, A_RESM0, 8'h00); W(cc + 1, A_RESBL, 8'h00);
+      run_scene(5 * 456);
+      for (ln = 0; ln < 5; ln = ln + 1) begin
+        clear_sets;
+        if (ln >= 1) st[3 * cc - 61 + 8] = 1;                 // M0 (line 0: the main copy waits for the wrap)
+        st[3 * (cc + 1) - 61 + 8] = 1;                         // BL, RESBL one cycle later (same line from s+4)
+        if (ln == 0) begin st[3 * cc - 61 + 8] = 0; end
+        // pixels: M0 at s+4, BL at s'+4; both lit in lum 7 (COLUP0 = COLUPF = 0E)
+        check_row(ln, -1, "PER missile+ball", cc, ln);
+      end
+      clear_ops; mode = 0; junk_en = 0; setup_common;
+      W(8, A_GRP0, 8'hFF); W(cc, A_RESP0, 8'h00);
+      if (cc <= 66) begin
+        run_scene(5 * 456);
+        for (ln = 1; ln < 5; ln = ln + 1) begin
+          clear_sets; for (k2 = 0; k2 < 8; k2 = k2 + 1) st[3 * cc - 60 + k2 + 8] = 1;
+          check_row(ln, -1, "PER player", cc, ln);
+        end
+      end
+    end
+    $display("PER done: fails=%0d checks=%0d", fails, nchk);
+
+    // ------------------------------------------------------------------ T6M: visible-region pulses on a 1-px missile
+    // HM = 9 gives one pulse, HM = 7 fifteen (HM ^ 8, spec 6.6).  c' = HMOVE cycle in line 1 (spec c 20..53: zero net motion).
+    nsc = 0;
+    for (cmv = 20; cmv <= 53; cmv = cmv + 1) begin
+      xe0 = first_pulse(cmv) - 68;
+      for (Xm = xe0 - 3; Xm <= xe0 + 3; Xm = Xm + 1) if (Xm >= 5 && Xm <= 150 && ((Xm + 61) % 3) == 0) begin
+        cres = (Xm + 61) / 3;
+        clear_ops; mode = 0; junk_en = 0; setup_common;
+        W(8, A_ENAM0, 8'h02); W(9, A_HMM0, 8'h90); W(cres, A_RESM0, 8'h00); W(76 + cmv, A_HMOVE, 8'h00);
+        run_scene(3 * 456);
+        clear_sets; st[Xm + 8] = 1; pl[xe0 + 8] = 1;
+        check_row(1, -1, "T6M 1 pulse line 1", cmv, Xm);
+        clear_sets; st[Xm + 8] = 1;
+        check_row(2, -1, "T6M 1 pulse line 2 (net zero)", cmv, Xm);
+        nsc = nsc + 1;
+      end
+    end
+    $display("T6M single-pulse scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+    nsc = 0;
+    for (cmv = 20; cmv <= 40; cmv = cmv + 3) begin
+      xe0 = first_pulse(cmv) - 68;
+      for (Xm = xe0 - 3; Xm <= xe0 + 63; Xm = Xm + 1) if (Xm >= 5 && Xm <= 150 && ((Xm + 61) % 3) == 0) begin
+        cres = (Xm + 61) / 3;
+        clear_ops; mode = 0; junk_en = 0; setup_common;
+        W(8, A_ENAM0, 8'h02); W(9, A_HMM0, 8'h70); W(cres, A_RESM0, 8'h00); W(76 + cmv, A_HMOVE, 8'h00);
+        run_scene(3 * 456);
+        clear_sets; st[Xm + 8] = 1; for (k2 = 0; k2 < 15; k2 = k2 + 1) pl[xe0 + 4 * k2 + 8] = 1;
+        check_row(1, -1, "T6M 15 pulses line 1", cmv, Xm);
+        clear_sets; st[Xm + 8] = 1;
+        check_row(2, -1, "T6M 15 pulses line 2 (net zero)", cmv, Xm);
+        nsc = nsc + 1;
+      end
+    end
+    $display("T6M 15-pulse scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+
+    // ------------------------------------------------------------------ T6P: one pulse on a player; first bit never skipped
+    nsc = 0;
+    for (pat = 0; pat < 2; pat = pat + 1) begin
+      cur = (pat == 0) ? 8'hB5 : 8'h81;
+      for (cmv = 20; cmv <= 53; cmv = cmv + 1) begin
+        xe0 = first_pulse(cmv) - 68;
+        for (x0 = xe0 - 9; x0 <= xe0 + 1; x0 = x0 + 1) if (x0 >= 6 && x0 <= 140 && ((x0 + 60) % 3) == 0) begin
+          cres = (x0 + 60) / 3;
+          clear_ops; mode = 0; junk_en = 0; setup_common;
+          W(8, A_GRP0, cur); W(9, A_HMP0, 8'h90); W(cres, A_RESP0, 8'h00); W(76 + cmv, A_HMOVE, 8'h00);
+          run_scene(3 * 456);
+          clear_sets; for (k2 = 0; k2 < 8; k2 = k2 + 1) st[x0 + k2 + 8] = cur[7 - k2]; pl[xe0 + 8] = 1;
+          check_row(1, (xe0 >= x0) ? x0 : -1, "T6P player line 1", cmv, x0);
+          clear_sets; for (k2 = 0; k2 < 8; k2 = k2 + 1) st[x0 + k2 + 8] = cur[7 - k2];
+          check_row(2, -1, "T6P player line 2 (net zero)", cmv, x0);
+          nsc = nsc + 1;
+        end
+      end
+    end
+    $display("T6P scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+
+    // ------------------------------------------------------------------ T6R: RESM0 on an advance (spec 6.5 "RES vs an advance")
+    // HM = 7 at c' = 20 puts 15 pulses on CLK 74, 78, ..., 130; RESM0 at cycle c in line 0 with the pulse in its window (c = 1 mod 4: 3c+3 = 2 mod 4)
+    // or beside it.  c = 2 mod 4 is the spec's [check] case and is not asserted.  The reset wins: M0 lands at 3c - 61 on lines 1 and 2.
+    nsc = 0;
+    for (cres = 22; cres <= 62; cres = cres + 1) if ((cres % 4) != 2) begin
+      Xm = 3 * cres - 61;
+      clear_ops; mode = 0; junk_en = 0; setup_common;
+      W(8, A_ENAM0, 8'h02); W(9, A_HMM0, 8'h70); W(20, A_HMOVE, 8'h00); W(cres, A_RESM0, 8'h00);
+      run_scene(3 * 456);
+      for (ln = 1; ln <= 2; ln = ln + 1) begin
+        clear_sets; st[Xm + 8] = 1;
+        check_row(ln, -1, "T6R RESM0 on an advance", cres, ln);
+      end
+      nsc = nsc + 1;
+    end
+    $display("T6R scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+
+    $display("checks: %0d  failures: %0d", nchk, fails);
+    if (fails == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", fails, nchk);
+    $finish;
+  end
+endmodule
