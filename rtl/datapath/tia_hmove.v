@@ -72,7 +72,7 @@ module tia_hmove (
                 l <= ~(nor2 | md);
             end
             if (hphi1) begin
-                d1   <= sl;
+                d1   <= sl | hmove_s;
                 qm   <= nxt;
                 nor2 <= ~(l | {5{x}});
                 md   <= m;
