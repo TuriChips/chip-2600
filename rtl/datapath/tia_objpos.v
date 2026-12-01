@@ -14,7 +14,7 @@
 //   motck        in 1  lookahead: 1 if colour clock n + 1 is visible (0 in HBLANK including the comb; VBLANK does not stop it)
 //   ec           in 1  lookahead: HMOVE extra pulse of this object falls in colour clock n + 1 (tia_hmove ec[i], stretched)
 //   res          in 1  RESxx write strobe, the spec 4.3 C3 level (3 ticks). Edge-detected here: acts once, at the update of the
-//                      colour clock in which the level opens (s = 3c + 3). A RES and an advance in one colour clock: reset wins.
+//                      colour clock in which the level opens (s = 3c + 3). An advance in s or in s + 1 (the window overlap) is lost: reset wins.
 //   lock_in      in 1  missile only: `lockpt` of the missile's player (tia_pgfx). Tie 0 elsewhere.
 //   resmp        in 1  missile only: RESMPx D1. While 1, lock_in resets this counter like a RES. Tie 0 elsewhere.
 //   nusiz        in 3  NUSIZ D2..D0 (tie 000 for the ball)
@@ -26,7 +26,7 @@
 //   stA, stB     out 1 the object's start fires at the first / second advance of this update (scanner begins bit 0 / k = 0)
 //   mainA, mainB out 1 the start is the main copy (not a NUSIZ copy), same advance as stA / stB
 // Parameters:
-//   LAND  start-delay pipeline length in advances: counter event -> first pixel. 8 for players, 7 for missile and ball (the
+//   LAND  start-delay pipeline length in advances: counter event -> first pixel. 7 for players, 6 for missile and ball (the
 //         "players start 1 clock after missiles and the ball", spec 6.5 landing rule s+5 / s+4).
 //   BALL  1 for the ball: a RES also starts the ball on the same line (spec 6.5, RESBL at s + 4).
 // Counting: the ÷4 twisted ring takes one advance per object-clock pulse; the counter steps once per 4 advances (period 160).
@@ -34,7 +34,7 @@
 // until blank ends, so P lands at 3 and M/BL at 2 on a plain line (8 more with the comb: 11 and 10). In-flight start delays (the D1 pipeline) are not cleared by a RES. [check LD s3, s5]
 `default_nettype none
 module tia_objpos #(
-    parameter integer LAND = 8,
+    parameter integer LAND = 7,
     parameter         BALL = 1'b0
 ) (
     input  wire       clk,
@@ -59,6 +59,7 @@ module tia_objpos #(
     reg  [5:0] qr;
     reg  [1:0] ph;          // ÷4 ring phase (advances mod 4)
     reg        sk;          // previous update was the 2-advance of a merge: this visible one gets 0
+    reg        lose;        // the update after a RES: its advance is lost too (window overlap)
     reg        hold;        // RES in HBLANK: reset held (ec ignored) until blank ends
     reg        res_d;
     reg [LAND-1:0] dm, dc;  // start-delay pipelines (main / copy), index m = advances since the counter event, minus 1
@@ -79,10 +80,8 @@ module tia_objpos #(
     wire rs = (res & ~res_d) | (resmp & lock_in);
 
     // advance count of this update
-    wire hb_hold = hold & ~motck;
-    wire [1:0] nadv = rs ? 2'd0 :
-                      hb_hold ? 2'd0 :
-                      hold ? 2'd1 :
+    // Reset wins: an advance in any colour clock that overlaps the strobe window (s, and the first tick of s + 1) is lost.
+    wire [1:0] nadv = (rs | lose | hold) ? 2'd0 :
                       ~motck ? {1'b0, ec} :
                       sk ? 2'd0 :
                       ec ? 2'd2 : 2'd1;
@@ -142,17 +141,18 @@ module tia_objpos #(
     always @(posedge clk) begin
         res_d <= res;
         if (rst) begin
-            qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; hold <= 1'b0;
+            qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; hold <= 1'b0; lose <= 1'b0;
             dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}};
         end else if (cc) begin
             if (rs) begin
                 qr <= 6'd0; ph <= 2'd0; sk <= 1'b0;
-                hold <= ~motck;
+                hold <= ~motck; lose <= motck;
                 dm <= dm; dc <= dc;
                 if (BALL) dm <= dm | INJ;   // RESBL: first pixel at s + 4 (fires at advance 3)
             end else begin
                 qr <= q2; ph <= p2; dm <= m2; dc <= c2;
                 if (hold & motck) hold <= 1'b0;
+                lose <= 1'b0;
                 if (motck) sk <= (nadv == 2'd2) & ~hold;
                 else sk <= 1'b0;
             end
