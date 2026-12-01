@@ -1,0 +1,13 @@
+hsync_late: FAIL: 3525 of 1671994 checks
+no_comb: FAIL: 96 of 1671994 checks
+wsync_never_clr: FAIL: 9955 of 1671994 checks
+wsync_ignores_shb: FAIL: 3 of 1671994 checks
+phi0_inverted: FAIL: 168066 of 1671994 checks
+syn_and: FAIL: 23721 of 1671994 checks
+blk_no_vblank: FAIL: 10252 of 1671994 checks
+aphi1_swap_aphi2: FAIL: 7892 of 1671994 checks
+rsync_ignored: FAIL: 20274 of 1671994 checks
+rst_hblank_off: FAIL: 6 of 1671994 checks
+cburst_wrong: FAIL: 112419 of 1671994 checks
+ce_always: FAIL: 10743 of 1671994 checks
+rdy_inverted: FAIL: 28508 of 1671994 checks

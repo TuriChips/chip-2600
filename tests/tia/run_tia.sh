@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TIA tests T1-T5, T6, T7, T8, read map (spec 4.1, 5, 6.1, 6.4, 6.5, 6.6, 6.7, 6.8) on rtl/datapath/tia_poly6.v, tia_objdec.v, tia_pf.v and rtl/control/tia_hdec.v, tia_regs.v, tia_cx.v, tia_inpt.v, tia_rd.v.
+# TIA tests T1-T3 (htime), T1-T5, T6, T7, T8, read map (spec 4.1, 5, 6.1, 6.4, 6.5, 6.6, 6.7, 6.8) on rtl/datapath/tia_poly6.v, tia_objdec.v, tia_pf.v and rtl/control/tia_hdec.v, tia_regs.v, tia_cx.v, tia_inpt.v, tia_rd.v.
 # Usage: tests/tia/run_tia.sh   (Icarus). Log: logs/tia-tb-rtl.log. Exit 1 on any failure.
 set -u
 cd "$(git rev-parse --show-toplevel)"; mkdir -p build logs; rc=0; L=logs/tia-tb-rtl.log; : > "$L"
@@ -17,6 +17,7 @@ if [ -f rtl/datapath/tia_mbgfx.v ]; then run mbgfx tb/tia/tb_mbgfx.sv rtl/datapa
 if [ -f rtl/control/tia_prio.v ]; then run prio tb/tia/tb_prio.sv rtl/control/tia_prio.v; else echo "prio: SKIPPED (rtl/control/tia_prio.v not merged, chip-2600#61)" | tee -a "$L"; fi
 if [ -f rtl/datapath/tia_objpos.v ]; then run objpos tb/tia/tb_objpos.sv rtl/datapath/tia_objpos.v rtl/datapath/tia_poly6.v rtl/datapath/tia_objdec.v; else echo "objpos: SKIPPED (rtl/datapath/tia_objpos.v not merged)" | tee -a "$L"; fi
 if [ -f rtl/datapath/tia_hmove.v ]; then run hmove tb/tia/tb_hmove.sv rtl/datapath/tia_hmove.v; else echo "hmove: SKIPPED (rtl/datapath/tia_hmove.v not merged, chip-2600#94)" | tee -a "$L"; fi
+if [ -f rtl/control/tia_htime.v ]; then run htime tb/tia/tb_htime.sv rtl/control/tia_htime.v rtl/control/tia_hdec.v rtl/datapath/tia_poly6.v; else echo "htime: SKIPPED (rtl/control/tia_htime.v not merged, chip-2600#93)" | tee -a "$L"; fi
 # T10 audio: about 5.5 minutes (Icarus), so run the whole script through `heavy`. Sections: AUDIO_ONLY=ACE etc. (A modes, B AUDF change, C writes in pulses, D AUDV, E RSYNC, F rst).
 if [ -f rtl/datapath/tia_audio_ch.v ]; then run audio tb/tia/tb_audio.sv rtl/datapath/tia_audio_ch.v; else echo "audio: SKIPPED (rtl/datapath/tia_audio_ch.v not merged, chip-2600#109)" | tee -a "$L"; fi
 # T11 top level (spec 4.3) and T6 visible-region pulses (6.5): whole `tia` top, about 35 s. Fails until the object blocks (#126) are wired into the top.
