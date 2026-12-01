@@ -171,7 +171,7 @@ Run: `heavy tests/tia/run_tia.sh` (runs `audio` on `rtl/datapath/tia_audio_ch.v`
 |------|-----------|------|--------|
 | §6.10, §8.2 | All 16 AUDC × AUDF 0/1/31, 2 SPG poly periods + 64 lead-in steps from `rst`, AUDC/AUDF/AUDV written in cycle 0; every CLK compared with the model | A "AUDC=… AUDF=…" | written |
 | §6.10 closure | The output bit stream (one sample per noise-clock step) has exactly the SPG p.43 period: 1 (codes 0, 11, constant 1), 15, 465 (2, 3), 2 (4, 5), 31 (6, 7, 9, 10), 511, 6 (12, 13), 93 (14, 15) | A (period check) | written |
-| §6.10 timing | The output changes only at CLK 40/152 of a line (plain lines, V constant), the Q chain not one CLK earlier or later | A (edge check + per-CLK compare) | written |
+| §6.10 timing | The output changes only at CLK 40/152 of a line (plain lines, V constant), the Q chain not one CLK earlier or later | A (edge check + per-CLK compare at posedge+1 and pre-edge) | written |
 | §6.10 | AUDF lowered below the running count (31→0, 31→3, 16→0, 16→3) and raised (3→31, 0→31): wraps through 31, matches at F; 3 write times, all 16 codes | B | written |
 | §6.10 | AUDC written (all 16 × 16 old/new, AUDF 0 and 1) and AUDF written (6 old/new pairs × 16 codes; 31 → the divider's current value ±3) at c = 0, 1, 2, 12, 13, 22, 23, 24, 25, 26, 48, 49. c = 1, 25 are inside AΦ1, 12, 49 inside AΦ2 | C | written |
 | §6.10 [check] | Write at c = 11 (CLK 36, the AΦ2 rise) | not asserted | **skipped** |

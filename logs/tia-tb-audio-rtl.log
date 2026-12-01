@@ -26,4 +26,3 @@
 == F: rst mid-run
 12016 scenario runs
 PASS
-tb/tia/tb_audio.sv:276: $finish called at 521349606000 (1ps)

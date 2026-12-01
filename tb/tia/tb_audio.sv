@@ -80,7 +80,7 @@ module tb_audio;
   logic [31:0] hash;
   logic seqrec; logic seq [$];
   logic edgechk; int nedge_bad; int last_org_chk;
-  int nbad; int first_bad;
+  int nbad; int first_bad; int npre = 0;
 
   task automatic wr(input int t, input int r, input int val); wq_t.push_back(t); wq_r.push_back(r); wq_v.push_back(val); endtask
   task automatic wrc(input int line, input int c, input int r, input int val); wr(line*228 + 3*c + 3, r, val); endtask
@@ -126,6 +126,7 @@ module tb_audio;
       aphi1 = (T < a1u); aphi2 = (T < a2u);
       m_step_done = 0;
       while (pe_t.size() > 0 && pe_t[0] == T) begin m_end(pe_k[0]); void'(pe_t.pop_front()); void'(pe_k.pop_front()); end
+      #1; if (!rst && aud !== m_aud()) begin npre++; if (npre <= 3) $display("  PRE %s: CLK %0d (CLK %0d of line): aud = %0h, expected %0h", name, T, T%228, aud, m_aud()); end
       @(posedge clk); #1;
       e = m_aud();
       hash = (hash ^ {28'b0, e}) * 32'h01000193;
@@ -272,6 +273,7 @@ module tb_audio;
 
     end
     $display("%0d scenario runs", total_runs);
+    if (npre) fail($sformatf("pre-edge: %0d CLK", npre));
     if (errs == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", errs, nchk);
     $finish;
   end

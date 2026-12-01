@@ -24,5 +24,7 @@ module tia_audio_ch(input clk, input rst, input aphi1, input aphi2, input [4:0] 
       end
     end
   end
-  assign aud = s[3] ? audv : 4'd0;
+  // s9 follows the Q step in the tick where aphi2 falls (spec 6.10 Output): bypass the register.
+  wire s9 = (a2p & ~aphi2 & x1 & sen) ? s[2] : s[3];
+  assign aud = s9 ? audv : 4'd0;
 endmodule
