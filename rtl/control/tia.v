@@ -5,27 +5,26 @@
 //
 // Internal nets and the block that drives them
 //   Bus glue (this file)
-//     sel          chip select: ~cs[0] & ~cs[3] & cs[1] & cs[2]   [OPEN: CS1/CS2 enabling levels, spec 2.1/8.1 unsettled; 1 assumed]
+//     sel          chip select: ~cs[0] & cs[1] & ~cs[2] & ~cs[3]  (spec 2.1, 4.3 ruling 1: CS2 is active low)
 //     a_l d_l sel_l rw_l   bus sampled on every clk while phi2 = 1, so they hold the values at the Phi2 high->low edge
-//     phi2_q       phi2 one tick ago
-//     wr           1-tick write pulse the tick after Phi2 falls: ~phi2 & phi2_q & sel_l & ~rw_l  -> tia_regs.wr
+//     wr           write-window LEVEL, high in all 3 ticks of W(c): ~phi2 & sel_l & ~rw_l  -> tia_regs.wr (spec 4.3 C3)
 //     rd_en        phi2 & rw & sel: reads are valid while Phi2 is high -> gates d_oe
 //   tia_regs (u_regs)   vsync vblank nusiz0/1 colup0/1/f/bk ctrlpf refp0/1 pf0-2 audc/audf/audv0/1 grp0/1 new/old enam0/1
-//                       enabl new/old hm* vdelp0/1 vdelbl resmp0/1, strobes wsync_s rsync_s resp0_s resp1_s resm0_s resm1_s
+//                       enabl new/old hm* vdelp0/1 vdelbl resmp0/1, strobes (levels, C3) wsync_s rsync_s resp0_s resp1_s resm0_s resm1_s
 //                       resbl_s hmove_s hmclr_s cxclr_s
 //   tia_htime (u_htime) hphi1 hphi2 ccstep clkhi q shb hblank hsync cburst syn blk rdy aphi1 aphi2 cntd phi0 ce hmove_lat
 //                       (syn, blk, rdy, phi0 go straight to the ports; clkhi cburst hsync ce cntd-unused ones are waived below)
-//   rsyn (this file)    RSYNC level: rsync_s pulse held until the Phi0 rise (phi0 = 1)   -> tia_htime.rsyn   [OPEN, see issue]
 //   hp1t hp2t (glue)    hphi1 & ccstep, hphi2 & ccstep: one-tick enables for tia_hmove and the playfield
 //   tia_hmove (u_hmove) ec[4:0] = {BL,M1,M0,P1,P0} extra clocks, cnt, sec (cnt, sec unused)
 //   motck (glue)        ccstep & ~hblank: object clock, visible part of the line only (6.5)
-//   step_p0..step_bl    motck | ec[i]: step of each object's position counter and scanner  [OPEN: coincident pulses merge]
+//   step_p0..step_bl    motck | ec[i]: TEMPORARY, wrong per spec 4.3 ruling 4 (objects must get motck and ec[i] separately, merge in the
+//                       block).  Waits for chip-2600#126 (Ada's new object ports); then motck/ec go straight to the blocks.
 //   tia_objpos x5       q_* start_main_* start_copy_*   (u_pos_p0 u_pos_p1 u_pos_m0 u_pos_m1 u_pos_bl)
 //   tia_pgfx x2         gfx_p0 gfx_p1 (start = start_main | start_copy, undelayed [OPEN: +4/+5 landing delay, #48])
 //   tia_mbgfx x3        gfx_m0 gfx_m1 gfx_bl (en built here: ENAM & ~RESMP, ball VDELBL mux; RESMP centring not modelled [OPEN])
 //   tia_hdec (u_hdec)   rhb decoded from htime's counter q (other decodes unused)
 //   pf_s1 pf_start_l    rhb sampled on HPHI1, pulse on HPHI2: one-box delay of RHB (6.4)  -> start of the left playfield scan
-//   pf_start_r          cntd & HPHI2 tick: start of the right half (CLK 148)
+//   pf_start_r          htime.cntd_pre: start of the right half (CLK 148), taken in the tick before it shows (C6)
 //   right               1 from the right-half start until SHB   -> tia_pf.right, tia_prio.right
 //   tia_pf (u_pf)       pf     (step = hp2t: once per 4 colour clocks)
 //   tia_cx (u_cx)       cx[14:0]   (en = ccstep, vblank = tia_regs.vblank[0])
@@ -57,17 +56,18 @@ module tia (
     input  wire [5:0] inpt
 );
     // ---------------- bus ----------------
-    wire sel = ~cs[0] & ~cs[3] & cs[1] & cs[2];
+    wire sel = ~cs[0] & cs[1] & ~cs[2] & ~cs[3];
     reg  [5:0] a_l;
     reg  [7:0] d_l;
-    reg        sel_l, rw_l, phi2_q;
+    reg        sel_l, rw_l;
     always @(posedge clk) begin
-        phi2_q <= phi2;
         if (phi2) begin
             a_l <= a; d_l <= d_in; sel_l <= sel; rw_l <= rw;
         end
     end
-    wire wr = ~phi2 & phi2_q & sel_l & ~rw_l;
+    // wr: a LEVEL for every tick of the write window W(c) = Phi2 low after a write cycle (spec 4.3 C3); a_l/d_l/sel_l/rw_l hold
+    // the last Phi2 = 1 tick's bus (C2).  tia_regs turns it into register values from the window's first tick (C4) and strobe levels.
+    wire wr = ~phi2 & sel_l & ~rw_l;
     wire rd_en = phi2 & rw & sel;
 
     // ---------------- registers ----------------
@@ -97,23 +97,19 @@ module tia (
 
     // ---------------- horizontal timing ----------------
     wire hphi1, hphi2, ccstep, clkhi_unused, shb, hblank, hsync_unused, cburst_unused;
-    wire cntd, ce_unused, hmove_lat_unused, aphi1, aphi2, cntd_unused;
+    wire cntd_unused, ce_unused, hmove_lat_unused, aphi1, aphi2, hp2_pre, cntd_pre;
     wire [5:0] hq;
 
-    // RSYNC level: the 1-tick strobe held until the Phi0 rise (spec 4.2)
-    reg rsyn_q;
-    wire rsyn = rsync_s | (rsyn_q & ~phi0);
-    always @(posedge clk) rsyn_q <= rst ? 1'b0 : rsyn;
 
     tia_htime u_htime (
-        .clk(clk), .rst(rst), .rsyn(rsyn), .wsync_s(wsync_s), .hmove_s(hmove_s),
+        .clk(clk), .rst(rst), .rsyn(rsync_s), .wsync_s(wsync_s), .hmove_s(hmove_s),
         .vsync(vsync), .vblank(vblank[0]),
         .hphi1(hphi1), .hphi2(hphi2), .ccstep(ccstep), .clkhi(clkhi_unused), .q(hq),
         .shb(shb), .hblank(hblank), .hsync(hsync_unused), .cburst(cburst_unused),
         .syn(syn), .blk(blk), .rdy(rdy), .aphi1(aphi1), .aphi2(aphi2),
-        .cntd(cntd), .phi0(phi0), .ce(ce_unused), .hmove_lat(hmove_lat_unused)
+        .cntd(cntd_unused), .phi0(phi0), .ce(ce_unused), .hmove_lat(hmove_lat_unused),
+        .hp2_pre(hp2_pre), .cntd_pre(cntd_pre)
     );
-    assign cntd_unused = 1'b0;
 
     wire hp1t = hphi1 & ccstep;
     wire hp2t = hphi2 & ccstep;
@@ -167,9 +163,11 @@ module tia (
                      .lrhb(lrhb_unused), .cnt(cnt_unused), .end_(end_unused), .err(err_unused));
 
     reg pf_s1, right_q;
-    wire pf_start_l = pf_s1 & hp2t;
-    wire pf_start_r = cntd & hp2t;
-    wire right      = right_q | pf_start_r;
+    // The playfield index changes on the edge that ENDS the tick before HPHI2 (enable = hp2_pre), so the new bit is on the output
+    // in both ticks of its colour clock (spec 4.3 C6, ruling 7).  `right` changes on the same edge.
+    wire pf_start_l = pf_s1 & hp2_pre;
+    wire pf_start_r = cntd_pre;
+    wire right      = right_q;
     always @(posedge clk) begin
         if (rst) begin
             pf_s1   <= 1'b0;
@@ -182,7 +180,7 @@ module tia (
     end
 
     wire pf_bit;
-    tia_pf u_pf (.clk(clk), .rst(rst), .step(hp2t), .start(pf_start_l | pf_start_r), .right(right),
+    tia_pf u_pf (.clk(clk), .rst(rst), .step(hp2_pre), .start(pf_start_l | pf_start_r), .right(right),
                  .pf_ref(ctrlpf[0]), .pf0(pf0), .pf1(pf1), .pf2(pf2), .pf(pf_bit));
 
     // ---------------- collisions, inputs, read mux ----------------

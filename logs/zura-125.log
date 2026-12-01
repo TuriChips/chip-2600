@@ -1,0 +1,5 @@
+# #125 evidence (Zura): lint, T3 regs, random regs, random htime (htime result: 100 seeds, 0 diffs, run separately)
+lint tia: clean
+PASS (116947 checks)
+dut=rtl seeds=200 clks/seed=5000 total_clks=1000000 addresses_seen=64/64 seeds_with_diffs=0 diffs=0
+top smoke (tb not in repo): CXCLR level high in ticks 6c+6..6c+8 only, COLUBK shows in the first Phi2=0 tick
