@@ -1,0 +1,40 @@
+# tb_audio.sv section A hashes (FNV-1a of expected aud per CLK), from the bench on the scratch model, and from tests/tia/selfcheck/audio_hash_xcheck.py on audio_sim.py (turichips docs/2600, Igris). 2026-12-01
+## bench
+hash A code 0 F 0: 37d45b39
+hash A code 0 F 1: 9d23f385
+hash A code 0 F 31: eb31287d
+hash A code 1 F 0: c40823c9
+hash A code 2 F 0: ea5979bd
+hash A code 3 F 0: d1fd44c1
+hash A code 4 F 0: 8a84944d
+hash A code 5 F 0: 8a84944d
+hash A code 6 F 0: e44d1a71
+hash A code 7 F 0: 930014f5
+hash A code 8 F 0: c39c1611
+hash A code 9 F 0: bf42c2e5
+hash A code 10 F 0: 878ea929
+hash A code 11 F 0: b9342229
+hash A code 12 F 0: 9769be79
+hash A code 13 F 0: 9769be79
+hash A code 14 F 0: 8949e139
+hash A code 15 F 0: ceb4f955
+## audio_sim.py
+hash A code 0 F 0: 37d45b39
+hash A code 0 F 1: 9d23f385
+hash A code 0 F 31: eb31287d
+hash A code 1 F 0: c40823c9
+hash A code 2 F 0: ea5979bd
+hash A code 3 F 0: d1fd44c1
+hash A code 4 F 0: 8a84944d
+hash A code 5 F 0: 8a84944d
+hash A code 6 F 0: e44d1a71
+hash A code 7 F 0: 930014f5
+hash A code 8 F 0: c39c1611
+hash A code 9 F 0: bf42c2e5
+hash A code 10 F 0: 878ea929
+hash A code 11 F 0: b9342229
+hash A code 12 F 0: 9769be79
+hash A code 13 F 0: 9769be79
+hash A code 14 F 0: 8949e139
+hash A code 15 F 0: ceb4f955
+RESULT: 18 of 18 hashes equal
