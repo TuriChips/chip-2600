@@ -10,8 +10,8 @@
 //   clk, rst    in  1  model clock; synchronous reset to the 5 values (below)
 //   rsyn        in  1  RSYN level, spec 4.2: the RSYNC write strobe, high from the write's Phi2 fall until the Phi0 rise
 //                      (CLK 3c+3 .. 3c+4.5 for a write in CPU cycle c).  The top builds it from tia_regs.rsync_s (a 1-tick pulse)
-//   wsync_s     in  1  WSYNC write strobe, a 1-tick pulse (tia_regs.wsync_s)
-//   hmove_s     in  1  HMOVE write strobe, a 1-tick pulse (tia_regs.hmove_s)
+//   wsync_s     in  1  WSYNC write strobe: a LEVEL, the write window (CLK 3c+3 .. 3c+4.5, like rsyn). Only the part outside SHB sets the latch (6.3)
+//   hmove_s     in  1  HMOVE write strobe (pulse or window): sets the strobe latch; the blank latch is set by SEC, 2 CLK after the HPHI1 that catches it (6.6)
 //   vsync       in  1  VSYNC D1 (tia_regs.vsync)
 //   vblank      in  1  VBLANK D1 (tia_regs.vblank[0], the blank bit)
 //   hphi1       out 1  HPHI1, high in CLK 4m+2 (spec 4.2: ring state 00 = HPHI1)
@@ -33,15 +33,15 @@
 //   cntd        out 1  CNTD (4.1 D1 of CNT): high CLK 148-152 [check: assumes HPHI1-in/HPHI2-out, spec 4.1 table]
 //   phi0        out 1  Phi0 = NOR(L1t, Q2), the PP input (4.2, non-inverting pad); Phi2 = Phi0 (D3). Falls at tick 6k from the origin
 //   ce          out 1  clock enable of D3 (6502 core and RIOT): 1 for the one tick after each Phi0 fall (= the Phi2 write-latch edge)
-//   hmove_lat   out 1  the HMOVE blank latch (6.6 first bullet): set by hmove_s, cleared on each counter-reset tick (SHB start); a strobe in the same tick wins
+//   hmove_lat   out 1  the HMOVE blank latch (6.6): S = SEC, R = SHB, stepped on HPHI2 edges, SEC wins
 //
 // Models and [check]s named here:
 //  * RSYNC (4.2, 6.2): while rsyn is high the ring is held at 00 (HPHI1 high, HPHI2 low); RSYNL is set, RSYND follows it, and the
 //    first HPHI2 after the release (3 ticks later after a CLK-fall release, 4 after a rise) resets the counter and RESPHI0. RSYN wins
 //    the race against an END reset (same ring state). Line origin after an RSYNC write in cycle c: strobe ends at the Phi0 rise
 //    (CLK 3c+4.5), first HPHI2 at CLK 3c+6. The c = 75 case (strobe at the next line's origin tick, same tick as SHB) stays [check].
-//  * HMOVE latch vs SHB at the same tick: the strobe wins (a write at c = 0 is at CLK 3, inside SHB's CLK 0-4: this keeps that comb).
-//    Clear is on SHB's rising tick only, not level. [check]
+//  * HMOVE blank latch: at each HPHI2 edge, 1 if SEC is high in the new step, else 0 if SHB is high, else hold. Comb for c <= 19 same line, c = 74, 75 next line.
+//  * WSYNC: wsync_s & ~SHB sets (WSYN pull-down gated by SHB); c = 0 (window CLK 3-4.5) sets in CLK 4-4.5, c = 75 is ignored. RSYNL reaches the HPHI1 stage unclocked.
 //  * Reset (5): q = 0, ring at 00 with HPHI1 high and CLK = 1 ("H-phase = H@1 start"), divider all 0, blank on, sync off, burst off (CB DL = 1),
 //    all latches clear, rdy = 1.
 `default_nettype none
@@ -78,7 +78,8 @@ module tia_htime (
     reg       rsynl, node1, node2;   // RSYNL; RSYND (HPHI1 pass gate node); E/A latch = SHB
     reg       sm_hbs, sm_shs, sm_rhs, sm_rcb, sm_a1, sm_a2, sm_cnt;   // decode samples taken in HPHI1
     reg       hbn, hs, cb, d1rhs, ap1, ap2, cd;                      // box outputs, change in HPHI2 (hbn = HBbar: 1 = visible)
-    reg       hmv, wsl;              // HMOVE blank latch, WSYNC latch
+    reg       hmv, wsl;              // HMOVE blank latch (S = SEC, R = SHB), WSYNC latch
+    reg       hsl, hd1, sec;         // HMOVE strobe latch, its D1 master (HPHI1), SEC (HPHI2); same cells as tia_hmove
     reg       l1t, q1b, m2, q2;      // Phi0 divider (spec 4.2 netlist)
     reg       phi0_d;
 
@@ -94,16 +95,17 @@ module tia_htime (
     // HPHI2 update tick: the ring enters state 11 on this tick (p was not 0)
     wire upd2 = (p_n == 2'd0) & (p != 2'd0);
 
+    // RSYNL is unclocked (spec 4.2): the HPHI1 stage sees it in the tick where RSYN first goes high
+    wire rsynl_n = rsyn | (rsynl & ~upd2);
+
     // ---- counter and RSYND/E-A path ----
-    wire node1_n = t_phi1 ? (err | rsynl | end_) : node1;        // HPHI1 pass gate (transparent in HPHI1)
+    wire node1_n = t_phi1 ? (err | rsynl_n | end_) : node1;        // HPHI1 pass gate (transparent in HPHI1)
     wire node2_n = upd2 ? node1 : node2;                          // HPHI2 pass gate (reset NOR input of DIR)
     wire rst_ctr = upd2 & node1;                                  // counter reset acts as HPHI2 starts
     wire step    = upd2;
     wire shb_start = upd2 & node1;                               // each counter-reset tick (SHB loads 1; also when RSYNC held it high)
 
     tia_poly6 u_cnt (.clk(clk), .step(step), .rst(rst | rst_ctr), .q(q));
-
-    wire rsynl_n = rsyn | (rsynl & ~upd2);
 
     // ---- decode-row boxes: sample in HPHI1, change in HPHI2 ----
     wire d_hbs = hmv ? lrhb : rhb;
@@ -115,8 +117,12 @@ module tia_htime (
 
     // ---- HMOVE blank latch, WSYNC latch ----
     wire shb_n = node2_n;
-    wire hmv_n = hmove_s | (hmv & ~shb_start);
-    wire wsl_n = (wsync_s | wsl) & ~shb_n;
+    wire sec_n = upd2 ? hd1 : sec;                                // SEC after this tick's HPHI2 update
+    wire hsl_n = sec_n ? 1'b0 : (hsl | hmove_s);                  // SEC clears the strobe latch
+    // blank latch, stepped on HPHI2 edges: SEC in the new step sets, else SHB clears, else hold (SEC wins, spec 6.6)
+    wire hmv_n = upd2 ? (hd1 | (hmv & ~shb_n)) : hmv;
+    // WSYN has a pull-down gated by SHB: only the part of the window outside SHB sets the latch (spec 6.3)
+    wire wsl_n = ((wsync_s & ~node2) | wsl) & ~shb_n;
 
     // ---- Phi0 divider (spec 4.2: masters transparent at CLK = 0, slaves at CLK = 1) ----
     wire res_n = node1_n & (p_n == 2'd0);                          // RESPHI0 = RSYND . HPHI2
@@ -142,7 +148,7 @@ module tia_htime (
             sm_a1 <= 1'b0;  sm_a2 <= 1'b0;  sm_cnt <= 1'b0;
             hbn <= 1'b0;    hs <= 1'b0;     cb <= 1'b1;     d1rhs <= 1'b0;
             ap1 <= 1'b0;    ap2 <= 1'b0;    cd <= 1'b0;
-            hmv <= 1'b0;    wsl <= 1'b0;
+            hmv <= 1'b0;    wsl <= 1'b0;    hsl <= 1'b0;    hd1 <= 1'b0;    sec <= 1'b0;
             l1t <= 1'b0;    q1b <= 1'b0;    m2 <= 1'b0;     q2 <= 1'b0;
             phi0_d <= 1'b0;
         end else begin
@@ -154,7 +160,8 @@ module tia_htime (
             end
             hbn <= hbn_n; hs <= hs_n; cb <= cb_n; d1rhs <= d1_n;
             if (upd2) begin ap1 <= sm_a1; ap2 <= sm_a2; cd <= sm_cnt; end
-            hmv <= hmv_n; wsl <= wsl_n;
+            hmv <= hmv_n; wsl <= wsl_n; hsl <= hsl_n; sec <= sec_n;
+            if (t_phi1) hd1 <= hsl | hmove_s;
             l1t <= l1t_n; q1b <= q1b_n; m2 <= m2_n; q2 <= q2_n;
             phi0_d <= phi0;
         end
