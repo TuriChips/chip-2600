@@ -1,0 +1,5 @@
+hmove-late  want [20, 21, 23, 24, 26, 27, 29, 23, 23, 23, 23, 23, 23, 23, 23, 23]
+hmove-late  got  [20, 21, 23, 24, 26, 27, 29, 23, 23, 23, 23, 23, 23, 23, 23, 23]
+live-seam   net for c = 20..53: [0]  c = 19, 54: (-6, 1)
+live-seam   last pulse pixel for k = 33: 98 (header: rightmost distorted column 98)
+FAILS 0
