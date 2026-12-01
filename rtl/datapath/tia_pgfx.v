@@ -18,6 +18,8 @@
 //                                 missile first pixel = player first pixel + 4 / 6 / 10). Feed it to that missile's tia_objpos lock_in.
 // Merge rule (spec 6.5, MVT merge-delivery): an update with 2 advances steps the scan twice, except that a second advance that
 // would carry the scan off bit 0 in the same update that started it is consumed: bit 0 is never skipped.
+// A 2x/4x scan already counting takes the second advance only in the first clock of its 2nd, 4th, ... bit (idx odd, sub 0, state before the update).
+// A start in the same update (stretched: pend) takes the second advance as its delayed start.
 // A second advance the scan does not take is taken in n + 1 instead (spec 6.5, #136): 1 advance in n, 1 in n + 1. GRP and size read live.
 `default_nettype none
 module tia_pgfx (
@@ -54,7 +56,7 @@ module tia_pgfx (
         reg wasbegan;
         begin
             wasbegan = began;
-            if (pend) begin                    // delayed start of a stretched mode
+            if (n_pend) begin                  // delayed start of a stretched mode
                 n_pend = 1'b0; n_act = 1'b1; n_idx = 3'd0; n_sub = 2'd0; n_a = 3'd0; began = 1'b1;
                 if (n_main) hit = hit | (lp == 3'd0);
             end else if (st) begin
@@ -62,7 +64,7 @@ module tia_pgfx (
                 else begin n_act = 1'b1; n_idx = 3'd0; n_sub = 2'd0; n_a = 3'd0; began = 1'b1; n_main = mn; hit = hit | (mn & lp == 3'd0); end
                 if (strch) n_main = mn;
             end else if (n_act) begin
-                if (second && wasbegan && n_idx == 3'd0 && n_sub == last) n_dfr = 1'b1;   // not taken: taken in n + 1 (spec 6.5, #136)
+                if (second && (strch ? ~(sub == 2'd0 & idx[0]) : (wasbegan && n_idx == 3'd0 && n_sub == last))) n_dfr = 1'b1;   // not taken (1x: consumed; 2x/4x: refused off the bit-stepping phase, state before this update): taken in n + 1 (spec 6.5, #136)
                 else begin
                     if (n_a != 3'd7) n_a = n_a + 3'd1;
                     if (n_main && n_a == lp && n_a != 3'd0 && n_a != 3'd7) hit = 1'b1;
