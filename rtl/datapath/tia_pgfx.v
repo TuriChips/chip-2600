@@ -1,56 +1,92 @@
-// tia_pgfx: TIA player graphics scanner (spec 6.5 Players, Vertical delay).
+// tia_pgfx: TIA player graphics scanner (spec 6.5 Players, Vertical delay, "Object clock"; chip-2600#126).
+// Driven by the player's tia_objpos (same `cc` tick contract, see that header).
 // Ports:
-//   clk, rst         input        clock, synchronous reset (idle, output 0)
-//   step             input        one pulse per colour clock while the caller wants the scan to advance
-//   start            input        begin (or restart) the scan: bit 0 is shown from the next clock
-//   nusiz[2:0]       input        NUSIZ D2..D0: 101 -> 2 clocks/bit, 111 -> 4, others -> 1 (SPG p.22)
+//   clk, rst         input        clock (one tick), synchronous reset (idle, output 0)
+//   cc               input        1 in the tick whose next edge is the colour-clock update (as tia_objpos)
+//   adv1, adv2       input        tia_objpos: first / second advance in this update (the scan steps once per advance)
+//   stA, stB         input        tia_objpos: the start fires at the first / second advance (bit 0 from that advance)
+//   mainA, mainB     input        that start is the main copy (only the main copy sets lockpt)
+//   nusiz[2:0]       input        NUSIZ D2..D0: 101 -> 2 advances/bit, 111 -> 4, others -> 1 (SPG p.22). 101 and 111 start one
+//                                 advance later (spec 6.5, MVT tia-render/nusiz: x = 19 instead of 18).
 //   grp_new[7:0]     input        GRPx new copy
 //   grp_old[7:0]     input        GRPx old copy
 //   vdel             input        VDELPx D0: 1 selects old, 0 selects new
 //   refl             input        REFPx D3: 1 scans D0 first, 0 scans D7 first (SPG p.41)
-//   gfx              output       current graphics bit, 0 when not drawing
-// `start` wins over `step` in the same clock. GRP and size inputs are read live.
-// Which clock `start` fires on (copy decodes, stretched-mode +1 delay) is the position
-// counter's job (turichips#48), not decided here.
+//   gfx              output       current graphics bit, 0 when not drawing. Reloaded only in ticks with cc = 0 (C6).
+//   lockpt           output       1 for one update after the main-copy scan reaches the point where RESMPx releases its
+//                                 missile: 0, 2 or 6 advances after the first pixel for 1x / 101 / 111 (MVT missile-reset-lock:
+//                                 missile first pixel = player first pixel + 4 / 6 / 10). Feed it to that missile's tia_objpos lock_in.
+// Merge rule (spec 6.5, MVT merge-delivery): an update with 2 advances steps the scan twice, except that a second advance that
+// would carry the scan off bit 0 in the same update that started it is consumed: bit 0 is never skipped. GRP and size read live.
+`default_nettype none
 module tia_pgfx (
     input  wire       clk,
     input  wire       rst,
-    input  wire       step,
-    input  wire       start,
+    input  wire       cc,
+    input  wire       adv1,
+    input  wire       adv2,
+    input  wire       stA,
+    input  wire       stB,
+    input  wire       mainA,
+    input  wire       mainB,
     input  wire [2:0] nusiz,
     input  wire [7:0] grp_new,
     input  wire [7:0] grp_old,
     input  wire       vdel,
     input  wire       refl,
-    output wire       gfx
+    output reg        gfx,
+    output reg        lockpt
 );
-    reg       active;
-    reg [2:0] idx;   // bit number scanned so far, 0..7
-    reg [1:0] sub;   // clocks spent on the current bit
+    reg       active, pend, ismain;
+    reg [2:0] idx;
+    reg [1:0] sub;
+    reg [2:0] a;     // advances since the first pixel (saturates at 7)
 
     wire [1:0] last = (nusiz == 3'b111) ? 2'd3 : (nusiz == 3'b101) ? 2'd1 : 2'd0;
+    wire       strch = (nusiz == 3'b111) | (nusiz == 3'b101);
+    wire [2:0] lp = (nusiz == 3'b111) ? 3'd6 : (nusiz == 3'b101) ? 3'd2 : 3'd0;
+
+    wire [7:0] gsel = vdel ? grp_old : grp_new;
+    reg       n_act, n_pend, n_main, hit, began;
+    reg [2:0] n_idx, n_a; reg [1:0] n_sub;
+    task automatic adv(input st, input mn, input second);
+        reg wasbegan;
+        begin
+            wasbegan = began;
+            if (pend) begin                    // delayed start of a stretched mode
+                n_pend = 1'b0; n_act = 1'b1; n_idx = 3'd0; n_sub = 2'd0; n_a = 3'd0; began = 1'b1;
+                if (n_main) hit = hit | (lp == 3'd0);
+            end else if (st) begin
+                if (strch) n_pend = 1'b1;
+                else begin n_act = 1'b1; n_idx = 3'd0; n_sub = 2'd0; n_a = 3'd0; began = 1'b1; n_main = mn; hit = hit | (mn & lp == 3'd0); end
+                if (strch) n_main = mn;
+            end else if (n_act) begin
+                if (!(second && wasbegan && n_idx == 3'd0 && n_sub == last)) begin
+                    if (n_a != 3'd7) n_a = n_a + 3'd1;
+                    if (n_main && n_a == lp && n_a != 3'd0 && n_a != 3'd7) hit = 1'b1;
+                    if (n_sub == last) begin
+                        n_sub = 2'd0;
+                        if (n_idx == 3'd7) n_act = 1'b0;
+                        n_idx = n_idx + 3'd1;
+                    end else n_sub = n_sub + 2'd1;
+                end
+            end
+        end
+    endtask
+    always @* begin
+        n_act = active; n_pend = pend; n_main = ismain; n_idx = idx; n_sub = sub; n_a = a; hit = 1'b0; began = 1'b0;
+        if (adv1) adv(stA, mainA, 1'b0);
+        if (adv2) adv(stB, mainB, 1'b1);
+    end
 
     always @(posedge clk) begin
         if (rst) begin
-            active <= 1'b0;
-            idx    <= 3'd0;
-            sub    <= 2'd0;
-        end else if (start) begin
-            active <= 1'b1;
-            idx    <= 3'd0;
-            sub    <= 2'd0;
-        end else if (step && active) begin
-            if (sub == last) begin
-                sub <= 2'd0;
-                if (idx == 3'd7) active <= 1'b0;
-                idx <= idx + 3'd1;
-            end else begin
-                sub <= sub + 2'd1;
-            end
+            active <= 1'b0; pend <= 1'b0; ismain <= 1'b0; idx <= 3'd0; sub <= 2'd0; a <= 3'd0; gfx <= 1'b0; lockpt <= 1'b0;
+        end else if (cc) begin
+            active <= n_act; pend <= n_pend; ismain <= n_main; idx <= n_idx; sub <= n_sub; a <= n_a; lockpt <= hit;
+        end else begin
+            gfx <= active & gsel[refl ? idx : ~idx];
         end
     end
-
-    wire [7:0] g = vdel ? grp_old : grp_new;
-    wire [2:0] k = refl ? idx : ~idx;   // ~idx = 7 - idx
-    assign gfx = active & g[k];
 endmodule
+`default_nettype wire

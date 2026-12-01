@@ -1,40 +1,162 @@
-// TIA object position counter (spec 6.5): one instance per object (P0, P1, M0, M1, BL).
+// TIA object position counter + object clock (spec 6.5 "Object clock", 4.3; chip-2600#126).
+// One instance per object (P0, P1, M0, M1, BL).
+//
+// Update tick contract (spec 4.3 C5/C6): the block works on colour-clock updates. `cc` alternates every tick: in a tick with
+// cc = 1 the NEXT clk edge performs the update for colour clock n from the inputs of that tick (motck, ec, res for colour clock n);
+// in a tick with cc = 0 the next edge only reloads the pixel outputs of the scanners (tia_pgfx/tia_mbgfx). So the pixel
+// outputs change only at even ticks (C6) and pixel x shows the state after the update of colour clock 68 + x - 1.
+// So that pixel x reflects the advances of colour clock 68 + x, `motck` and `ec` are LOOKAHEAD inputs: in the cc tick of colour
+// clock n the top presents them for colour clock n + 1 (HBLANK is known one clock ahead; ec = L at HPHI1 time is the same
+// as one clock earlier because L only changes at HPHI2). `res` is not early: the level that opens at tick 2s is seen at update s.
 // Ports:
-//   clk, rst   in 1  clock; synchronous reset, counter = 000000
-//   step       in 1  one counter step (caller derives it from MOTCK/HMOVE; no timing here)
-//   res        in 1  RESxx strobe: counter = 000000 this clock (wins over step)
-//   nusiz      in 3  NUSIZ D2..D0 (tie to 000 for the ball)
-//   q          out 6 counter state, q[0]=Q1 .. q[5]=Q6, as tia_poly6
-//   start_main out 1 1 while state is the wrap decode (101101, count 39)
-//   start_copy out 1 1 while state is a copy decode enabled by nusiz
-// Not here: +4/+5 landing delays, stretched-mode +1, "one count later" start,
-// HMOVE, RESMPx (wait on spec 4.2, turichips#48).
+//   clk, rst     in 1  clock (one tick); synchronous reset: counter 0, ring 0, pipeline empty
+//   cc           in 1  1 in the tick whose following edge is the colour-clock update (see above)
+//   motck        in 1  lookahead: 1 if colour clock n + 1 is visible (0 in HBLANK including the comb; VBLANK does not stop it)
+//   ec           in 1  lookahead: HMOVE extra pulse of this object falls in colour clock n + 1 (tia_hmove ec[i], stretched)
+//   res          in 1  RESxx write strobe, the spec 4.3 C3 level (3 ticks). Edge-detected here: acts once, at the update of the
+//                      colour clock in which the level opens (s = 3c + 3). A RES and an advance in one colour clock: reset wins.
+//   lock_in      in 1  missile only: `lockpt` of the missile's player (tia_pgfx). Tie 0 elsewhere.
+//   resmp        in 1  missile only: RESMPx D1. While 1, lock_in resets this counter like a RES. Tie 0 elsewhere.
+//   nusiz        in 3  NUSIZ D2..D0 (tie 000 for the ball)
+//   q            out 6 counter state, q[0]=Q1 .. q[5]=Q6 (as tia_poly6)
+//   start_main   out 1 1 while the counter is in the wrap decode (101101, count 39)
+//   start_copy   out 1 1 while the counter is in a copy decode enabled by nusiz
+//   adv1, adv2   out 1 the object takes a first / second advance in this update (0, 1 or 2 advances; spec 6.5: HBLANK ec ? 1 : 0;
+//                      visible 1, but 2 in the ec colour clock and 0 in the next). Valid in the cc tick, for the scanner.
+//   stA, stB     out 1 the object's start fires at the first / second advance of this update (scanner begins bit 0 / k = 0)
+//   mainA, mainB out 1 the start is the main copy (not a NUSIZ copy), same advance as stA / stB
+// Parameters:
+//   LAND  start-delay pipeline length in advances: counter event -> first pixel. 8 for players, 7 for missile and ball (the
+//         "players start 1 clock after missiles and the ball", spec 6.5 landing rule s+5 / s+4).
+//   BALL  1 for the ball: a RES also starts the ball on the same line (spec 6.5, RESBL at s + 4).
+// Counting: the ÷4 twisted ring takes one advance per object-clock pulse; the counter steps once per 4 advances (period 160).
+// Landing: counter and ring reset at the update of colour clock s; first pixel P s+5, M/BL s+4. A RES in HBLANK holds the reset
+// until blank ends, so P lands at 3 and M/BL at 2 on a plain line (8 more with the comb: 11 and 10). In-flight start delays (the D1 pipeline) are not cleared by a RES. [check LD s3, s5]
 `default_nettype none
-module tia_objpos (
+module tia_objpos #(
+    parameter integer LAND = 8,
+    parameter         BALL = 1'b0
+) (
     input  wire       clk,
     input  wire       rst,
-    input  wire       step,
+    input  wire       cc,
+    input  wire       motck,
+    input  wire       ec,
     input  wire       res,
+    input  wire       lock_in,
+    input  wire       resmp,
     input  wire [2:0] nusiz,
     output wire [5:0] q,
     output wire       start_main,
-    output wire       start_copy
+    output wire       start_copy,
+    output wire       adv1,
+    output wire       adv2,
+    output wire       stA,
+    output wire       stB,
+    output wire       mainA,
+    output wire       mainB
 );
-    wire err, wrap, c3, c7, c15;
+    reg  [5:0] qr;
+    reg  [1:0] ph;          // ÷4 ring phase (advances mod 4)
+    reg        sk;          // previous update was the 2-advance of a merge: this visible one gets 0
+    reg        hold;        // RES in HBLANK: reset held (ec ignored) until blank ends
+    reg        res_d;
+    reg [LAND-1:0] dm, dc;  // start-delay pipelines (main / copy), index m = advances since the counter event, minus 1
+    assign q = qr;
+    localparam [LAND-1:0] INJ = {{(LAND-1){1'b0}}, 1'b1} << 4;
 
-    tia_objdec u_dec (.q(q), .err(err), .wrap(wrap), .c3(c3), .c7(c7), .c15(c15));
-
-    // From wrap or ERR a step goes to 000000; res and rst also clear.
-    wire clr = rst | res | (step & (wrap | err));
-
-    tia_poly6 u_cnt (.clk(clk), .step(step), .rst(clr), .q(q));
-
-    // NUSIZ copy enables (spec 6.5 table).
+    /* verilator lint_off UNUSEDSIGNAL */
+    wire err;   // ERR needs no output here: nxt() sends it to 0
+    /* verilator lint_on UNUSEDSIGNAL */
+    wire wrap, c3, c7, c15;
+    tia_objdec u_dec (.q(qr), .err(err), .wrap(wrap), .c3(c3), .c7(c7), .c15(c15));
+    assign start_main = wrap;
     wire en3  = (nusiz == 3'b001) | (nusiz == 3'b011);
     wire en7  = (nusiz == 3'b010) | (nusiz == 3'b011) | (nusiz == 3'b110);
     wire en15 = (nusiz == 3'b100) | (nusiz == 3'b110);
-
-    assign start_main = wrap;
     assign start_copy = (c3 & en3) | (c7 & en7) | (c15 & en15);
+
+    wire rs = (res & ~res_d) | (resmp & lock_in);
+
+    // advance count of this update
+    wire hb_hold = hold & ~motck;
+    wire [1:0] nadv = rs ? 2'd0 :
+                      hb_hold ? 2'd0 :
+                      hold ? 2'd1 :
+                      ~motck ? {1'b0, ec} :
+                      sk ? 2'd0 :
+                      ec ? 2'd2 : 2'd1;
+
+    // sequential advances (combinational, at most 2)
+    reg [5:0] q1, q2; reg [1:0] p1, p2; reg [LAND-1:0] m1, m2, c1, c2;
+    reg fm1, fc1, fm2, fc2;
+    function [5:0] nxt(input [5:0] s);
+        nxt = (s == 6'b101101 || s == 6'b111111) ? 6'd0 : {s[4:0], ~(s[4] ^ s[5])};
+    endfunction
+    // decode of the state in poly order: Q1 is q[0]; objdec reads q the same way, so compare with the reversed pattern
+    function ev_main(input [5:0] s); ev_main = ({s[0],s[1],s[2],s[3],s[4],s[5]} == 6'b101101); endfunction
+    function ev_copy(input [5:0] s, input [2:0] n);
+        reg [5:0] r;
+        begin
+            r = {s[0],s[1],s[2],s[3],s[4],s[5]};
+            ev_copy = (r == 6'b111000 && (n == 3'b001 || n == 3'b011)) ||
+                      (r == 6'b101111 && (n == 3'b010 || n == 3'b011 || n == 3'b110)) ||
+                      (r == 6'b111001 && (n == 3'b100 || n == 3'b110));
+        end
+    endfunction
+    reg stp;
+    always @* begin
+        stp = 1'b0;
+        // advance 1
+        q1 = qr; p1 = ph; m1 = dm; c1 = dc; fm1 = 0; fc1 = 0;
+        if (nadv >= 1) begin
+            fm1 = dm[LAND-1]; fc1 = dc[LAND-1];
+            m1 = {dm[LAND-2:0], 1'b0}; c1 = {dc[LAND-2:0], 1'b0};
+            stp = (ph == 2'd3); p1 = ph + 2'd1;
+            if (stp) begin
+                q1 = nxt(qr);
+                if (ev_main(q1)) m1[0] = 1'b1;
+                if (ev_copy(q1, nusiz)) c1[0] = 1'b1;
+            end
+        end
+        // advance 2
+        q2 = q1; p2 = p1; m2 = m1; c2 = c1; fm2 = 0; fc2 = 0;
+        if (nadv == 2) begin
+            fm2 = m1[LAND-1]; fc2 = c1[LAND-1];
+            m2 = {m1[LAND-2:0], 1'b0}; c2 = {c1[LAND-2:0], 1'b0};
+            if (p1 == 2'd3) begin
+                q2 = nxt(q1);
+                if (ev_main(q2)) m2[0] = 1'b1;
+                if (ev_copy(q2, nusiz)) c2[0] = 1'b1;
+            end
+            p2 = p1 + 2'd1;
+        end
+    end
+    assign adv1  = (nadv >= 1);
+    assign adv2  = (nadv == 2);
+    assign stA   = fm1 | fc1;
+    assign stB   = fm2 | fc2;
+    assign mainA = fm1;
+    assign mainB = fm2;
+
+    always @(posedge clk) begin
+        res_d <= res;
+        if (rst) begin
+            qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; hold <= 1'b0;
+            dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}};
+        end else if (cc) begin
+            if (rs) begin
+                qr <= 6'd0; ph <= 2'd0; sk <= 1'b0;
+                hold <= ~motck;
+                dm <= dm; dc <= dc;
+                if (BALL) dm <= dm | INJ;   // RESBL: first pixel at s + 4 (fires at advance 3)
+            end else begin
+                qr <= q2; ph <= p2; dm <= m2; dc <= c2;
+                if (hold & motck) hold <= 1'b0;
+                if (motck) sk <= (nadv == 2'd2) & ~hold;
+                else sk <= 1'b0;
+            end
+        end
+    end
 endmodule
 `default_nettype wire
