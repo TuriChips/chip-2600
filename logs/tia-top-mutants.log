@@ -1,0 +1,10 @@
+rtl (unmutated): PASS
+cs2_active_high: FAIL (expected FAIL)
+cs0_ignored: FAIL (expected FAIL)
+cs3_ignored: FAIL (expected FAIL)
+doe_no_phi2: FAIL (expected FAIL)
+doe_no_rw: FAIL (expected FAIL)
+bus_always_sampled: FAIL (expected FAIL)
+write_live: FAIL (expected FAIL)
+write_not_latched: FAIL (expected FAIL)
+top mutants: ALL AS EXPECTED

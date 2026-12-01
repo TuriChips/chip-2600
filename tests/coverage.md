@@ -181,3 +181,28 @@ Run: `heavy tests/tia/run_tia.sh` (runs `audio` on `rtl/datapath/tia_audio_ch.v`
 | §5 | `rst` in the middle of a run returns the audio nodes to the reset state (the §5 Decision; the held TΦ1 samples are what registers = 0 give) | F | written |
 
 Not covered: the real top's waveform for a stretched AΦ1 (c = 0, 24) is driven as two pulses; the §6.10 [check] on the Q-box clock edge; the AUDF inter-cell wiring (behaviour is pinned by SPG p.42 and the A runs). The modes 6, 7, 14, 15 have two cycles in hardware; the model's one follows from §5 and the first AUDC write (here cycle 0, before the first AΦ1).
+
+## TIA top level and visible-region pulses (`tb/tia/tb_top.sv`, spec §4.3 C1–C6, §6.5 object clock, §8.2 T11 and T6 additions, chip-2600#127)
+Run: `tests/tia/run_tia.sh` (runs `top`, about 35 s, whole `tia`, Icarus). Log: `logs/tia-top-rtl.log`. Self-check: `tests/tia/selfcheck/top_mutants.sh`, log `logs/tia-top-mutants.log` (the CS/C2/C4/C3/DOE sections pass on the RTL and fail all 8 mutants of `tia.v`; the C6, PER and T6 sections are not mutant-checked, see below). Only spec 2.1 ports are used; the bench reads no RTL state. **Origin:** measured from `blk` (spec §4.1: first visible pixel at CLK 68 = tick 136) after `rst`; scenes start at the second origin. Inputs "in tick t" are what the DUT samples at the edge starting tick t. Expected values come from the spec: first-pulse CLK = first HΦ1 at or after 3c+3, plus 8 (§6.6 Result), pixel *x* = colour clock 68 + *x*, 1-px missile landing at 3c − 61 and player at 3c − 60 (§6.5 landing rule, blank arm not reached for c ≥ 22), output rule out(x) = state(x_e + 1) at the pulse's pixel x_e = n − 68, state(x) elsewhere (§6.5 object clock).
+
+| Spec | Behaviour | Test | Status |
+|------|-----------|------|--------|
+| §2.1, §4.3 ruling 1 | All 16 `cs` values: a COLUBK write takes effect and a read drives `d_oe` = 11 only for CS0 = 0, CS1 = 1, CS2 = 0, CS3 = 0; `d_oe` = 0 in every other tick | `CS` | passes on RTL |
+| C1, D3 | `phi0` = (t mod 6) ≥ 3 in every CS scene | `C1` | passes on RTL |
+| C2 | Bus junk while Φ2 = 0 (selected, R/W = 0, COLUBK address, other data) changes nothing; the write uses the tick 6c+5 values | `C2` | passes on RTL |
+| C4 | COLUBK old in tick 6c+5, new from tick 6c+6 and held, for every c = 22…74 | `C4` | passes on RTL |
+| C3, §6.3 | WSYNC at c = 0 (parks a full line), 1, 74 (set, released at SHB), 75 (window inside SHB, ignored); the line ends 456 ticks after the c = 0 window | `C3: …rdy` | passes on RTL |
+| C3, §4.2, §6.2 | RSYNC at c = 40: `blk` on at tick 6c+12, off 136 ticks later, new line 456 ticks long | `C3: RSYNC` | passes on RTL |
+| C3, §6.6 | HMOVE at c = 0, 1, 3, 19, 20, 21, 30, 50, 73, 74, 75: blank ends at CLK 76 (tick 152) on line 0 for c ≤ 19, on line 1 for c = 74, 75, at CLK 68 otherwise, 3 lines each | `C3: HMOVE comb` | passes on RTL |
+| C3, §6.7 | CXCLR at c = 61, 62, 70 (line 1): CXPPMM D7 set (read with `d_oe`) before, clear one and two cycles after | `C3: CXPPMM` | passes on RTL |
+| §4.3 ruling 8, §6.1 | `d_oe` = Φ2 · R/W · select · read-map mask (addresses 0–7: D7 and D6, 8–D: D7, E–F: none), random bus on 4 seeds × 1800 ticks; CXBLPF D6 not asserted ([check]) | `DOE` | passes on RTL |
+| C6 | `syn`, `blk`, `lum`, `col` equal in both ticks of every colour clock, 4 random 5-line scenes (all registers except RSYNC/WSYNC) | `C6` | **fails on RTL** (4/4: `lum`/`col` change in the odd tick, objects not stepped on colour-clock edges, #126) |
+| §4.3 ruling 4, §6.5 | Object counter period 160 advances: M0 and BL at one pixel on every line 1…4 (BL also 0), P0 (8 px) on lines 1…4, RESxx at c = 22, 30, 40, 50, 60, 66, 71 | `PER` | **fails on RTL** (the old `step` wraps every 40 clocks: 4 copies per line) |
+| §6.5 object clock | 1 pulse (HM = 9) at c' = 20…53 on a 1-px missile at x_e − 3…x_e + 3 (X ≡ 2 mod 3 reachable): swallowed at x_e, drawn at x_e and x_e + 1 for X = x_e + 1, clean elsewhere; line 2 (net zero) unchanged; 76 scenes | `T6M 1 pulse` | **fails on RTL** (object clock, #126) |
+| §6.5 object clock | 15 pulses (HM = 7), c' = 20, 23, …, 38, missile across the whole train; same rule per pulse; 156 scenes | `T6M 15 pulses` | **fails on RTL** |
+| §6.5 Players | One pulse on P0, GRP0 = $B5 and $81, x_e from the player's first pixel − 1 to + 9: state(x_e) lost, state(x_e + 1) twice, x_e = first pixel is **not asserted** (spec 6.5 "0 in n+1" vs "consumed", chip-2600#136; line 2 still checked); 242 scenes | `T6P` | **fails on RTL** |
+| §6.5 RES vs an advance | RESM0 at c = 22…62 (not c ≡ 2 mod 4, the spec's [check]) with 15 pulses at CLK 74…130 on the same line, some in the window: the reset wins, M0 at 3c − 61 on lines 1 and 2; 30 scenes | `T6R` | **fails on RTL** |
+
+The five failing groups ran on `main` 7bf35af, where `tia.v` still steps the objects with `motck | ec` on every colour clock ("TEMPORARY, wrong per ruling 4", its own header). They are expected to pass once #126 (PR #133) is merged and Zura wires the new ports; the bench has not seen a passing run of those sections. If it still fails on the wired top, the first thing to check is the pulse formula above against the RTL, not the RTL alone.
+
+Not covered: the six serial signals into the collision latches (C6 is checked on the ports only: no internal nets are read); strobes RESxx/HMCLR as 3-tick levels (their effect on landing is T5, T6; HMCLR level is only visible through a following HMOVE); RESM0 with the pulse in colour clock 3c + 4 (c ≡ 2 mod 4, spec [check], Beru #129); a 2×/4× player with a pulse (the phase of its bit stepping is not fixed by the spec); a pulse on or before the player's first pixel (x_e ≤ x0, #136); RESMP; the HMOVE-line landing rule (11/10); NUSIZ copies on pulse lines.

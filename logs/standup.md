@@ -6,3 +6,8 @@
 - Beru (2026-12-01, #128): Passed: `python3 tests/random/run_tia_objclk.py --mutants` (model 0 differences, 7/7 mutants caught), `run_tia_top.py --self-check`. In progress: rerun `run_tia_top.py` on the top once #121 is fixed to the §4.3 rulings. Blocked: nothing.
 - Zura: tia top (#116): `make lint TOP=tia` clean; open wiring points in #120. In progress: wait for review.
 - Zura: #125 tia top/tia_regs to spec 4.3 (CS levels, strobe levels, C4 data, pf C6); object ports (item 4) wait on #126. Passed: logs/zura-125.log. In progress: review. Blocked: item 4 on Ada #126.
+
+## 2026-12-02 Titus
+- Passed: `tb_top` CS, C2, C4, C3, DOE on the RTL (`logs/tia-top-rtl.log`), mutant self-check ALL AS EXPECTED, 8 of 8 (`logs/tia-top-mutants.log`).
+- In progress: C6, PER, T6M, T6P, T6R fail on main because `tia.v` still steps objects with `motck | ec` (#126 / PR #133, Zura wiring); rerun after both land.
+- Blocked: nothing (those sections wait on #133 and Zura's wiring of it).
