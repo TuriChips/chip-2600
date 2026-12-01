@@ -6,6 +6,8 @@ rtl/datapath/m6532.v
 rtl/datapath/tia_pgfx.v
 rtl/datapath/tia_mbgfx.v
 rtl/datapath/tia_poly6.v
+rtl/datapath/tia_audio_ch.v
+rtl/datapath/tia_audio.v
 rtl/datapath/tia_objdec.v
 rtl/datapath/tia_objpos.v
 rtl/control/tia_prio.v
