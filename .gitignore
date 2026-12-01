@@ -6,3 +6,4 @@ logs/latest
 logs/tool-versions.txt
 __pycache__/
 *.pyc
+logs/mvt/
