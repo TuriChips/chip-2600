@@ -122,7 +122,7 @@ module tia_htime (
     // blank latch, stepped on HPHI2 edges: SEC in the new step sets, else SHB clears, else hold (SEC wins, spec 6.6)
     wire hmv_n = upd2 ? (hd1 | (hmv & ~shb_n)) : hmv;
     // WSYN has a pull-down gated by SHB: only the part of the window outside SHB sets the latch (spec 6.3)
-    wire wsl_n = ((wsync_s & ~node2) | wsl) & ~shb_n;
+    wire wsl_n = ((wsync_s & ~shb_n) | wsl) & ~shb_n;
 
     // ---- Phi0 divider (spec 4.2: masters transparent at CLK = 0, slaves at CLK = 1) ----
     wire res_n = node1_n & (p_n == 2'd0);                          // RESPHI0 = RSYND . HPHI2
