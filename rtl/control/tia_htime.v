@@ -8,8 +8,8 @@
 //
 // Ports
 //   clk, rst    in  1  model clock; synchronous reset to the 5 values (below)
-//   rsyn        in  1  RSYN level, spec 4.2: the RSYNC write strobe, high from the write's Phi2 fall until the Phi0 rise
-//                      (CLK 3c+3 .. 3c+4.5 for a write in CPU cycle c).  The top builds it from tia_regs.rsync_s (a 1-tick pulse)
+//   rsyn        in  1  RSYN level, spec 4.2/4.3 C3: the RSYNC write strobe, high in the three ticks of W(c) (CLK 3c+3 .. 3c+4.5 for a
+//                      write in CPU cycle c).  It is tia_regs.rsync_s unchanged
 //   wsync_s     in  1  WSYNC write strobe: a LEVEL, the write window (CLK 3c+3 .. 3c+4.5, like rsyn). Only the part outside SHB sets the latch (6.3)
 //   hmove_s     in  1  HMOVE write strobe (pulse or window): sets the strobe latch; the blank latch is set by SEC, 2 CLK after the HPHI1 that catches it (6.6)
 //   vsync       in  1  VSYNC D1 (tia_regs.vsync)
@@ -34,6 +34,9 @@
 //   phi0        out 1  Phi0 = NOR(L1t, Q2), the PP input (4.2, non-inverting pad); Phi2 = Phi0 (D3). Falls at tick 6k from the origin
 //   ce          out 1  clock enable of D3 (6502 core and RIOT): 1 for the one tick after each Phi0 fall (= the Phi2 write-latch edge)
 //   hmove_lat   out 1  the HMOVE blank latch (6.6): S = SEC, R = SHB, stepped on HPHI2 edges, SEC wins
+//   hp2_pre     out 1  1 in the tick BEFORE each HPHI2 tick (the `upd2` update tick): a register that takes this as its enable changes
+//                      in the first tick of HPHI2, i.e. in the first tick of the colour clock (spec 4.3 C6, playfield)
+//   cntd_pre    out 1  hp2_pre & the CNT sample: 1 in the tick before CNTD rises (CLK 148 start of the right playfield half)
 //
 // Models and [check]s named here:
 //  * RSYNC (4.2, 6.2): while rsyn is high the ring is held at 00 (HPHI1 high, HPHI2 low); RSYNL is set, RSYND follows it, and the
@@ -70,7 +73,9 @@ module tia_htime (
     output wire       cntd,
     output wire       phi0,
     output wire       ce,
-    output wire       hmove_lat
+    output wire       hmove_lat,
+    output wire       hp2_pre,
+    output wire       cntd_pre
 );
     // ---- state ----
     reg       clk_r;                 // CLK bus level (1 in the first half of a colour clock)
@@ -103,7 +108,9 @@ module tia_htime (
     wire node2_n = upd2 ? node1 : node2;                          // HPHI2 pass gate (reset NOR input of DIR)
     wire rst_ctr = upd2 & node1;                                  // counter reset acts as HPHI2 starts
     wire step    = upd2;
+    /* verilator lint_off UNUSEDSIGNAL */ // shb_start: kept as a named observation point, no consumer in the chip
     wire shb_start = upd2 & node1;                               // each counter-reset tick (SHB loads 1; also when RSYNC held it high)
+    /* verilator lint_on UNUSEDSIGNAL */
 
     tia_poly6 u_cnt (.clk(clk), .step(step), .rst(rst | rst_ctr), .q(q));
 
@@ -184,5 +191,7 @@ module tia_htime (
     assign phi0      = ~(l1t | q2);
     assign ce        = phi0_d & ~phi0;
     assign hmove_lat = hmv;
+    assign hp2_pre   = upd2;
+    assign cntd_pre  = upd2 & sm_cnt;
 endmodule
 `default_nettype wire
