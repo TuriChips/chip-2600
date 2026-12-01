@@ -1,0 +1,14 @@
+# tia_hmove T6 bench (chip-2600#95), 2026-12-01 UTC, RTL: Ada's rtl/datapath/tia_hmove.v @ 17aff45 (PR #98)
+## bench on RTL
+PASS 6553 checks
+## mutants of the RTL (each must FAIL)
+rst_count_14: FAIL: 1744 of 6553 checks
+d1_no_same_clk: FAIL: 1426 of 6553 checks
+sec_no_clear_latch: FAIL: 6452 of 6553 checks
+hm_d7_not_inverted: FAIL: 6445 of 6553 checks
+l_no_clear_on_match: FAIL: 6373 of 6553 checks
+hm7_to_hm6: FAIL: 6381 of 6553 checks
+v0_no_sec: FAIL: 5989 of 6553 checks
+rst_nor2_0: FAIL: 6464 of 6553 checks
+ec_not_hphi1: FAIL: 6082 of 6553 checks
+md_late: FAIL: 6373 of 6553 checks
