@@ -1,0 +1,65 @@
+# python3 ref/tia_audio.py  (SPG p.43 closure of the model, 16 codes x 512 start states)
+AUDC  0: periods/ones [(1, 1)] OK (want period 1)
+AUDC  1: periods/ones [(15, 8)] OK (want period 15)
+AUDC  2: periods/ones [(465, 248)] OK (want period 465)
+AUDC  3: periods/ones [(465, 248)] OK (want period 465)
+AUDC  4: periods/ones [(2, 1)] OK (want period 2)
+AUDC  5: periods/ones [(2, 1)] OK (want period 2)
+AUDC  6: periods/ones [(31, 13), (31, 18)] OK (want period 31)
+AUDC  7: periods/ones [(31, 15), (31, 16)] OK (want period 31)
+AUDC  8: periods/ones [(511, 256)] OK (want period 511)
+AUDC  9: periods/ones [(31, 16)] OK (want period 31)
+AUDC 10: periods/ones [(31, 18)] OK (want period 31)
+AUDC 11: periods/ones [(1, 1)] OK (want period 1)
+AUDC 12: periods/ones [(6, 3)] OK (want period 6)
+AUDC 13: periods/ones [(6, 3)] OK (want period 6)
+AUDC 14: periods/ones [(93, 44), (93, 49)] OK (want period 93)
+AUDC 15: periods/ones [(93, 46), (93, 47)] OK (want period 93)
+# --dut rtl --mode htime2
+dut=rtl mode=htime2 seeds=60 seed0=1 ticks/seed=20000 total_ticks=1200000 reg_writes=78859 AΦ2_pulses=6036 AΦ1_pulses=9422 s9_toggles ch0/ch1=257/239 audc_codes_seen=16 seeds_with_diffs=0 diffs=0 by_signal={}
+# --dut rtl --mode htime1
+dut=rtl mode=htime1 seeds=60 seed0=1 ticks/seed=20000 total_ticks=1200000 reg_writes=108807 AΦ2_pulses=12117 AΦ1_pulses=18966 s9_toggles ch0/ch1=515/689 audc_codes_seen=16 seeds_with_diffs=0 diffs=0 by_signal={}
+# --dut rtl --mode free
+dut=rtl mode=free seeds=60 seed0=1 ticks/seed=20000 total_ticks=1200000 reg_writes=91908 AΦ2_pulses=43732 AΦ1_pulses=106271 s9_toggles ch0/ch1=2979/2450 audc_codes_seen=16 seeds_with_diffs=0 diffs=0 by_signal={}
+# mutant noninv_chain / htime2 (must differ)
+dut=mutant:noninv_chain mode=htime2 seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=17846 AΦ2_pulses=2022 AΦ1_pulses=3027 s9_toggles ch0/ch1=130/96 audc_codes_seen=16 seeds_with_diffs=20 diffs=1496820 by_signal={'pre0': 214734, 'pre1': 202689
+# mutant noninv_chain / htime1 (must differ)
+dut=mutant:noninv_chain mode=htime1 seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=33295 AΦ2_pulses=4048 AΦ1_pulses=6104 s9_toggles ch0/ch1=229/354 audc_codes_seen=16 seeds_with_diffs=20 diffs=1765720 by_signal={'pre0': 246630, 'pre1': 20303
+# mutant noninv_chain / free (must differ)
+dut=mutant:noninv_chain mode=free seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=44282 AΦ2_pulses=14603 AΦ1_pulses=35490 s9_toggles ch0/ch1=1085/788 audc_codes_seen=16 seeds_with_diffs=20 diffs=1654786 by_signal={'pre0': 217067, 'pre1': 2243
+# mutant qclk_g2_1 / htime2 (must differ)
+dut=mutant:qclk_g2_1 mode=htime2 seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=17846 AΦ2_pulses=2022 AΦ1_pulses=3027 s9_toggles ch0/ch1=130/96 audc_codes_seen=16 seeds_with_diffs=20 diffs=868954 by_signal={'pre0': 74236, 'pre1': 92095, 'aud
+# mutant qclk_g2_1 / htime1 (must differ)
+dut=mutant:qclk_g2_1 mode=htime1 seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=33295 AΦ2_pulses=4048 AΦ1_pulses=6104 s9_toggles ch0/ch1=229/354 audc_codes_seen=16 seeds_with_diffs=20 diffs=1125780 by_signal={'pre0': 118641, 'pre1': 95298, '
+# mutant qclk_g2_1 / free (must differ)
+dut=mutant:qclk_g2_1 mode=free seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=44282 AΦ2_pulses=14603 AΦ1_pulses=35490 s9_toggles ch0/ch1=1085/788 audc_codes_seen=16 seeds_with_diffs=20 diffs=979693 by_signal={'pre0': 101256, 'pre1': 89223, '
+# mutant audc_complement / htime2 (must differ)
+dut=mutant:audc_complement mode=htime2 seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=17846 AΦ2_pulses=2022 AΦ1_pulses=3027 s9_toggles ch0/ch1=130/96 audc_codes_seen=16 seeds_with_diffs=20 diffs=785261 by_signal={'pre0': 55576, 'pre1': 71637
+# mutant audc_complement / htime1 (must differ)
+dut=mutant:audc_complement mode=htime1 seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=33295 AΦ2_pulses=4048 AΦ1_pulses=6104 s9_toggles ch0/ch1=229/354 audc_codes_seen=16 seeds_with_diffs=20 diffs=1053398 by_signal={'pre0': 88497, 'pre1': 103
+# mutant audc_complement / free (must differ)
+dut=mutant:audc_complement mode=free seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=44282 AΦ2_pulses=14603 AΦ1_pulses=35490 s9_toggles ch0/ch1=1085/788 audc_codes_seen=16 seeds_with_diffs=20 diffs=856687 by_signal={'pre0': 76144, 'pre1': 682
+# mutant a1_first_tick / htime2 (must differ)
+dut=mutant:a1_first_tick mode=htime2 seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=17846 AΦ2_pulses=2022 AΦ1_pulses=3027 s9_toggles ch0/ch1=130/96 audc_codes_seen=16 seeds_with_diffs=4 diffs=53676 by_signal={'pre1': 114, 'aud1': 114, 's0': 
+# mutant a1_first_tick / htime1 (must differ)
+dut=mutant:a1_first_tick mode=htime1 seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=33295 AΦ2_pulses=4048 AΦ1_pulses=6104 s9_toggles ch0/ch1=229/354 audc_codes_seen=16 seeds_with_diffs=6 diffs=234472 by_signal={'pre0': 26135, 'pre1': 6537, '
+# mutant a1_first_tick / free (must differ)
+dut=mutant:a1_first_tick mode=free seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=44282 AΦ2_pulses=14603 AΦ1_pulses=35490 s9_toggles ch0/ch1=1085/788 audc_codes_seen=16 seeds_with_diffs=12 diffs=123054 by_signal={'pre0': 12043, 'pre1': 2639,
+# mutant reload / htime2 (must differ)
+dut=mutant:reload mode=htime2 seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=17846 AΦ2_pulses=2022 AΦ1_pulses=3027 s9_toggles ch0/ch1=130/96 audc_codes_seen=16 seeds_with_diffs=20 diffs=1505707 by_signal={'pre0': 72900, 'pre1': 84557, 'aud0'
+# mutant reload / htime1 (must differ)
+dut=mutant:reload mode=htime1 seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=33295 AΦ2_pulses=4048 AΦ1_pulses=6104 s9_toggles ch0/ch1=229/354 audc_codes_seen=16 seeds_with_diffs=20 diffs=1946287 by_signal={'pre0': 110890, 'pre1': 132693, 'au
+# mutant reload / free (must differ)
+dut=mutant:reload mode=free seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=44282 AΦ2_pulses=14603 AΦ1_pulses=35490 s9_toggles ch0/ch1=1085/788 audc_codes_seen=16 seeds_with_diffs=20 diffs=1578480 by_signal={'pre0': 77939, 'pre1': 91964, 'aud
+# mutant z_ignored / htime2 (must differ)
+dut=mutant:z_ignored mode=htime2 seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=17846 AΦ2_pulses=2022 AΦ1_pulses=3027 s9_toggles ch0/ch1=130/96 audc_codes_seen=16 seeds_with_diffs=19 diffs=370568 by_signal={'pre0': 20348, 'pre1': 25132, 'aud
+# mutant z_ignored / htime1 (must differ)
+dut=mutant:z_ignored mode=htime1 seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=33295 AΦ2_pulses=4048 AΦ1_pulses=6104 s9_toggles ch0/ch1=229/354 audc_codes_seen=16 seeds_with_diffs=17 diffs=586908 by_signal={'pre0': 28525, 'pre1': 53790, 'au
+# mutant z_ignored / free (must differ)
+dut=mutant:z_ignored mode=free seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=44282 AΦ2_pulses=14603 AΦ1_pulses=35490 s9_toggles ch0/ch1=1085/788 audc_codes_seen=16 seeds_with_diffs=19 diffs=537067 by_signal={'pre0': 60484, 'pre1': 25529, 'a
+# mutant aud_registered / htime2 (must differ)
+dut=mutant:aud_registered mode=htime2 seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=17846 AΦ2_pulses=2022 AΦ1_pulses=3027 s9_toggles ch0/ch1=130/96 audc_codes_seen=16 seeds_with_diffs=15 diffs=220 by_signal={'pre0': 128, 'pre1': 92}
+# mutant aud_registered / htime1 (must differ)
+dut=mutant:aud_registered mode=htime1 seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=33295 AΦ2_pulses=4048 AΦ1_pulses=6104 s9_toggles ch0/ch1=229/354 audc_codes_seen=16 seeds_with_diffs=19 diffs=568 by_signal={'pre0': 225, 'pre1': 343}
+# mutant aud_registered / free (must differ)
+dut=mutant:aud_registered mode=free seeds=20 seed0=1 ticks/seed=20000 total_ticks=400000 reg_writes=44282 AΦ2_pulses=14603 AΦ1_pulses=35490 s9_toggles ch0/ch1=1085/788 audc_codes_seen=16 seeds_with_diffs=19 diffs=1661 by_signal={'pre0': 1003, 'pre1': 658}
