@@ -3,9 +3,8 @@
 // colupN = register D7-D1, so col = colupN[6:3] (D7-D4) and lum = colupN[2:0] (D3-D1).
 // Expected values come from the spec priority lists only (written below as an explicit if-chain, never from the RTL):
 //   normal: P0/M0 > P1/M1 > PF/BL > BK.  PFP = 1: PF/BL > P0/M0 > P1/M1 > BK.
-//   SCORE = 1, PFP = 0, PF = 1, BL = 0: PF takes COLUP0 (left half) or COLUP1 (right half). blk = 1: lum = col = 0.
-// OPEN (spec 6.9 [check], turichips#48): SCORE = 1 with BL = 1, and SCORE = 1 with PFP = 1 when PF or BL is set.
-//   Those are NOT asserted: every such input is printed as a REPORT line with the DUT's colour source.
+//   SCORE = 1, PFP = 0: PF takes COLUP0 (left half, above P1/M1) or COLUP1 (right half, below P0/M0). blk = 1: lum = col = 0.
+// SCORE with BL and with PFP is settled by spec 6.9 (turichips#73) and asserted for all inputs; SCORE PF left half takes COLUP0 above P1/M1.
 `timescale 1ns/1ps
 module tb_prio;
   logic p0, m0, p1, m1, pf, bl, score, pfp, right, blk;
@@ -47,16 +46,19 @@ module tb_prio;
     for (int pp = 0; pp < 2; pp++) for (int sc = 0; sc < 2; sc++) for (int rt = 0; rt < 2; rt++) for (int o = 0; o < 64; o++) begin
       logic [5:0] ob; int s; ob = o[5:0];
       apply(ob, sc[0], pp[0], rt[0], 0);
-      // open: SCORE with BL, SCORE with PFP and PF/BL set
-      if (sc && (ob[0] || (pp && (ob[1] || ob[0])))) begin
-        nrep++;
-        if (tag == "A") $display("REPORT open objs=%b(p0 m0 p1 m1 pf bl) score=1 pfp=%0d right=%0d: shows %s", ob, pp, rt, sname(shown()));
-      end else begin
-        s = src(ob[5], ob[4], ob[3], ob[2], ob[1], ob[0], pp[0]);
-        // SCORE (PFP = 0, PF = 1, BL = 0): the playfield level takes COLUP0 left / COLUP1 right
-        if (sc && !pp && ob[1] && !ob[0] && s == 2) s = rt ? 1 : 0;
-        chk($sformatf("T9 %s objs=%b score=%0d pfp=%0d right=%0d", tag, ob, sc, pp, rt), regv(s));
-      end
+      // SCORE = 1 (spec 6.9 "Consequences", turichips#73), written as explicit lists:
+      //   PFP = 1 and PF or BL set: PFP overrides SCORE, PF/BL take COLUPF above everything.
+      //   PFP = 0: PF (not BL) in the left half is drawn as P0 (COLUP0, above P1/M1); in the right half as P1
+      //   (COLUP1, below P0/M0). BL takes COLUPF unless P0/M0, P1/M1 or a SCORE-coloured PF outranks it.
+      if (sc) begin
+        if (pp && (ob[1] || ob[0])) s = 2;
+        else if (ob[5] || ob[4]) s = 0;
+        else if (ob[1] && !rt) s = 0;
+        else if (ob[3] || ob[2] || (ob[1] && rt)) s = 1;
+        else if (ob[0] || ob[1]) s = 2;
+        else s = 3;
+      end else s = src(ob[5], ob[4], ob[3], ob[2], ob[1], ob[0], pp[0]);
+      chk($sformatf("T9 %s objs=%b score=%0d pfp=%0d right=%0d", tag, ob, sc, pp, rt), regv(s));
       // blk forces both fields to 0, always (also in the open cases)
       apply(ob, sc[0], pp[0], rt[0], 1);
       chk($sformatf("T9 %s blk objs=%b score=%0d pfp=%0d right=%0d", tag, ob, sc, pp, rt), 7'h00);
@@ -95,7 +97,7 @@ module tb_prio;
     // blk 1 -> 0 releases to the colour in the same evaluation (combinational, no memory)
     apply(6'b000010, 0, 0, 0, 1); chk("T9 blk before release", 7'h00);
     blk = 0; #1; chk("T9 blk released", cf);
-    $display("INFO %0d open-case inputs reported (not asserted), %0d checks", nrep, nchk);
+    $display("INFO %0d checks", nchk);
     if (errs == 0) $display("PASS: %0d checks", nchk); else $display("FAIL: %0d of %0d checks", errs, nchk);
     $finish;
   end
