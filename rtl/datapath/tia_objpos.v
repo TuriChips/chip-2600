@@ -64,9 +64,10 @@ module tia_objpos #(
     reg        res_d;
     reg [LAND-1:0] dm, dc;  // start-delay pipelines (main / copy), index m = advances since the counter event, minus 1
     assign q = qr;
-    // The start fires on the step that takes the counter OUT of the decode state (ref: tia_objclk; spec 6.5 start D1s on the stepping phase), so a RES
-    // while the counter sits in the state draws nothing (#209). That step is 4 advances after entering, so inject 4 deep (SD = 4).
-    localparam integer SD = 4;
+    // The start fires when the counter is left (ref: tia_objclk steps OUT of the decode state; spec 6.5 start D1s on the stepping phase), so a RES while
+    // the counter sits in the state draws nothing (#209). The ref's ring steps its counter at its 2nd advance of 4 (ring state 11); this counter steps at the
+    // 4th (ph == 3), 2 advances later, so the decode is sampled at ph == 1 (the state still held then is the one the ref leaves) and injected 2 deep (SD).
+    localparam integer SD = 2;
     localparam [LAND-1:0] INJ = {{(LAND-1){1'b0}}, 1'b1} << 4;
 
     /* verilator lint_off UNUSEDSIGNAL */
@@ -116,8 +117,8 @@ module tia_objpos #(
             fm1 = dm[LAND-1]; fc1 = dc[LAND-1];
             m1 = {dm[LAND-2:0], 1'b0}; c1 = {dc[LAND-2:0], 1'b0};
             stp = (ph == 2'd3) & ~hz; p1 = hz ? ph : ph + 2'd1;
-            if (stp) begin
-                q1 = nxt(qr);
+            if (stp) q1 = nxt(qr);
+            if ((ph == 2'd1) & ~hz) begin
                 if (ev_main(qr)) m1[SD] = 1'b1;
                 if (ev_copy(qr, nusiz)) c1[SD] = 1'b1;
             end
@@ -127,8 +128,8 @@ module tia_objpos #(
         if (nadv == 2) begin
             fm2 = m1[LAND-1]; fc2 = c1[LAND-1];
             m2 = {m1[LAND-2:0], 1'b0}; c2 = {c1[LAND-2:0], 1'b0};
-            if (p1 == 2'd3 && !hz) begin
-                q2 = nxt(q1);
+            if (p1 == 2'd3 && !hz) q2 = nxt(q1);
+            if (p1 == 2'd1 && !hz) begin
                 if (ev_main(q1)) m2[SD] = 1'b1;
                 if (ev_copy(q1, nusiz)) c2[SD] = 1'b1;
             end
