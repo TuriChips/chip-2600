@@ -17,7 +17,7 @@
 // Assumptions [check]:
 //   [check-1] RIOT port pins: pa_in/pb_in = (ORx | ~DDRx) & swcha_in/swchb_in: output bits drive their latch, an external low wins.
 //   [check-2] cartridge drives only while Phi2 = 1 (so a cart_d that changes with cart_a in Phi2 low is never seen).
-//   [check-3] tia.rdy goes to the core's rdy unchanged; RIOT ce is Phi2 and never gated by rdy (D3b), as the core's ce is.
+//   [check-3] tia.rdy goes to the core's rdy through one register (rdy_q, spec 2.3); RIOT ce is Phi2 and never gated by rdy (D3b), as the core's ce is.
 `default_nettype none
 // verilator lint_off DECLFILENAME
 module a2600 (
@@ -36,7 +36,8 @@ module a2600 (
     output wire [3:0]  aud1,
     output wire [12:0] a,
     output wire [7:0]  d,
-    output wire        rw
+    output wire        rw,
+    output wire        cyc
 );
     // ---------------- clocks ----------------
     wire phi0, rdy;
@@ -44,6 +45,9 @@ module a2600 (
     always @(posedge clk) phi0_d <= phi0;
     wire phi2 = phi0;
     wire ce   = (phi0_d & ~phi0) | rst;   // rst: phi0 stays 1 in reset, so force ce to let core + RIOT take reset
+    assign cyc = ce;
+    reg rdy_q;                            // spec 2.3: RDY registered, so the core sees it one tick later (tick 6c+5)
+    always @(posedge clk) rdy_q <= rdy;
 
     // ---------------- CPU ----------------
     wire [15:0] cpu_a;
@@ -51,7 +55,7 @@ module a2600 (
     wire        cpu_rw, cpu_sync_unused, cpu_doe_unused;
     m6502 u_cpu (
         .clk(clk), .ce(ce), .res_n(~rst), .a(cpu_a), .d_in(cpu_din), .d_out(cpu_d), .d_oe(cpu_doe_unused),
-        .rw(cpu_rw), .sync(cpu_sync_unused), .rdy(rdy), .irq_n(1'b1), .nmi_n(1'b1), .so_n(1'b1)
+        .rw(cpu_rw), .sync(cpu_sync_unused), .rdy(rdy_q), .irq_n(1'b1), .nmi_n(1'b1), .so_n(1'b1)
     );
     assign a      = cpu_a[12:0];
     assign rw     = cpu_rw;
