@@ -21,6 +21,7 @@ if [ -f rtl/control/tia_htime.v ]; then run htime tb/tia/tb_htime.sv rtl/control
 # T10 audio: about 5.5 minutes (Icarus), so run the whole script through `heavy`. Sections: AUDIO_ONLY=ACE etc. (A modes, B AUDF change, C writes in pulses, D AUDV, E RSYNC, F rst).
 if [ -f rtl/datapath/tia_audio_ch.v ]; then run audio tb/tia/tb_audio.sv rtl/datapath/tia_audio_ch.v; else echo "audio: SKIPPED (rtl/datapath/tia_audio_ch.v not merged, chip-2600#109)" | tee -a "$L"; fi
 # T11 top level (spec 4.3) and T6 visible-region pulses (6.5): whole `tia` top, about 35 s. Fails until the object blocks (#126) are wired into the top.
-run top tb/tia/tb_top.sv $(grep -v '^#' rtl/files.f | grep -v m6532)
+# rtl/files.f also lists a2600 (rtl/top.v) and m6532; tb_top is the tia top only, so -s tb_top and leave those two out.
+run top tb/tia/tb_top.sv $(grep -v '^#' rtl/files.f | grep -v -e m6532 -e '^rtl/top.v$')
 [ $rc -eq 0 ] && echo "tia: ALL PASS" | tee -a "$L" || echo "tia: FAILURES" | tee -a "$L"
 exit $rc
