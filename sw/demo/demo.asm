@@ -71,13 +71,15 @@ frame:  lda #2                  ; ---- VSYNC, 3 lines
 vb_start: sta VSYNC             ; ---- VBLANK, 37 lines: RIOT timer, TIM64T = 44 (INTIM first reads 0 at pulse 43 x 64 + 1, spec 7.2) cycles
         lda #44
 vb_t:   sta TIM64T
-        lda #44                 ; player 0
+        lda #40                 ; player 0: lands at pixel 44 (posobj puts a player 4 pixels right of A, measured on a2600, logs/demo-rtl.log)
         ldx #0
         jsr posobj
-        lda #112                ; player 1
+        lda #108                ; player 1: lands at pixel 112
         ldx #1
         jsr posobj
-        lda BALLX               ; ball (object 4)
+        lda BALLX               ; ball (object 4): posobj puts it 3 pixels right of A, so ask for BALLX - 3
+        sec
+        sbc #3
         ldx #4
         jsr posobj
         sta WSYNC

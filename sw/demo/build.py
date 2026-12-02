@@ -39,7 +39,7 @@ for r in range(8):
     for k in range(2):
         n = 80 + 2 * r + k; sp0[SLINES - n] = int(GLYPH0[r], 2); sp1[SLINES - n] = int(GLYPH1[r], 2)
 for n in range(124, 132): bl[SLINES - n] = 2          # ENABL D1
-NOTES = [29, 23, 19, 14, 19, 23, 29, 39]               # AUDC 4: ~31.4 kHz / (2 (F+1)): C5 E5 G5 C6 G5 E5 C5 G4
+NOTES = [29, 23, 19, 14, 19, 23, 29, 31]               # AUDC 4: ~31.4 kHz / (2 (F+1)): C5 E5 G5 C6 G5 E5 C5 B4 (AUDF is 5 bits: 31 is the lowest pitch, 490 Hz)
 def band_table(f):                                      # index Y = 24..1 is band 24-Y
     t = [0] * 32
     for y in range(1, BANDS + 1): t[y] = f(BANDS - y)

@@ -1,0 +1,198 @@
+# logs/demo-rtl.log: demo.bin v2 (positions and last note fixed after the v1 run), chip-2600#179
+# driver: sw/demo/demo_main.cpp (verilator --cc --exe -O1 --top-module a2600 -f rtl/files.f), 9,000,000 colour clocks
+# rtl/ tree at main 2a67130
+# rom sha256: 77860743b731c791a8fb17b0f770b2487c8797d49cf77e1dd74313557f57dc24
+# analysis: python3 -I sw/demo/analyze.py build/demo/demo.raw
+raw dump: 9000000 colour clocks (150.7 frames of 262 lines), sha256 b30f7541edd534e9e42c308f9293c6c83fe20b1ed1e394effcbad3d3567abcc6
+lines: 39473 (VSYNC lines 453)
+VSYNC blocks: 151; VSYNC-to-VSYNC line counts: min 262 max 262; frames of exactly 262: 150 of 150
+first VSYNC block at line 32 (VSYNC lines in first block 3)
+VSYNC block length (lines): [3]
+complete frames (non-VSYNC runs between VSYNC blocks): 151; lines each: [32, 259]
+frame 8: 259 lines x 160 -> sw/demo/frames/frame8.png sha256 07ec43b132fab8afc2fc5f551b2d6fa17d98ddcff3ed56b02cc53bd6766cbb54
+frame 9: 259 lines x 160 -> sw/demo/frames/frame9.png sha256 1feff7ffe62f93e2bc528a9ae5bdcf3a58dbbfee3b28a44f602603e248dbc04c
+frame 60: 259 lines x 160 -> sw/demo/frames/frame60.png sha256 b718b51c46536a7762a10fd92302fb3f89df85e18f3a92211003f71974deabac
+frame 8: 259 lines; fully blanked lines 91; unblanked (drawn) lines 168, first at frame line 38, last at 228
+drawn lines come in 24 groups of [7] lines
+visible area: 1 setup line before first group + groups to last drawn line = 192 lines (24 bands x 8 = 192 expected)
+lines after the last drawn line (overscan): 30 (30 expected); lines before the first setup line (VBLANK): 37 (37 expected)
+frame 8 player 0 (colour code 0x17): leftmost x, lines, first line, last line, lines matching a glyph row, lines = (44, 16, 129, 146, 16, 16)
+frame 8 player 1 (colour code 0x57): (112, 16, 129, 146, 16, 16)
+frame 8 playfield band 0 bar (COLUPF $1E): 15 lines with code 0x0F, first [38] last [187], pixels per line [8, 160]
+frame 8 playfield band 8 bar ($4C): 7 lines with code 0x26, first [102] last [108], pixels per line [160]
+frame 8 playfield band 23 bar ($C6): 7 lines with code 0x63, first [222] last [228], pixels per line [160]
+frame 8 title row 1 (code 0x17): 23 lines, first [54] last [146], 96 px/line
+frame 8 title row 2 (code 0x1F): 7 lines, first [62] last [68], 48 px/line
+frame 8 title row 3 (code 0x27): 7 lines, first [70] last [76], 80 px/line
+frame 8 title row 4 (code 0x2F): 7 lines, first [78] last [84], 56 px/line
+frame 8 title row 5 (code 0x37): 7 lines, first [86] last [92], 96 px/line
+
+ball (colour code 0x0F in bands 9-19): found in 150 of 150 frames
+ball width (px) values: [8]; rows [8]
+measured ball left edge minus source BALLX, over all frames: [0]
+  offset +0 at source BALLX = [38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66, 68, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 96, 98, 100, 102, 104, 106, 108, 110, 112, 114, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 136]
+measured ball left edge: min 38 max 136 over 150 frames; source BALLX min 38 max 136
+frame 8 ball left edge 72, frame 9 74, frame 60 96 (source BALLX 72, 74, 96)
+aud1 over the run: values seen [0] (channel 1 unused by the demo)
+aud0 values seen [0, 6, 12]; transitions: 5846
+frame 8 (colour clocks 366453..425505): aud0 transitions at [368201, 371621, 375041, 378461, 381881, 385301, 388721, 392141, 395561, 398981, 402401, 405821, 409241, 412661, 416081, 419501, 422921]
+  line-relative CLK of each (line, clk): [(1614, 152), (1629, 152), (1644, 152), (1659, 152), (1674, 152), (1689, 152), (1704, 152), (1719, 152), (1734, 152), (1749, 152), (1764, 152), (1779, 152), (1794, 152), (1809, 152), (1824, 152), (1839, 152), (1854, 152)]
+  intervals between transitions (colour clocks): [3420, 3420, 3420, 3420, 3420, 3420, 3420, 3420, 3420, 3420, 3420, 3420, 3420, 3420, 3420, 3420]
+  aud0 level in frame 8: [0, 6]; aud1 all zero: True
+  mean half period 3420.0 colour clocks -> tone 523.3 Hz
+  SPG p.43 formula, AUDC 4 (pure, divide by 2), AUDF 29: 31.4 kHz / (2 x (F+1)) with 31.4 kHz = 2 x 15699.8 Hz = 31399.5 Hz -> 523.3 Hz; half period = (F+1) x 114 = 3420 colour clocks
+per-frame tone (frame, mean half-period in colour clocks, measured Hz, expected Hz from the AUDF in effect, AUDF seen):
+  frame 2: fewer than 2 transitions
+  frame   3: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame   4: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame   5: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame   6: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame   7: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame   8: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame   9: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame  10: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame  11: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame  12: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame  13: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame  14: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame  15: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame  16: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame  17: half period  3339.5 cc,   535.9 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  18: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  19: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  20: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  21: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  22: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  23: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  24: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  25: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  26: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  27: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  28: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  29: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  30: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  31: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  32: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  33: half period  2670.9 cc,   670.1 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  34: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  35: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  36: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  37: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  38: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  39: half period  1809.8 cc,   989.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  40: half period   449.0 cc,  3986.3 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  41: half period   456.0 cc,  3924.9 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  42: half period   449.0 cc,  3986.3 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  43: half period   456.0 cc,  3924.9 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  44: half period   449.0 cc,  3986.3 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  45: half period   456.0 cc,  3924.9 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  46: half period   449.0 cc,  3986.3 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  47: half period   487.4 cc,  3671.7 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  48: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  49: half period  2192.3 cc,   816.4 Hz  (note F:  1046.7 Hz, blip F=3:  3924.9 Hz)
+  frame  50: half period  1710.0 cc,  1046.7 Hz  (note F:  1046.7 Hz, blip F=3:  3924.9 Hz)
+  frame  51: half period  1710.0 cc,  1046.7 Hz  (note F:  1046.7 Hz, blip F=3:  3924.9 Hz)
+  frame  52: half period  1710.0 cc,  1046.7 Hz  (note F:  1046.7 Hz, blip F=3:  3924.9 Hz)
+  frame  53: half period  1710.0 cc,  1046.7 Hz  (note F:  1046.7 Hz, blip F=3:  3924.9 Hz)
+  frame  54: half period  1710.0 cc,  1046.7 Hz  (note F:  1046.7 Hz, blip F=3:  3924.9 Hz)
+  frame  55: half period  1710.0 cc,  1046.7 Hz  (note F:  1046.7 Hz, blip F=3:  3924.9 Hz)
+  frame  56: half period  1709.9 cc,  1046.7 Hz  (note F:  1046.7 Hz, blip F=3:  3924.9 Hz)
+  frame  57: half period  1710.1 cc,  1046.6 Hz  (note F:  1046.7 Hz, blip F=3:  3924.9 Hz)
+  frame  58: half period  1709.9 cc,  1046.7 Hz  (note F:  1046.7 Hz, blip F=3:  3924.9 Hz)
+  frame  59: half period  1710.1 cc,  1046.6 Hz  (note F:  1046.7 Hz, blip F=3:  3924.9 Hz)
+  frame  60: half period  1709.9 cc,  1046.7 Hz  (note F:  1046.7 Hz, blip F=3:  3924.9 Hz)
+  frame  61: half period  1710.1 cc,  1046.6 Hz  (note F:  1046.7 Hz, blip F=3:  3924.9 Hz)
+  frame  62: half period  1709.9 cc,  1046.7 Hz  (note F:  1046.7 Hz, blip F=3:  3924.9 Hz)
+  frame  63: half period  1710.0 cc,  1046.7 Hz  (note F:  1046.7 Hz, blip F=3:  3924.9 Hz)
+  frame  64: half period  1710.0 cc,  1046.7 Hz  (note F:  1046.7 Hz, blip F=3:  3924.9 Hz)
+  frame  65: half period  1761.8 cc,  1015.9 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  66: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  67: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  68: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  69: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  70: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  71: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  72: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  73: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  74: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  75: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  76: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  77: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  78: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  79: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  80: half period  2280.0 cc,   785.0 Hz  (note F:   785.0 Hz, blip F=3:  3924.9 Hz)
+  frame  81: half period  2318.0 cc,   772.1 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  82: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  83: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  84: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  85: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  86: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  87: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  88: half period  2094.2 cc,   854.6 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  89: half period   478.2 cc,  3742.4 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  90: half period   486.1 cc,  3681.5 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  91: half period   478.2 cc,  3742.4 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  92: half period   486.1 cc,  3681.5 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  93: half period   478.2 cc,  3742.4 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  94: half period   486.1 cc,  3681.5 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  95: half period   478.2 cc,  3742.4 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  96: half period   495.3 cc,  3613.4 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame  97: half period  2804.4 cc,   638.2 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame  98: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame  99: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 100: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 101: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 102: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 103: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 104: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 105: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 106: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 107: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 108: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 109: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 110: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 111: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 112: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 113: half period  3446.8 cc,   519.3 Hz  (note F:   490.6 Hz, blip F=3:  3924.9 Hz)
+  frame 114: half period  3648.0 cc,   490.6 Hz  (note F:   490.6 Hz, blip F=3:  3924.9 Hz)
+  frame 115: half period  3648.0 cc,   490.6 Hz  (note F:   490.6 Hz, blip F=3:  3924.9 Hz)
+  frame 116: half period  3648.0 cc,   490.6 Hz  (note F:   490.6 Hz, blip F=3:  3924.9 Hz)
+  frame 117: half period  3648.0 cc,   490.6 Hz  (note F:   490.6 Hz, blip F=3:  3924.9 Hz)
+  frame 118: half period  3648.0 cc,   490.6 Hz  (note F:   490.6 Hz, blip F=3:  3924.9 Hz)
+  frame 119: half period  3648.0 cc,   490.6 Hz  (note F:   490.6 Hz, blip F=3:  3924.9 Hz)
+  frame 120: half period  3648.0 cc,   490.6 Hz  (note F:   490.6 Hz, blip F=3:  3924.9 Hz)
+  frame 121: half period  3648.0 cc,   490.6 Hz  (note F:   490.6 Hz, blip F=3:  3924.9 Hz)
+  frame 122: half period  3648.0 cc,   490.6 Hz  (note F:   490.6 Hz, blip F=3:  3924.9 Hz)
+  frame 123: half period  3648.0 cc,   490.6 Hz  (note F:   490.6 Hz, blip F=3:  3924.9 Hz)
+  frame 124: half period  3648.0 cc,   490.6 Hz  (note F:   490.6 Hz, blip F=3:  3924.9 Hz)
+  frame 125: half period  3648.0 cc,   490.6 Hz  (note F:   490.6 Hz, blip F=3:  3924.9 Hz)
+  frame 126: half period  3648.0 cc,   490.6 Hz  (note F:   490.6 Hz, blip F=3:  3924.9 Hz)
+  frame 127: half period  3648.0 cc,   490.6 Hz  (note F:   490.6 Hz, blip F=3:  3924.9 Hz)
+  frame 128: half period  3648.0 cc,   490.6 Hz  (note F:   490.6 Hz, blip F=3:  3924.9 Hz)
+  frame 129: half period  3619.5 cc,   494.5 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 130: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 131: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 132: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 133: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 134: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 135: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 136: half period  3420.0 cc,   523.3 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 137: half period  1922.8 cc,   930.8 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 138: half period   478.2 cc,  3742.4 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 139: half period   486.1 cc,  3681.5 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 140: half period   478.2 cc,  3742.4 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 141: half period   486.1 cc,  3681.5 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 142: half period   478.2 cc,  3742.4 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 143: half period   486.1 cc,  3681.5 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 144: half period   478.2 cc,  3742.4 Hz  (note F:   523.3 Hz, blip F=3:  3924.9 Hz)
+  frame 145: half period   495.3 cc,  3613.4 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame 146: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame 147: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame 148: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame 149: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+  frame 150: half period  2736.0 cc,   654.2 Hz  (note F:   654.2 Hz, blip F=3:  3924.9 Hz)
+frames 3..150 with a single tone matching the SPG p.43 formula for the AUDF the source wrote (within 2.5%): 120 of 149; the other 29 straddle a note change or the blip
+frames that do not (note change or blip on/off inside the frame, or other): [2, 17, 33, 39, 47, 49, 65, 81, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 113, 129, 137, 138, 139, 140, 141, 142, 143, 144, 145]
+note frequencies seen (Hz, measured): [491, 523, 654, 785, 1047, 3925, 3986]
+frames with the blip tone (F=3, about 3925 Hz): [40, 41, 42, 43, 44, 45, 46, 47, 89, 90, 91, 92, 93, 94, 95, 96, 138, 139, 140, 141, 142, 143, 144, 145]
+WAV: 78946 samples at 31400 Hz (2.51 s), unsigned 8-bit, aud0 x 16, sha256 0591501bfe4119ce6a2ac50d7085ef5ca760bb6b1e4b9b89b3031023f5cfd044
