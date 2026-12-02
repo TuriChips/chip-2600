@@ -1,23 +1,23 @@
 // S1 board tests for module `a2600` (spec 8.1, 8.2 S1), chip-2600#148.  Written from the spec (2.3 ports, 8.1, 6.1, 6.8, 7.1,
 // 7.2), not from rtl/top.v.  It sees only the 2.3 ports: the cartridge port (this bench is the cartridge), the idle/non-idle
-// switch inputs, the video pins and the CPU-bus taps (a, d, rw).
+// switch inputs, the video pins and the CPU-bus taps (a, d, rw, cyc).
 // How it works: each test is a 6507 program built by the tasks below into the cartridge image, run from `rst`.  The bus taps
-// are logged as CPU cycles (a cycle = a run of model clocks with the same (a, rw); `d` is taken at the last clock of the cycle).
+// are logged as CPU cycles: one per tick with `cyc` = 1, taking a, rw and d together in that tick (spec 2.3, #155).
 // An oracle written from spec 8.1 then walks every logged cycle after the reset vector read and checks every read value:
 //   cart (A12 = 1): the cartridge byte; TIA (A12 = 0, A7 = 0): D7/D6 from the TIA (spec 6.1, 6.8), every other bit = bus residue
 //   (the value of the previous cycle); RAM (A12 = 0, A7 = 1, A9 = 0): the byte last written; RIOT I/O (A9 = 1): SWCHA/SWCHB/DDRs
 //   (INTIM after a /1024 write).  It also checks that the data accesses are exactly the ones the program makes, in order, so a
 //   test cannot pass by never doing its access.  TIA write decode is observed on the video pins (COLUBK, $09), per case.
-// Plusargs: +cart2k (2 KB image), +dtap=<n> (take d n clocks before the end of the cycle), +v (print every checked cycle).
+// Plusargs: +cart2k (2 KB image), +dtap=<n> (take d n clocks before the cyc tick; 0 = spec), +v (print every checked cycle).
 `timescale 1ns/1ps
 module tb_board;
   reg clk = 0, rst = 1; always #1 clk = ~clk;
   reg [7:0] rom [0:4095]; reg cart2k = 0;
   wire [11:0] cart_a; wire [7:0] cart_d = cart2k ? rom[{1'b0, cart_a[10:0]}] : rom[cart_a];  // always driven, even when A12 = 0
   reg [7:0] swcha_in = 8'hFF, swchb_in = 8'h0B; reg [5:0] inpt = 6'h3F;                       // idle (spec 8.1)
-  wire syn, blk; wire [2:0] lum; wire [3:0] col, aud0, aud1; wire [12:0] a; wire [7:0] d; wire rw;
+  wire syn, blk; wire [2:0] lum; wire [3:0] col, aud0, aud1; wire [12:0] a; wire [7:0] d; wire rw, cyc;
   a2600 dut (.clk(clk), .rst(rst), .cart_a(cart_a), .cart_d(cart_d), .swcha_in(swcha_in), .swchb_in(swchb_in), .inpt(inpt),
-             .syn(syn), .blk(blk), .lum(lum), .col(col), .aud0(aud0), .aud1(aud1), .a(a), .d(d), .rw(rw));
+             .syn(syn), .blk(blk), .lum(lum), .col(col), .aud0(aud0), .aud1(aud1), .a(a), .d(d), .rw(rw), .cyc(cyc));
   function [7:0] rom_rd(input [11:0] ca); rom_rd = cart2k ? rom[{1'b0, ca[10:0]}] : rom[ca]; endfunction
 
   integer errors = 0, nprog = 0, dtap = 0, verbose = 0; reg bad_prog;
@@ -48,8 +48,7 @@ module tb_board;
   always @(posedge clk) if (capturing) begin
     tclk = tclk + 1;
     for (j = 7; j > 0; j = j - 1) dring[j] = dring[j-1]; dring[0] = d;
-    if (have_prev && (a !== pa || rw !== prw)) begin lg_a[nlog] = pa; lg_rw[nlog] = prw; lg_d[nlog] = dring[1 + dtap]; nlog = nlog + 1; end
-    pa = a; prw = rw; have_prev = 1;
+    if (cyc === 1'b1) begin lg_a[nlog] = a; lg_rw[nlog] = rw; lg_d[nlog] = dring[dtap]; nlog = nlog + 1; end   // one cycle per cyc tick (spec 2.3 debug-tap timing)
     if (vid_en && tclk >= vid_from && blk === 1'b0) begin vid_n = vid_n + 1; if ({col, lum} !== vid_expect) vid_bad = vid_bad + 1; end
   end
   // ---------------- oracle ----------------

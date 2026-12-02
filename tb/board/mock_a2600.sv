@@ -14,9 +14,10 @@ module a2600 (
   input  wire [7:0]  swcha_in, swchb_in, input wire [5:0] inpt,
   output reg         syn, blk, output reg [2:0] lum, output reg [3:0] col,
   output reg  [3:0]  aud0, aud1,
-  output wire [12:0] a, output wire [7:0] d, output wire rw);
+  output wire [12:0] a, output wire [7:0] d, output wire rw, output wire cyc);
   reg [2:0] cnt; always @(posedge clk) cnt <= rst ? 3'd0 : (cnt == 3'd5 ? 3'd0 : cnt + 3'd1);
-  wire ce = rst | (cnt == 3'd5);                   // reset takes effect on a ce clock (m6502 header)
+  wire ce = rst | (cnt == 3'd5);   // reset takes effect on a ce clock (m6502 header)
+  assign cyc = (cnt == 3'd5);   // spec 2.3: the cpu ce, tapped
   wire [15:0] a16; wire [7:0] dout; wire rw_w;
   assign a = a16[12:0]; assign rw = rw_w; assign d = bus;
   reg [7:0] res;                                   // bus residue: the last value driven on the bus, per bit
