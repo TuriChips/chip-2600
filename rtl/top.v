@@ -5,9 +5,9 @@
 // Clocks (4.2, D3): TIA phi0 is also the CPU's Phi2 (phi2 = phi0).  ce = 1 for the one tick after phi0 falls (the tick in which
 //   the TIA latches a write): the core and the RIOT advance one cycle on the clk edge ending that tick.  So in a cycle the
 //   core's address/data/rw change at the start of the tick after ce and are stable through Phi2 = 1 and the ce tick.  ce is
-//   rebuilt here (tia keeps its own `ce` internal), same expression as tia_htime: phi0_d & ~phi0.
+//   rebuilt here (tia keeps its own `ce` internal), same as tia_htime (phi0_d & ~phi0) plus | rst, since phi0 stays 1 in reset.
 // Decode (8.1): A12 = 1 cartridge;  A12 = 0, A7 = 0 TIA (cs = {A7, 0, 1, A12}: CS0 = A12, CS1 = 1, CS2 = 0, CS3 = A7, so
-//   select = ~CS0 & CS1 & ~CS2 & ~CS3);  A12 = 0, A7 = 1 RIOT (cs1 = A7, cs2_n = A12, rs_n = ~A9: A9 = 0 RAM, A9 = 1 I/O).
+//   select = ~CS0 & CS1 & ~CS2 & ~CS3);  A12 = 0, A7 = 1 RIOT (cs1 = A7, cs2_n = A12, rs_n = A9: A9 = 0 RAM, A9 = 1 I/O).
 //   A6..A0 / A5..A0 mirror naturally; A8, A10, A11 and A13..A15 are not wired to TIA/RIOT.
 // Read data, per bit.  Drivers: TIA D6/D7 (tia d_oe, Phi2 high only), cartridge (A12 & R/W & Phi2 high), RIOT (its d_oe, which is
 //   only true in the ce tick).  Everything else is the bus residue `res`: the value any driver or the CPU last put on that bit
@@ -43,7 +43,7 @@ module a2600 (
     reg  phi0_d;
     always @(posedge clk) phi0_d <= phi0;
     wire phi2 = phi0;
-    wire ce   = phi0_d & ~phi0;
+    wire ce   = (phi0_d & ~phi0) | rst;   // rst: phi0 stays 1 in reset, so force ce to let core + RIOT take reset
 
     // ---------------- CPU ----------------
     wire [15:0] cpu_a;
@@ -74,7 +74,7 @@ module a2600 (
     wire [7:0] pa_pin = (pa_out | ~pa_ddr) & swcha_in;   // [check-1]
     wire [7:0] pb_pin = (pb_out | ~pb_ddr) & swchb_in;
     m6532 u_riot (
-        .clk(clk), .ce(ce), .res_n(~rst), .cs1(a7), .cs2_n(a12), .rs_n(~a9), .rw(cpu_rw), .a(cpu_a[6:0]),
+        .clk(clk), .ce(ce), .res_n(~rst), .cs1(a7), .cs2_n(a12), .rs_n(a9), .rw(cpu_rw), .a(cpu_a[6:0]),
         .d_in(cpu_d), .d_out(riot_d), .d_oe(riot_oe), .pa_in(pa_pin), .pa_out(pa_out), .pa_ddr(pa_ddr),
         .pb_in(pb_pin), .pb_out(pb_out), .pb_ddr(pb_ddr), .irq_n(riot_irq_unused)
     );
