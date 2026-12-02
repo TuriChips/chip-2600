@@ -142,7 +142,7 @@ module tia_objpos #(
         if (rst) res_d <= 1'b0;
         else if (cc) res_d <= res;   // edge seen at cc ticks only: the level rises on a non-cc tick
         if (rst) begin
-            qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; hold <= 1'b1;   // rst leaves the object as a RES in HBLANK (spec 5) lose <= 1'b0;
+            qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; hold <= 1'b1; lose <= 1'b0;   // rst leaves the object as a RES in HBLANK (spec 5)
             dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}};
         end else if (cc) begin
             if (rs) begin
