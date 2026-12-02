@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check of the spec 4.2 rule for RSYNC written in consecutive CPU cycles (chip-2600#197).
 
-Case: a run of RSYNC writes in cycles c, c+1, ..., c+n-1 (INC/DEC/ASL/LSR/ROL/ROR $03 write twice in a row; JSR pushes
-2 and BRK/interrupts push 3 through the $01xx mirror if S points there). Write k's strobe window is halves 6(c+k)+6..+8
+Case: a run of RSYNC writes in cycles c, c+1, ..., c+n-1 (INC/DEC/ASL/LSR/ROL/ROR $03 write twice in a row, n = 2, the only
+software-reachable case; pushes write descending addresses, so at most one hits RSYNC. n = 3 is a model generalisation). Write k's strobe window is halves 6(c+k)+6..+8
 (spec 4.2 C3). A single write's origin HPHI2 is at half 6c+12 (CLK 3c+6) and that is exactly the first half of the
 next write's window: the same CLK edge that would step the HPHI ring into HPHI2 also raises the next RSYN, which forces
 the ring to 00. This is the ring-step race already ruled in 4.2 ("the model lets RSYN win").
