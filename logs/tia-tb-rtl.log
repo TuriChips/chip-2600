@@ -6,44 +6,39 @@ PASS (657 checks)
 cx: PASS (657 checks)
 PASS (5778 checks)
 pf: PASS (5778 checks)
-PASS (8824 checks)
-pgfx: PASS (8824 checks)
-PASS (426 checks)
-mbgfx: PASS (426 checks)
+tb/tia/tb_pgfx.sv:15: error: port ``step'' is not a port of dut.
+tb/tia/tb_pgfx.sv:15: error: port ``start'' is not a port of dut.
+tb/tia/tb_pgfx.sv:27: error: port ``step'' is not a port of p0.
+tb/tia/tb_pgfx.sv:27: error: port ``start'' is not a port of p0.
+tb/tia/tb_pgfx.sv:28: error: port ``step'' is not a port of p1.
+tb/tia/tb_pgfx.sv:28: error: port ``start'' is not a port of p1.
+6 error(s) during elaboration.
+pgfx: COMPILE FAIL
+tb/tia/tb_mbgfx.sv:13: error: port ``step'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:13: error: port ``start'' is not a port of dut.
+2 error(s) during elaboration.
+mbgfx: COMPILE FAIL
 INFO 2073 checks
 PASS: 2073 checks
 prio: PASS: 2073 checks
-PASS tb_objpos (1369 checks)
-objpos: PASS tb_objpos (1369 checks)
+tb/tia/tb_objpos.sv:11: error: port ``step'' is not a port of dut.
+tb/tia/tb_objpos.sv:96: error: Could not find variable ``dut.u_cnt.q'' in ``tb_objpos.$ivl_for_loop10''
+tb/tia/tb_objpos.sv:102: error: Could not find variable ``dut.u_cnt.q'' in ``tb_objpos''
+tb/tia/tb_objpos.sv:103: error: Could not find variable ``dut.u_cnt.q'' in ``tb_objpos''
+tb/tia/tb_objpos.sv:104: error: Could not find variable ``dut.u_cnt.q'' in ``tb_objpos''
+5 error(s) during elaboration.
+objpos: COMPILE FAIL
 PASS 6553 checks
 hmove: PASS 6553 checks
-== A: 16 AUDC x AUDF 0/1/31 from rst
-   hash A code 0 F 0: e02dab1d
-   hash A code 0 F 1: dc020599
-   hash A code 0 F 31: 7f7abc51
-   hash A code 1 F 0: 5e40ebbd
-   hash A code 2 F 0: 00b7970d
-   hash A code 3 F 0: 8523cee9
-   hash A code 4 F 0: 9baeabf1
-   hash A code 5 F 0: 9baeabf1
-   hash A code 6 F 0: 9c103501
-   hash A code 7 F 0: dd5222bd
-   hash A code 8 F 0: 0e987aa1
-   hash A code 9 F 0: b6f963a5
-   hash A code 10 F 0: c900d00d
-   hash A code 11 F 0: 351ef90d
-   hash A code 12 F 0: ecc3725d
-   hash A code 13 F 0: ecc3725d
-   hash A code 14 F 0: 7a43511d
-   hash A code 15 F 0: d5ba1429
-== B: AUDF changed under a running divider
-== C: writes around and inside the pulses (c = 11 skipped, [check])
-== D: AUDV at once
-== E: RSYNC in write cycles 0..75 (c = 23, 47 skipped, [check])
-   c = 23: SKIPPED ([check] in 6.10)
-   c = 47: SKIPPED ([check] in 6.10)
-== F: rst mid-run
-12016 scenario runs
-PASS
-audio: PASS
-tia: ALL PASS
+REPORT [check 5] first SHB rise 453 ticks (= CLK 226) after the first reset tick (reset held 2 ticks)
+REPORT [check 4.1] CNTD high in ticks 296..303 of a line = CLK 148..152 (spec table says 148-152; an HPHI2-in/HPHI1-out box would give 146-150)
+REPORT ce is high in tick 6k + 0 (Phi0 falls in tick 6k, D3: one ce per Phi2 cycle)
+REPORT [4.2] first origin after a forced start: Phi0 still high in the origin tick (falls one tick late) in 128 of 384 start states; from the second origin it is asserted to fall at 6k
+REPORT [check 6.3] WSYNC c=0: rdy first low 2 tick(s) after the window opens; released 0 tick(s) relative to SHB start (negative = before SHB; SPG p.51 note: 5 OSC prior)
+REPORT [check 6.3] WSYNC c=1: rdy first low 0 tick(s) after the window opens; released 0 tick(s) relative to SHB start (negative = before SHB; SPG p.51 note: 5 OSC prior)
+REPORT [check 6.3] WSYNC c=40: rdy first low 0 tick(s) after the window opens; released 0 tick(s) relative to SHB start (negative = before SHB; SPG p.51 note: 5 OSC prior)
+REPORT [check 6.3] WSYNC c=74: rdy first low 0 tick(s) after the window opens; released 0 tick(s) relative to SHB start (negative = before SHB; SPG p.51 note: 5 OSC prior)
+REPORT [check 4.2] RSYNC c=75: SHB rises (ticks from the old origin, expect 456 + 0 or 456 + 6 after it if the model's 231-only holds): 462 918
+REPORT [check 4.2] RSYNC c=75: Phi0 half-periods not of 3 ticks in ticks 380..1000 from the old origin: 1
+PASS 9679710 checks
+htime: PASS 9679710 checks
