@@ -47,3 +47,9 @@ edges that start ticks 6c+1 … 6c+5 (the edge that starts the `cyc` tick is out
 Logs `logs/a2600_directed_scratch_rtl*.log` / `a2600_system_random_scratch_rtl.log` ran on a scratch copy of the top with `assign cyc = ce;` and
 `reg rdy_q; always @(posedge clk) rdy_q <= rdy;` as the core's RDY (the unregistered variant fails the WSYNC check with c = 1: negative control). They are not a conformance claim for main.
 The bench also deposits RIOT RAM/timer state (`dut.u_riot.*`) to the model's initial values: RIOT RAM and timer are unreset (spec 2.2), so without it reads give x.
+
+## Objects after `rst`, every NUSIZ code (#169): `run_rst_nusiz.py`
+Directed rst-then-enable (spec 5 "Objects after rst", #164/#166): P0, P1, M0, M1, BL each alone plus all five together, NUSIZ 0..7, plain register writes in line 0, no RES, no HMOVE.
+Oracle is spec 5 written out in the script (main absent on line 0, copies at P 19/35/67 and M 18/34/66 on line 0, main P 3 / M, BL 2 / stretched P 4 from line 1), pixel x counted from the first visible tick (132 of the run). `--model-only` passes 48/48 (model = spec).
+**RTL on main: 48/48 fail**, always by exactly one pixel early (P 2, M/BL 1, stretched P 3, line-0 copies 18/34/66 and 17/33/65): the #164 behaviour, waiting for Zura's fix. Structure otherwise matches (line-0 copies present, main absent, ball has none).
+Log: `logs/a2600_rst_nusiz.log`. Run: `heavy python3 tests/random/a2600/run_rst_nusiz.py`. d_out is compared only where d_oe drives it (as #168).
