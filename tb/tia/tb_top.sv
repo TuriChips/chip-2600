@@ -176,6 +176,7 @@ module tb_top;
   reg pl  [0:511];
   integer x, L, n, i;
 
+  integer skip_lt = 0;   // pixels below this are not compared (line 0 before a RES lands: the counters free-run from rst, spec 5)
   task check_row(input integer line, input integer first_bit_x0, input [8*20-1:0] tag, input integer ctx1, input integer ctx2);
     // expected: out(x) = pl(x) ? st(x+1) : st(x); with the player first-bit rule when first_bit_x0 >= 0 and pl(x0)
     integer xx, bad; reg e;
@@ -184,7 +185,7 @@ module tb_top;
       for (xx = 0; xx < 160; xx = xx + 1) begin
         e = pl[xx + 8] ? st[xx + 9] : st[xx + 8];
         if (first_bit_x0 >= 0 && xx == first_bit_x0 && pl[xx + 8]) e = st[xx + 8];
-        if (lit(line, xx) !== e) bad = bad + 1;
+        if (xx >= skip_lt && lit(line, xx) !== e) bad = bad + 1;
         // C6 inside the same scene: the odd tick equals the even tick
         if (r_lum[ptick(line, xx) + OFF] !== r_lum[ptick(line, xx) + OFF + 1] || r_col[ptick(line, xx) + OFF] !== r_col[ptick(line, xx) + OFF + 1]) bad = bad + 1000000;
       end
@@ -396,8 +397,12 @@ module tb_top;
         if (ln >= 1) st[3 * cc - 61 + 8] = 1;                 // M0 (line 0: the main copy waits for the wrap)
         st[3 * (cc + 1) - 61 + 8] = 1;                         // BL, RESBL one cycle later (same line from s+4)
         if (ln == 0) begin st[3 * cc - 61 + 8] = 0; end
+        // line 0: the object counters free-run from rst (spec 5), so a main copy may light before the first RESM0 takes
+        // effect; compare only from the missile's RES landing point on.
+        skip_lt = (ln == 0) ? 3 * cc - 61 : 0;
         // pixels: M0 at s+4, BL at s'+4; both lit in lum 7 (COLUP0 = COLUPF = 0E)
         check_row(ln, -1, "PER missile+ball", cc, ln);
+        skip_lt = 0;
       end
       clear_ops; mode = 0; junk_en = 0; setup_common;
       W(8, A_GRP0, 8'hFF); W(cc, A_RESP0, 8'h00);
