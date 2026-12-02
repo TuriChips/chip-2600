@@ -24,7 +24,14 @@ else
   SRC="-f rtl/files.f"; BIN=$OUT/rtl; TAG="RTL"
 fi
 mkdir -p $OUT $LOGD
-if [ ! -x $BIN/Va2600 ] || [ tests/mvt/mvt_main.cpp -nt $BIN/Va2600 ] || [ $stub = 1 -a $SRC -nt $BIN/Va2600 ] || [ $stub = 0 -a -n "$(find rtl -type f -newer $BIN/Va2600 -print -quit)" ]; then
+needs_build() { # 0 = (re)build: no binary, harness newer, or the sources (stub file / rtl tree incl. files.f) newer
+  [ -x $BIN/Va2600 ] || return 0
+  [ tests/mvt/mvt_main.cpp -nt $BIN/Va2600 ] && return 0
+  if [ $stub = 1 ]; then [ tests/mvt/a2600_stub.sv -nt $BIN/Va2600 ] && return 0
+  else [ -n "$(find rtl -type f -newer $BIN/Va2600 -print -quit)" ] && return 0; fi
+  return 1
+}
+if needs_build; then
   verilator --cc --exe --build -O1 -Wno-fatal --top-module a2600 -Mdir $BIN $SRC $PWD/tests/mvt/mvt_main.cpp -o Va2600 >$OUT/build-$(basename $BIN).log 2>&1 \
     || { echo "run_mvt: verilator build failed, see $OUT/build-$(basename $BIN).log" >&2; tail -20 $OUT/build-$(basename $BIN).log >&2; exit 2; }
 fi
