@@ -64,6 +64,9 @@ module tia_objpos #(
     reg        res_d;
     reg [LAND-1:0] dm, dc;  // start-delay pipelines (main / copy), index m = advances since the counter event, minus 1
     assign q = qr;
+    // The start fires on the step that takes the counter OUT of the decode state (ref: tia_objclk; spec 6.5 start D1s on the stepping phase), so a RES
+    // while the counter sits in the state draws nothing (#209). That step is 4 advances after entering, so inject 4 deep (SD = 4).
+    localparam integer SD = 4;
     localparam [LAND-1:0] INJ = {{(LAND-1){1'b0}}, 1'b1} << 4;
 
     /* verilator lint_off UNUSEDSIGNAL */
@@ -115,8 +118,8 @@ module tia_objpos #(
             stp = (ph == 2'd3) & ~hz; p1 = hz ? ph : ph + 2'd1;
             if (stp) begin
                 q1 = nxt(qr);
-                if (ev_main(q1)) m1[0] = 1'b1;
-                if (ev_copy(q1, nusiz)) c1[0] = 1'b1;
+                if (ev_main(qr)) m1[SD] = 1'b1;
+                if (ev_copy(qr, nusiz)) c1[SD] = 1'b1;
             end
         end
         // advance 2
@@ -126,8 +129,8 @@ module tia_objpos #(
             m2 = {m1[LAND-2:0], 1'b0}; c2 = {c1[LAND-2:0], 1'b0};
             if (p1 == 2'd3 && !hz) begin
                 q2 = nxt(q1);
-                if (ev_main(q2)) m2[0] = 1'b1;
-                if (ev_copy(q2, nusiz)) c2[0] = 1'b1;
+                if (ev_main(q1)) m2[SD] = 1'b1;
+                if (ev_copy(q1, nusiz)) c2[SD] = 1'b1;
             end
             p2 = hz ? p1 : p1 + 2'd1;
         end
