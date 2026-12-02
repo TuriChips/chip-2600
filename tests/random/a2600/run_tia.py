@@ -70,6 +70,11 @@ def sim(vvp, stim, tag):
     return rows
 
 
+def mask(oe):
+    # d_oe is one bit per line (D7, D6); an x (-1) keeps all bits so it still shows as a diff
+    return 3 if oe < 0 else oe & 3
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=3); ap.add_argument("--ticks", type=int, default=20000); ap.add_argument("--first", type=int, default=1)
@@ -83,7 +88,9 @@ def main():
         diffs = {n: [] for n in NAMES}
         for k in range(min(len(rtl), len(mod))):
             for i, n in enumerate(NAMES):
-                if rtl[k][i] != mod[k][i]: diffs[n].append(k)
+                if n == "d_out":  # d_out is a pin value only where d_oe drives it (spec 2.1, tri-state)
+                    if (rtl[k][1] & mask(rtl[k][2])) != (mod[k][1] & mask(mod[k][2])): diffs[n].append(k)
+                elif rtl[k][i] != mod[k][i]: diffs[n].append(k)
         tot = sum(len(v) for v in diffs.values())
         first = min((v[0] for v in diffs.values() if v), default=None)
         print("seed %d: %d ticks, %d differing (tick, port) pairs%s" % (seed, o.ticks, tot, "" if not tot else "; first at tick %d; per port: %s" % (
