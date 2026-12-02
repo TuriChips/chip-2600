@@ -1,0 +1,139 @@
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Running command `read_liberty -lib /tmp/tmp.aJHUtCenY0/f.lib; read_verilog -I rtl/control rtl/control/tia.v rtl/datapath/tia_pgfx.v rtl/datapath/tia_mbgfx.v rtl/datapath/tia_poly6.v rtl/datapath/tia_audio_ch.v rtl/datapath/tia_audio.v rtl/datapath/tia_objdec.v rtl/datapath/tia_objpos.v rtl/control/tia_prio.v rtl/control/tia_hdec.v rtl/control/tia_htime.v rtl/datapath/tia_hmove.v rtl/control/tia_regs.v rtl/datapath/tia_pf.v rtl/control/tia_cx.v rtl/control/tia_inpt.v rtl/control/tia_rd.v;
+   hierarchy -check -top tia; proc; flatten; opt; wreduce; alumacc; opt; memory -nomap -nordff; memory_map; opt -full; techmap; opt -fast;
+   dfflegalize -cell $_DFF_P_ 01 -cell $_DLATCH_P_ x;
+   dfflibmap -liberty /tmp/tmp.aJHUtCenY0/f.lib; abc -D 100000 -liberty /tmp/tmp.aJHUtCenY0/f.lib; opt_clean -purge; check -assert;
+   tee -o synth/logs/tia.stat.txt stat -liberty /tmp/tmp.aJHUtCenY0/f.lib; write_verilog -noattr -noexpr /tmp/tmp.aJHUtCenY0/tia.v' --
+
+1. Executing Liberty frontend: /tmp/tmp.aJHUtCenY0/f.lib
+Imported 364 cell types from liberty file.
+
+2. Executing Verilog-2005 frontend: rtl/control/tia.v
+Parsing Verilog input from `rtl/control/tia.v' to AST representation.
+Generating RTLIL representation for module `\tia'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: rtl/datapath/tia_pgfx.v
+Parsing Verilog input from `rtl/datapath/tia_pgfx.v' to AST representation.
+Generating RTLIL representation for module `\tia_pgfx'.
+Successfully finished Verilog frontend.
+
+4. Executing Verilog-2005 frontend: rtl/datapath/tia_mbgfx.v
+Parsing Verilog input from `rtl/datapath/tia_mbgfx.v' to AST representation.
+Generating RTLIL representation for module `\tia_mbgfx'.
+Successfully finished Verilog frontend.
+
+5. Executing Verilog-2005 frontend: rtl/datapath/tia_poly6.v
+Parsing Verilog input from `rtl/datapath/tia_poly6.v' to AST representation.
+Generating RTLIL representation for module `\tia_poly6'.
+Successfully finished Verilog frontend.
+
+6. Executing Verilog-2005 frontend: rtl/datapath/tia_audio_ch.v
+Parsing Verilog input from `rtl/datapath/tia_audio_ch.v' to AST representation.
+Generating RTLIL representation for module `\tia_audio_ch'.
+Successfully finished Verilog frontend.
+
+7. Executing Verilog-2005 frontend: rtl/datapath/tia_audio.v
+Parsing Verilog input from `rtl/datapath/tia_audio.v' to AST representation.
+Generating RTLIL representation for module `\tia_audio'.
+Successfully finished Verilog frontend.
+
+8. Executing Verilog-2005 frontend: rtl/datapath/tia_objdec.v
+Parsing Verilog input from `rtl/datapath/tia_objdec.v' to AST representation.
+Generating RTLIL representation for module `\tia_objdec'.
+Successfully finished Verilog frontend.
+
+9. Executing Verilog-2005 frontend: rtl/datapath/tia_objpos.v
+Parsing Verilog input from `rtl/datapath/tia_objpos.v' to AST representation.
+Generating RTLIL representation for module `\tia_objpos'.
+Successfully finished Verilog frontend.
+
+10. Executing Verilog-2005 frontend: rtl/control/tia_prio.v
+Parsing Verilog input from `rtl/control/tia_prio.v' to AST representation.
+Generating RTLIL representation for module `\tia_prio'.
+Successfully finished Verilog frontend.
+
+11. Executing Verilog-2005 frontend: rtl/control/tia_hdec.v
+Parsing Verilog input from `rtl/control/tia_hdec.v' to AST representation.
+Generating RTLIL representation for module `\tia_hdec'.
+Successfully finished Verilog frontend.
+
+12. Executing Verilog-2005 frontend: rtl/control/tia_htime.v
+Parsing Verilog input from `rtl/control/tia_htime.v' to AST representation.
+Generating RTLIL representation for module `\tia_htime'.
+Successfully finished Verilog frontend.
+
+13. Executing Verilog-2005 frontend: rtl/datapath/tia_hmove.v
+Parsing Verilog input from `rtl/datapath/tia_hmove.v' to AST representation.
+Generating RTLIL representation for module `\tia_hmove'.
+Successfully finished Verilog frontend.
+
+14. Executing Verilog-2005 frontend: rtl/control/tia_regs.v
+Parsing Verilog input from `rtl/control/tia_regs.v' to AST representation.
+Generating RTLIL representation for module `\tia_regs'.
+Successfully finished Verilog frontend.
+
+15. Executing Verilog-2005 frontend: rtl/datapath/tia_pf.v
+Parsing Verilog input from `rtl/datapath/tia_pf.v' to AST representation.
+Generating RTLIL representation for module `\tia_pf'.
+Successfully finished Verilog frontend.
+
+16. Executing Verilog-2005 frontend: rtl/control/tia_cx.v
+Parsing Verilog input from `rtl/control/tia_cx.v' to AST representation.
+Generating RTLIL representation for module `\tia_cx'.
+Successfully finished Verilog frontend.
+
+17. Executing Verilog-2005 frontend: rtl/control/tia_inpt.v
+Parsing Verilog input from `rtl/control/tia_inpt.v' to AST representation.
+Generating RTLIL representation for module `\tia_inpt'.
+Successfully finished Verilog frontend.
+
+18. Executing Verilog-2005 frontend: rtl/control/tia_rd.v
+Parsing Verilog input from `rtl/control/tia_rd.v' to AST representation.
+Generating RTLIL representation for module `\tia_rd'.
+Successfully finished Verilog frontend.
+
+19. Executing HIERARCHY pass (managing design hierarchy).
+
+19.1. Analyzing design hierarchy..
+Top module:  \tia
+Used module:     \tia_prio
+Used module:     \tia_audio
+Used module:         \tia_audio_ch
+Used module:     \tia_rd
+Used module:     \tia_inpt
+Used module:     \tia_cx
+Used module:     \tia_pf
+Used module:     \tia_hdec
+Used module:     \tia_mbgfx
+Used module:     \tia_pgfx
+Used module:     \tia_objpos
+Used module:         \tia_objdec
+Used module:     \tia_hmove
+Used module:     \tia_htime
+Used module:         \tia_poly6
+Used module:     \tia_regs
+ERROR: Module `tia_mbgfx' referenced in module `tia' in cell `u_gfx_bl' does not have a port named 'start'.
