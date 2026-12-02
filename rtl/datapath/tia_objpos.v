@@ -62,12 +62,12 @@ module tia_objpos #(
     reg        lose;        // the update after a RES: its advance is lost too (window overlap)
     reg        hold;        // RES in HBLANK: reset held (ec ignored) until blank ends
     reg        res_d;
+    reg        off;         // last RES was visible: the ring runs one advance behind the ref's (ref resets at s, s+1; this at s+1, s+2)
     reg [LAND-1:0] dm, dc;  // start-delay pipelines (main / copy), index m = advances since the counter event, minus 1
     assign q = qr;
     // The start fires when the counter is left (ref: tia_objclk steps OUT of the decode state; spec 6.5 start D1s on the stepping phase), so a RES while
     // the counter sits in the state draws nothing (#209). The ref's ring steps its counter at its 2nd advance of 4 (ring state 11); this counter steps at the
-    // 4th (ph == 3), 2 advances later, so the decode is sampled at ph == 1 (the state still held then is the one the ref leaves) and injected 2 deep (SD).
-    localparam integer SD = 2;
+    // 4th (ph == 3), 2 advances later, so the decode is sampled at ph == 1 (the state still held then is the one the ref leaves) and injected 2 deep (sd; 1 deep when the ring is one advance behind, see off).
     localparam [LAND-1:0] INJ = {{(LAND-1){1'b0}}, 1'b1} << 4;
 
     /* verilator lint_off UNUSEDSIGNAL */
@@ -108,6 +108,8 @@ module tia_objpos #(
         end
     endfunction
     reg stp;
+    wire [1:0] smp = off ? 2'd0 : 2'd1;
+    wire [1:0] sd  = off ? 2'd1 : 2'd2;   // injection depth: same landing either way   // ph at which the ref's ring is at its stepping state
     wire hz = hold & motck;   // the held reset freezes the counter and ring only in the first visible clock; HMOVE pulses in HBLANK count (spec 6.5, #203)
     always @* begin
         stp = 1'b0;
@@ -118,9 +120,9 @@ module tia_objpos #(
             m1 = {dm[LAND-2:0], 1'b0}; c1 = {dc[LAND-2:0], 1'b0};
             stp = (ph == 2'd3) & ~hz; p1 = hz ? ph : ph + 2'd1;
             if (stp) q1 = nxt(qr);
-            if ((ph == 2'd1) & ~hz) begin
-                if (ev_main(qr)) m1[SD] = 1'b1;
-                if (ev_copy(qr, nusiz)) c1[SD] = 1'b1;
+            if ((ph == smp) & ~hz) begin
+                if (ev_main(qr)) m1[sd] = 1'b1;
+                if (ev_copy(qr, nusiz)) c1[sd] = 1'b1;
             end
         end
         // advance 2
@@ -129,9 +131,9 @@ module tia_objpos #(
             fm2 = m1[LAND-1]; fc2 = c1[LAND-1];
             m2 = {m1[LAND-2:0], 1'b0}; c2 = {c1[LAND-2:0], 1'b0};
             if (p1 == 2'd3 && !hz) q2 = nxt(q1);
-            if (p1 == 2'd1 && !hz) begin
-                if (ev_main(q1)) m2[SD] = 1'b1;
-                if (ev_copy(q1, nusiz)) c2[SD] = 1'b1;
+            if (p1 == smp && !hz) begin
+                if (ev_main(q1)) m2[sd] = 1'b1;
+                if (ev_copy(q1, nusiz)) c2[sd] = 1'b1;
             end
             p2 = hz ? p1 : p1 + 2'd1;
         end
@@ -147,12 +149,12 @@ module tia_objpos #(
         if (rst) res_d <= 1'b0;
         else if (cc) res_d <= res;   // edge seen at cc ticks only: the level rises on a non-cc tick
         if (rst) begin
-            qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; hold <= 1'b1; lose <= 1'b0;   // rst leaves the object as a RES in HBLANK (spec 5)
+            qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; hold <= 1'b1; lose <= 1'b0; off <= 1'b0;   // rst leaves the object as a RES in HBLANK (spec 5)
             dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}};
         end else if (cc) begin
             if (rs) begin
                 qr <= 6'd0; ph <= 2'd0; sk <= 1'b0;
-                hold <= ~motck; lose <= motck;
+                hold <= ~motck; lose <= motck; off <= motck;
                 dm <= dm; dc <= dc;
                 if (BALL) dm <= dm | (motck ? INJ : (INJ >> 1));   // RESBL: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper
             end else begin
