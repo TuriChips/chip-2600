@@ -12,6 +12,7 @@ Random 6507 programs run on `a2600` (rtl/top.v) and on the board model `ref/a260
 | `run_cpu.py` + `tb_cpu.sv` | CPU-level check: `rtl/cpu/m6502.v` vs `ref/m6507.py`, bus trace per cycle, random RDY |
 | `check_tia_model.py` | self-checks of `ref/tia.py` against the spec contracts it is built to meet (landing rule, RESMP lock) |
 | `run_tia.py` + `tb_tia_cmp.sv` | TIA-level compare, rtl `tia` vs `ref/tia.py` per tick (same machinery, no CPU) |
+| `run_res_landing.py` | RES landing sweep (#196): RESP0 (NUSIZ 0, 7), RESM0, RESBL at every c = 0..75 vs the §6.5 rule by hand, with no / 1 / 2 / 5 / 13-cycle / 76-cycle (one line) earlier RES. `--model-only` takes ~35 s per mode (~3.5 min for the default six); the RTL run is ~1.5 min per mode (`heavy`). The model passes 286/286 in every mode (a RES in HBLANK now restarts the blank-arm start itself, found by `--pre 13`, #196) |
 | `run_a2600.py` + `tb_a2600.sv` | the system compare |
 
 ## Status (2026-12-02)

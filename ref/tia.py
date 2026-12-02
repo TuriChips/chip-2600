@@ -179,6 +179,8 @@ class Tia:
                 res[i] = 1                                  # RESMP lock: a RESMx-like reset in this and the next clock
             oc.step(0, res[i], hb, (ec >> i) & 1, nus[i] & 7)
             ev = oc.events
+            if s[RESN[i]] and hb:                            # RES in HBLANK: blank arm (spec 6.5), start 2 advances before the end of blank whatever the counter did before
+                self.pend[i] = [[self.delay['p' if i < 2 else 'm'] - 2, True]]
             if i == 4 and res[4]:                           # RESBL starts the ball on the same line (spec 4.3 ruling 5, 6.5): fires at the 3rd advance after the strobe
                 self.pend[4].append([self.delay['bres'], True])
             kind = 'p' if i < 2 else 'm' if i < 4 else 'b'
