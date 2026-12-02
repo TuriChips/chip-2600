@@ -31,7 +31,7 @@
 //   BALL  1 for the ball: a RES also starts the ball on the same line (spec 6.5, RESBL at s + 4).
 // Counting: the ÷4 twisted ring takes one advance per object-clock pulse; the counter steps once per 4 advances (period 160).
 // Landing: counter and ring reset at the update of colour clock s; first pixel P s+5, M/BL s+4. A RES in HBLANK holds the reset
-// until blank ends, so P lands at 3 and M/BL at 2 on a plain line (8 more with the comb: 11 and 10). In-flight start delays (the D1 pipeline) are not cleared by a RES and keep advancing while the counter is held (#195). [check LD s3, s5]
+// until blank ends, so P lands at 3 and M/BL at 2 on a plain line (8 more with the comb: 11 and 10). In-flight start delays (the D1 pipeline) are not cleared by a RES and keep advancing while the counter is held (#195). The hold freezes the counter and ring only in the first visible clock: HMOVE extra pulses that follow the strobe in the same HBLANK count as advances (spec 6.5, #203). [check LD s3, s5]
 // A start whose counter event is younger than 2 advances (bits 0..1 of dm/dc: the counter has entered its decode state but not yet left it) is dropped by a RES: the reference starts a decode when the counter LEAVES the state, and the RES holds the counter in it (#205, RES at c = 74).
 `default_nettype none
 module tia_objpos #(
@@ -106,6 +106,7 @@ module tia_objpos #(
         end
     endfunction
     reg stp;
+    wire hz = hold & motck;   // the held reset freezes the counter and ring only in the first visible clock; HMOVE pulses in HBLANK count (spec 6.5, #203)
     always @* begin
         stp = 1'b0;
         // advance 1
@@ -113,7 +114,7 @@ module tia_objpos #(
         if (nadv >= 1) begin
             fm1 = dm[LAND-1]; fc1 = dc[LAND-1];
             m1 = {dm[LAND-2:0], 1'b0}; c1 = {dc[LAND-2:0], 1'b0};
-            stp = (ph == 2'd3) & ~hold; p1 = hold ? ph : ph + 2'd1;
+            stp = (ph == 2'd3) & ~hz; p1 = hz ? ph : ph + 2'd1;
             if (stp) begin
                 q1 = nxt(qr);
                 if (ev_main(q1)) m1[0] = 1'b1;
@@ -125,12 +126,12 @@ module tia_objpos #(
         if (nadv == 2) begin
             fm2 = m1[LAND-1]; fc2 = c1[LAND-1];
             m2 = {m1[LAND-2:0], 1'b0}; c2 = {c1[LAND-2:0], 1'b0};
-            if (p1 == 2'd3 && !hold) begin
+            if (p1 == 2'd3 && !hz) begin
                 q2 = nxt(q1);
                 if (ev_main(q2)) m2[0] = 1'b1;
                 if (ev_copy(q2, nusiz)) c2[0] = 1'b1;
             end
-            p2 = hold ? p1 : p1 + 2'd1;
+            p2 = hz ? p1 : p1 + 2'd1;
         end
     end
     assign adv1  = (nadv >= 1);
