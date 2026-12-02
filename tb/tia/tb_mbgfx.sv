@@ -1,5 +1,7 @@
 // Testbench T5 (missile and ball graphics): tia_mbgfx. Spec: docs/spec.md 6.5 (width NUSIZ D5-D4 / CTRLPF D5-D4 = 1, 2, 4, 8 colour clocks; enables ENAMx D1, ENABL D1).
-// Port contract (chip-2600#51 gives behaviour, names from its text): clk rst step start size[1:0] en -> gfx.
+// Port contract (current RTL, spec 4.3 C5/C6, 6.5 object clock): clk rst cc adv1 adv2 stA stB size[1:0] en lock -> gfx.
+//   One bench `tick(step,start,rst)` = one colour-clock update (cc=1 tick: adv1=step|start, stA=start) followed by the cc=0 reload
+//   tick, where gfx changes (C6). step = one advance, start = a start at that advance (k = 0). lock = 0 here (RESMP is tb_tia_mbgfx's).
 //   size 00/01/10/11 = 1/2/4/8 colour clocks. en is the final enable (the caller does ENAMx D1 & ~RESMPx D1, or the VDELBL select).
 // Timing convention (same as tb_pgfx): after a clk edge with start=1 the output is 1 (if en=1); it stays 1 for `w` clk edges
 // with step=1 (the run counts steps, not clocks); the w-th step ends it; it stays 0 until the next start.
@@ -8,9 +10,9 @@
 // Expected values come from the spec and issue text only, never from the RTL.
 `timescale 1ns/1ps
 module tb_mbgfx;
-  logic clk = 0, rst = 0, step = 0, start = 0, en = 1; logic [1:0] size = 0;
+  logic clk = 0, rst = 0, cc = 0, adv1 = 0, adv2 = 0, stA = 0, stB = 0, en = 1; logic [1:0] size = 0;
   wire g;
-  tia_mbgfx dut (.clk(clk), .rst(rst), .step(step), .start(start), .size(size), .en(en), .gfx(g));
+  tia_mbgfx dut (.clk(clk), .rst(rst), .cc(cc), .adv1(adv1), .adv2(adv2), .stA(stA), .stB(stB), .size(size), .en(en), .lock(1'b0), .gfx(g));
   always #5 clk = ~clk;
   int errs = 0, nchk = 0;
   task automatic chk(input string name, input logic got, input logic exp);
@@ -18,8 +20,10 @@ module tb_mbgfx;
     if (got !== exp) begin errs++; $display("FAIL %s: got %0b expected %0b", name, got, exp); end
   endtask
   task automatic tick(input logic s, input logic st, input logic rs);
-    @(negedge clk); step = s; start = st; rst = rs; @(posedge clk); #1; step = 0; start = 0; rst = 0;
+    @(negedge clk); cc = 1; adv1 = s | st; stA = st; rst = rs; @(posedge clk); #1;        // update edge
+    @(negedge clk); cc = 0; adv1 = 0; stA = 0; rst = 0; @(posedge clk); #1;               // reload edge: gfx changes
   endtask
+  task automatic rl(); @(negedge clk); cc = 0; @(posedge clk); #1; endtask   // a cc=0 reload edge: live size/en/lock reach gfx here (C6)
   function automatic int width(input logic [1:0] s); return 1 << s; endfunction
 
   // run with a given number of idle (step=0) clocks inserted before every step; checks level after start, after each step, and that it stays 0
@@ -53,20 +57,20 @@ module tb_mbgfx;
       int w; w = width(s); size = s; en = 1; tick(0, 1, 0);
       chk($sformatf("T5 entog size=%0d start", s), g, 1);
       tick(1, 0, 0); chk($sformatf("T5 entog size=%0d step 1 drawing", s), g, 1);
-      en = 0; #1; chk($sformatf("T5 entog size=%0d en falls mid-run -> 0", s), g, 0);
-      en = 1; #1; chk($sformatf("T5 entog size=%0d en back -> 1 (run not lost)", s), g, 1);
-      en = 0; #1;
+      en = 0; rl(); chk($sformatf("T5 entog size=%0d en falls mid-run -> 0", s), g, 0);
+      en = 1; rl(); chk($sformatf("T5 entog size=%0d en back -> 1 (run not lost)", s), g, 1);
+      en = 0; rl();
       // run still has w-1 steps left after step 1: stay hidden through the end, then raise en: must be 0 (run over)
       repeat (w - 1) begin tick(1, 0, 0); chk($sformatf("T5 entog size=%0d hidden", s), g, 0); end
-      en = 1; #1; chk($sformatf("T5 entog size=%0d en raised after the run ended -> 0", s), g, 0);
+      en = 1; rl(); chk($sformatf("T5 entog size=%0d en raised after the run ended -> 0", s), g, 0);
     end
     // en low during the run, raised before the run ends: output returns for the remaining steps (size 8: 3 steps hidden, then 2 show)
-    size = 3; en = 0; tick(0, 1, 0); repeat (3) tick(1, 0, 0); en = 1; #1;
+    size = 3; en = 0; tick(0, 1, 0); repeat (3) tick(1, 0, 0); en = 1; rl();
     chk("T5 entog size=8: en raised at step 3 shows the rest of the run", g, 1);
     tick(1, 0, 0); chk("T5 entog size=8 step 4 still drawing", g, 1);
     repeat (3) tick(1, 0, 0); chk("T5 entog size=8 still drawing at step 7", g, 1); tick(1, 0, 0); chk("T5 entog size=8 ends at step 8", g, 0);
     // start with en = 0 then en = 1 later in the same run, vs start with en = 1: same run length
-    size = 2; en = 0; tick(0, 1, 0); en = 1; #1; chk("T5 start with en=0, en=1 next: drawing", g, 1);
+    size = 2; en = 0; tick(0, 1, 0); en = 1; rl(); chk("T5 start with en=0, en=1 next: drawing", g, 1);
     repeat (3) tick(1, 0, 0); chk("T5 that run is 4 steps long", g, 1); tick(1, 0, 0); chk("T5 that run ends at step 4", g, 0);
     // start while drawing restarts the run (each width, restart at each step position)
     for (int s = 0; s < 4; s++) for (int p = 0; p < width(s); p++) begin
@@ -100,23 +104,23 @@ module tb_mbgfx;
     // size does not change the output when idle
     // (idle = after rst; after a run ends k stays at the old width and the start1/start2 window is open, spec 6.5)
     tick(0, 0, 1);
-    for (int s = 0; s < 4; s++) begin size = s; #1; chk("T5 idle output 0 for any size", g, 0); end
+    for (int s = 0; s < 4; s++) begin size = s; rl(); chk("T5 idle output 0 for any size", g, 0); end
     // spec 6.5: draws iff k < width(now)
     // 1. shrink below k ends drawing at once, no step needed
     size = 3; en = 1; tick(0, 1, 0); repeat (3) tick(1, 0, 0); chk("T5 shrink: size 8, 3 steps drawing", g, 1);
-    size = 0; #1; chk("T5 shrink: size 0 at k=3 ends drawing the same clock", g, 0);
-    size = 1; #1; chk("T5 shrink: size 2 at k=3 (2<3) still hidden", g, 0);
-    size = 3; #1; chk("T5 shrink: back to size 8 at k=3 draws again", g, 1);
+    size = 0; rl(); chk("T5 shrink: size 0 at k=3 ends drawing the same clock", g, 0);
+    size = 1; rl(); chk("T5 shrink: size 2 at k=3 (2<3) still hidden", g, 0);
+    size = 3; rl(); chk("T5 shrink: back to size 8 at k=3 draws again", g, 1);
     // 2. growth after the run ended at the old width, window still open: draws from current k
     tick(0, 0, 1);
     size = 2; en = 1; tick(0, 1, 0); repeat (4) tick(1, 0, 0); chk("T5 growth: 4-wide run ended at k=4", g, 0);
-    size = 3; #1; chk("T5 growth after run end (k=4 < 8): draws", g, 1);
+    size = 3; rl(); chk("T5 growth after run end (k=4 < 8): draws", g, 1);
     tick(1, 0, 0); tick(1, 0, 0); tick(1, 0, 0); chk("T5 growth: k=7 still drawing", g, 1);
     tick(1, 0, 0); chk("T5 growth: ends at k=8", g, 0);
     // 3. after the 8th step the window is closed: growth draws nothing
     tick(0, 0, 1);
     size = 0; en = 1; tick(0, 1, 0); repeat (8) tick(1, 0, 0);
-    for (int s = 0; s < 4; s++) begin size = s; #1; chk($sformatf("T5 window closed after 8 steps: size=%0d draws nothing", s), g, 0); end
+    for (int s = 0; s < 4; s++) begin size = s; rl(); chk($sformatf("T5 window closed after 8 steps: size=%0d draws nothing", s), g, 0); end
     // rst stops a run and clears; step after rst does not draw; start after rst works
     size = 3; en = 1; tick(0, 1, 0); tick(1, 0, 0); chk("T5 pre-rst drawing", g, 1);
     tick(0, 0, 1); chk("T5 rst stops the run", g, 0);
