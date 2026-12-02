@@ -103,7 +103,7 @@ def main():
         lit0 += len(exp[0])
         print("%s %s %s" % ("PASS" if ok else "FAIL", name, "; ".join(msg)))
         fails += not ok
-    nz = sum(1 for c in cases if True)
+    nz = len(cases)
     print("%d cases, %d failures%s; lit pixels expected on line 0 summed over cases: %d (non-vacuous if > 0)" % (nz, fails, " (model only)" if o.model_only else "", lit0))
     return 1 if fails else 0
 
