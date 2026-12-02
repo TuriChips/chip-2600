@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""tests/random/a2600/run_res_landing.py (Beru, chip-2600#196, from the #190 review): RES landing sweep, permanent.
+
+RESP0 (NUSIZ 0 and 7), RESM0 and RESBL strobed at every CPU cycle c = 0..75 of a line, TIA level, Phi2 = Phi0 (the board timeline, spec 4.3).
+Oracle = spec 6.5 landing rule written out by hand (no model code): player first pixel = later of s+5 and 3 (end of blank), missile/ball later of s+4 and 2,
+stretched player +1, s = colour clock of the strobe window - 68, pixel counted from the first visible clock.  Checked: the line after the strobe, and also the
+strobe's own line when it falls in HBLANK (the blank arm).
+Modes (--pre): 0 = no earlier RES; 1/2/5/13 = an earlier RES of the same object that many CPU cycles before; 76 = an earlier RES one line before (#195: object
+already on the blank arm, RES'd again in HBLANK).  Default: all of them.
+  python3 tests/random/a2600/run_res_landing.py [--rtl-dir DIR] [--model-only] [--pre N ...]
+"""
+import sys, os
+import argparse
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "ref")); sys.path.insert(0, HERE)
+import tia as T, run_tia as R
+OBJ = {"P0": (0x10, [(0x1B, 0xFF)]), "M0": (0x12, [(0x1D, 0x02)]), "BL": (0x14, [(0x1F, 0x02)])}
+def stim_for(obj, nz, resn, PRE):
+    w = {1: (0x06, 0x0E), 2: (0x09, 0x00), 3: (0x04, nz), 4: (0x0A, 0), 7: (0x08, 0x4E)}
+    for i, x in enumerate(OBJ[obj][1]): w[5 + i] = x
+    w[resn] = (OBJ[obj][0], 0)
+    if PRE: w[resn - (456 // 6 if PRE == 76 else PRE)] = (OBJ[obj][0], 0)
+    t = T.Tia(); stim = []; outs = []; prev = 0; n = 0; op = None; wt = None
+    for k in range(456 * 6):
+        phi = outs[-1][0] if outs else 0
+        if phi == 1 and prev == 0:
+            n += 1; op = (1, 0) + w[n] if n in w else None
+        if phi == 0 and prev == 1 and n == resn and wt is None: wt = k
+        prev = phi
+        sel, rw, a, d = (op[0], op[1], op[2], op[3]) if (phi and op) else (0, 1, 0x3F, 0xFF)
+        o = t.step(int(k == 0), sel, rw, a, d, 0x3F)
+        stim.append((int(k == 0), sel, rw, a, d, 0x3F)); outs.append((o['phi0'], o['d_out'], o['d_oe'], o['rdy'], o['syn'], o['blk'], o['lum'], o['col'], o['aud0'], o['aud1']))
+    return stim, outs, wt
+def first_px(rows, F):
+    for x in range(160):
+        if rows[F + 2 * x][6]: return x
+    return None
+def sweep(vvp, PRE):
+    fails = 0; n = 0
+    for obj in ("P0", "M0", "BL"):
+        for nz in ((0, 7) if obj == "P0" else (0,)):
+            for c in range(76):
+                resn = 120 + c
+                stim, mod, wt = stim_for(obj, nz, resn, PRE)
+                blk = [r[5] for r in mod]; falls = [k for k in range(1, len(mod)) if blk[k - 1] == 1 and blk[k] == 0]
+                Fn = min(f for f in falls if f > wt)
+                inblank = blk[wt] == 1
+                Fp = max([f for f in falls if f <= wt] or [-1])
+                s = (wt - Fn) // 2 if inblank else (wt - Fp) // 2
+                base = (5 if obj == "P0" else 4); blank = (3 if obj == "P0" else 2)
+                x = max(s + base, blank) if inblank else s + base
+                if obj == "P0" and nz == 7: x += 1
+                if x + (32 if nz == 7 else 8 if obj == "P0" else 1) > 160: continue
+                Fchk = falls[falls.index(Fn) + 1]
+                chk = [Fn, Fchk] if inblank else [Fchk]
+                res = {"model": tuple(first_px(mod, F) for F in chk)}
+                if vvp: rtl = R.sim(vvp, stim, "rl"); res["rtl"] = tuple(first_px(rtl, F) for F in chk)
+                x = tuple(x for F in chk)
+                n += 1
+                bad = {k: v for k, v in res.items() if v != x}
+                if bad: fails += 1; print("FAIL pre=%d %s nusiz=%d c=%d s=%d %s: want %s got %s" % (PRE, obj, nz, c, s, "blank" if inblank else "vis", x, res))
+    print("pre=%d: %d cases, %d failures" % (PRE, n, fails))
+    return fails
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
+    ap.add_argument("--pre", type=int, nargs="*", default=[0, 1, 2, 5, 13, 76]); o = ap.parse_args()
+    vvp = None if o.model_only else R.build(o.rtl_dir)
+    f = sum(sweep(vvp, p) for p in o.pre)
+    print("%d failures total%s" % (f, " (model only)" if o.model_only else ""))
+    return 1 if f else 0
+
+if __name__ == "__main__": sys.exit(main())
