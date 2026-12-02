@@ -129,11 +129,9 @@ module tia (
     // as the LOOKAHEAD for colour clock n + 1.  tia_hmove samples twice per HPHI1 (hp1_pre, hp1t): its inputs do not change between
     // the two ticks, so the second sample overwrites the first with the same values; ec at hp1_pre is the lookahead, the ec at hp1t
     // (colour clock 4m+2 itself, not n + 1) is masked off.
-    // RESxx: the comb strobe (tia_regs, from the tb/bus convention of C3) is visible from the tick before the spec-labelled window
-    // (tick 6c+6, an even = cc tick); the object blocks edge-detect `res` at their cc tick, so they get the registered copy, which opens
-    // exactly in tick 6c+6 (the C3 level as a register holds it).
-    reg [4:0] res_q;
-    always @(posedge clk) res_q <= rst ? 5'b0 : {resbl_s, resm1_s, resm0_s, resp1_s, resp0_s};
+    // RESxx: the comb strobe (tia_regs, C3 level) opens in tick 6c+6, an even = cc tick, per spec 4.3 (inputs share the output tick
+    // timeline; on the board phi2 = phi0), so the object blocks edge-detect it directly (no register, #185).
+    wire [4:0] res_q = {resbl_s, resm1_s, resm0_s, resp1_s, resp0_s};
     wire       motck = ~hblank_nx;
     wire [4:0] ecl   = ec & {5{hp1_pre}};
 
