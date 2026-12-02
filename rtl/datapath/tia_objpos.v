@@ -31,7 +31,7 @@
 //   BALL  1 for the ball: a RES also starts the ball on the same line (spec 6.5, RESBL at s + 4).
 // Counting: the ÷4 twisted ring takes one advance per object-clock pulse; the counter steps once per 4 advances (period 160).
 // Landing: counter and ring reset at the update of colour clock s; first pixel P s+5, M/BL s+4. A RES in HBLANK holds the reset
-// until blank ends, so P lands at 3 and M/BL at 2 on a plain line (8 more with the comb: 11 and 10). In-flight start delays (the D1 pipeline) are not cleared by a RES. [check LD s3, s5]
+// until blank ends, so P lands at 3 and M/BL at 2 on a plain line (8 more with the comb: 11 and 10). In-flight start delays (the D1 pipeline) are not cleared by a RES and keep advancing while the counter is held (#195). [check LD s3, s5]
 `default_nettype none
 module tia_objpos #(
     parameter integer LAND = 7,
@@ -81,7 +81,7 @@ module tia_objpos #(
 
     // advance count of this update
     // Reset wins: an advance in any colour clock that overlaps the strobe window (s, and the first tick of s + 1) is lost.
-    wire [1:0] nadv = (rs | lose | hold) ? 2'd0 :
+    wire [1:0] nadv = (rs | lose) ? 2'd0 :
                       ~motck ? {1'b0, ec} :
                       sk ? 2'd0 :
                       ec ? 2'd2 : 2'd1;
@@ -111,7 +111,7 @@ module tia_objpos #(
         if (nadv >= 1) begin
             fm1 = dm[LAND-1]; fc1 = dc[LAND-1];
             m1 = {dm[LAND-2:0], 1'b0}; c1 = {dc[LAND-2:0], 1'b0};
-            stp = (ph == 2'd3); p1 = ph + 2'd1;
+            stp = (ph == 2'd3) & ~hold; p1 = hold ? ph : ph + 2'd1;
             if (stp) begin
                 q1 = nxt(qr);
                 if (ev_main(q1)) m1[0] = 1'b1;
@@ -123,12 +123,12 @@ module tia_objpos #(
         if (nadv == 2) begin
             fm2 = m1[LAND-1]; fc2 = c1[LAND-1];
             m2 = {m1[LAND-2:0], 1'b0}; c2 = {c1[LAND-2:0], 1'b0};
-            if (p1 == 2'd3) begin
+            if (p1 == 2'd3 && !hold) begin
                 q2 = nxt(q1);
                 if (ev_main(q2)) m2[0] = 1'b1;
                 if (ev_copy(q2, nusiz)) c2[0] = 1'b1;
             end
-            p2 = p1 + 2'd1;
+            p2 = hold ? p1 : p1 + 2'd1;
         end
     end
     assign adv1  = (nadv >= 1);
@@ -149,7 +149,7 @@ module tia_objpos #(
                 qr <= 6'd0; ph <= 2'd0; sk <= 1'b0;
                 hold <= ~motck; lose <= motck;
                 dm <= dm; dc <= dc;
-                if (BALL) dm <= dm | INJ;   // RESBL: first pixel at s + 4 (fires at advance 3)
+                if (BALL) dm <= dm | (motck ? INJ : (INJ >> 1));   // RESBL: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper
             end else begin
                 qr <= q2; ph <= p2; dm <= m2; dc <= c2;
                 if (hold & motck) hold <= 1'b0;
