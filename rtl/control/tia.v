@@ -107,7 +107,7 @@ module tia (
 
 
     tia_htime u_htime (
-        .clk(clk), .rst(rst), .rsyn(rsyn_e), .wsync_s(wsync_s), .hmove_s(hmove_s),
+        .clk(clk), .rst(rst), .rsyn(rsyn_e), .rsync_wr(sel & ~rw & (a == 6'h03) & ~rst), .wsync_s(wsync_s), .hmove_s(hmove_s),
         .vsync(vsync), .vblank(vblank[0]),
         .hphi1(hphi1), .hphi2(hphi2), .ccstep(ccstep), .clkhi(clkhi_unused), .q(hq),
         .shb(shb), .hblank(hblank_unused), .hsync(hsync_unused), .cburst(cburst_unused),

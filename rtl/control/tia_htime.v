@@ -58,6 +58,7 @@ module tia_htime (
     input  wire       clk,
     input  wire       rst,
     input  wire       rsyn,
+    input  wire       rsync_wr,   // RSYNC write on the bus (sel & ~rw & a == 3): with phi0_fall_nx_2 it predicts the early RSYN strobe of the next tick
     input  wire       wsync_s,
     input  wire       hmove_s,
     input  wire       vsync,
@@ -96,6 +97,7 @@ module tia_htime (
     reg       hsl, hd1, sec;         // HMOVE strobe latch, its D1 master (HPHI1), SEC (HPHI2); same cells as tia_hmove
     reg       l1t, q1b, m2, q2;      // Phi0 divider (spec 4.2 netlist)
     reg       phi0_d;
+    wire      rsyn_nx;               // the early RSYNC strobe starts in the next tick
 
     wire shs, rhs, rcb, rhb, lrhb, cnt, end_, err;
     tia_hdec u_dec (.q(q), .shs(shs), .rhs(rhs), .rcb(rcb), .rhb(rhb), .lrhb(lrhb),
@@ -203,7 +205,8 @@ module tia_htime (
     assign hp2_pre   = upd2;
     assign cntd_pre  = upd2 & sm_cnt;
     // p = 3 in both ticks of CLK 4m-1: the ccstep tick of it is two ticks before the HB DL update (upd2 is its second tick)
-    assign hblank_nx = ~((clk_r & (p == 2'd3)) ? ((sm_hbs | hbn) & ~node1) : hbn);
+    // the early RSYN strobe (tia.v) starts in the tick after this one and holds the ring at 00, so the HPHI2 update below never happens
+    assign hblank_nx = ~((clk_r & (p == 2'd3) & ~rsyn_nx) ? ((sm_hbs | hbn) & ~node1) : hbn);
     assign hp1_pre   = clk_r & (p == 2'd1);
     // Phi0 falls after this tick (spec 4.2 window start: the model's RSYNC/WSYNC write window W(c) starts in this tick).  The divider is
     // evaluated WITHOUT the RESPHI0 term: every RESPHI0 lands on the Phi0 grid (origin = 6k), so the fall is the same with or without it,
@@ -212,5 +215,13 @@ module tia_htime (
     wire l1t_f = clk_n ? l1t : q2;
     wire q2_f  = clk_n ? m2  : q2;
     assign phi0_fall_nx = phi0 & (l1t_f | q2_f);
+    // the same, one tick later (Phi0 falls after the NEXT tick): the divider stepped twice, still without RESPHI0
+    wire l1t_1 = clk_n ? l1t : q2;          // state after this tick
+    wire q2_1  = clk_n ? m2  : q2;
+    wire m2_1  = clk_n ? m2 : ~(q1b | q2);
+    wire l1t_2 = clk_n ? q2_1 : l1t_1;      // and after the next one (CLK level flipped)
+    wire q2_2  = clk_n ? q2_1 : m2_1;
+    wire phi0_1 = ~(l1t_1 | q2_1);
+    assign rsyn_nx = clk_r & (p == 2'd3) & rsync_wr & phi0_1 & (l1t_2 | q2_2);
 endmodule
 `default_nettype wire
