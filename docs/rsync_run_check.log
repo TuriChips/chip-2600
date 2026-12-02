@@ -1,0 +1,14 @@
+RSYNC written in consecutive cycles c..c+n-1 (spec 4.2, chip-2600#197); halves from the line origin
+  n=1 c= 0: RSYN wins -> origin 12 (want 12); ring wins -> resets [12]; ref/tia_htime.py RESPHI0 12
+  n=1 c=49: RSYN wins -> origin 306 (want 306); ring wins -> resets [306]; ref/tia_htime.py RESPHI0 306
+  n=1 c=74: RSYN wins -> origin 456 (want 456); ring wins -> resets [456]; ref/tia_htime.py RESPHI0 456
+  n=1: c = 0..74: ok
+  n=2 c= 0: RSYN wins -> origin 18 (want 18); ring wins -> resets [12, 18]; ref/tia_htime.py RESPHI0 18
+  n=2 c=49: RSYN wins -> origin 312 (want 312); ring wins -> resets [306, 312]; ref/tia_htime.py RESPHI0 312
+  n=2 c=73: RSYN wins -> origin 456 (want 456); ring wins -> resets [450, 456]; ref/tia_htime.py RESPHI0 456
+  n=2: c = 0..73: ok
+  n=3 c= 0: RSYN wins -> origin 24 (want 24); ring wins -> resets [12, 18, 24]; ref/tia_htime.py RESPHI0 24
+  n=3 c=49: RSYN wins -> origin 318 (want 318); ring wins -> resets [306, 312, 318]; ref/tia_htime.py RESPHI0 318
+  n=3 c=72: RSYN wins -> origin 456 (want 456); ring wins -> resets [444, 450, 456]; ref/tia_htime.py RESPHI0 456
+  n=3: c = 0..72: ok
+  runs whose last write is at c = 75: [check] spec 4.2, not asserted
