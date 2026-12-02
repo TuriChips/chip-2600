@@ -2,7 +2,7 @@
 
 Flow: `synth/run.sh` (called by `make synth`). Yosys 0.33 → sky130_fd_sc_hd `tt_025C_1v80`, ABC at a 100 ns clock (a stand-in: the spec has no electrical timing), then OpenSTA with ideal wires and clock, no placement. Same flow and cell library as chip-z80. Local run needs the layout tools: `source .toolchain/scripts/eda-env.sh; synth/run.sh`. Without the liberty or OpenROAD (CI today) it prints SKIP and leaves the committed report alone.
 
-Run on chip-2600 main 706abcd, toolchain v0.10.2. Full output: `synth/report.txt`; per block `synth/logs/<block>.{yosys.log,stat.txt,sta.log}`.
+Run on chip-2600 main 2a67130, toolchain v0.10.2. Full output: `synth/report.txt`; per block `synth/logs/<block>.{yosys.log,stat.txt,sta.log}`.
 
 | Block | Cells | Flops | Latches | Area (µm²) | Worst path (ns, any start to any end) | Source |
 |-------|------:|------:|--------:|-----------:|------:|--------|
@@ -23,7 +23,8 @@ Run on chip-2600 main 706abcd, toolchain v0.10.2. Full output: `synth/report.txt
 | tia_hmove | 122 | 26 | 0 | 1152.4 | 1.087 | `logs/tia_hmove.*` |
 | tia_audio | 249 | 47 | 0 | 2054.5 | 1.459 | `logs/tia_audio.*` |
 | m6502 (6507 core, `ce` copy) | 2041 | 119 | 0 | 13725.7 | 10.360 | `logs/m6502.*` |
-| tia (top) | n/a | n/a | n/a | n/a | n/a | FAILED to elaborate: `logs/tia.yosys.log`, chip-2600#151 |
+| tia (top: 17 blocks flattened) | 3028 | 472 | 0 | 23994.3 | 9.509 | `logs/tia.*` |
+| **a2600 (the board: m6502 + tia + m6532 + glue; cartridge and TV are ports. A board, not a chip)** | 9735 | 1676 | 0 | 77383.0 | 54.817 | `logs/a2600.*` |
 
 Notes:
 - All blocks pass `check -assert` (no multiple drivers, no undriven signals) and have 0 latches. Nothing to file for Ada or Zura.
@@ -32,6 +33,22 @@ Notes:
 - Block paths are not chip speed: they are gates only and exclude wires and the surrounding logic. No speed is claimed.
 - Yosys "warnings" in the report are the liberty reader skipping scan-flop cells and an ABC multi-output note; none concern the RTL.
 - tia_htime, tia_objpos and tia_audio are synthesised with their sub-blocks flattened in (tia_hdec/poly6/objdec; tia_audio_ch x2), so their numbers include them.
-- **tia top: no row yet.** `tia.v` does not elaborate on main (the object blocks changed ports in #126, the top was not rewired): chip-2600#151, owner Zura. `run.sh` records it as FAILED rather than dropping it. The a2600 board row (m6502 + tia + m6532, labelled a board, not a chip) waits on `rtl/top.v` (chip-2600#147). Open-source layout is not attempted until `tia` builds.
+- tia and a2600 rows: both pass `check -assert`, 0 latches. Run on main 2a67130 (after #151, #147). Worst a2600 path is flop to flop at 54.8 ns (gates only, ABC target 100 ns); cell names are lost after flatten, so the endpoint registers are not named.
 - Blocks tia_regs, tia_pgfx, tia_mbgfx, tia_objpos and tia_htime changed against the previous table because their RTL changed (#125, #126, #105); rows regenerated.
 - m6502 (6507 core): worst path 10.36 ns is a path to `d_out[6]` through the ALU and data mux, gates only. Against the spec's clocks (model clock 2 x 3.58 MHz = 139.7 ns, CPU cycle 3 colour clocks = 839 ns, spec §2/§4) it has about 13x margin before wires; the 100 ns stand-in is tighter than the spec. This is not a closure claim: no placement, no wire load.
+
+## Layout of the a2600 board (OpenROAD, sky130, `synth/layout.sh`)
+
+Flow as chip-z80 (Yosys map, OpenROAD floorplan, place, CTS, global and detail route, KLayout render), clock 139.7 ns = the spec's model clock (2 x 3.58 MHz, spec §4.1/D2). Run with `heavy synth/layout.sh`, about 25 min. Logs: `logs/layout.openroad.log`, `logs/layout.route_drc.rpt`, `logs/layout.stat.txt`; picture `layout/layout.png` (DEF and GDS are regenerated, not committed, 25 MB). Three fixes were needed against the Z80 script: constants mapped to `conb` cells (`hilomap`), port-to-port aliases buffered (`insbuf`), and probe cells removed from the library (`filter_lib.py`: the old regex `probe_` missed `probec_p_8`, which the resizer used as a buffer and which made global route stop with "initial #node != #rpin").
+
+| Quantity | Value | Source |
+|----------|-------|--------|
+| Die | 611 x 611 µm, core utilisation target 25 %, 33 % reached | `logs/layout.openroad.log` (== die/core, == design area) |
+| Design area after layout (incl. tap cells, clock tree, buffers) | 119267 µm² | same |
+| Detail route DRC violations | 0 | `logs/layout.route_drc.rpt`, DRT-0199 |
+| Worst setup slack (propagated clock, post-route parasitics, 139.7 ns) | +122.712 ns (worst path: flop to output `d[5]`, 16.99 ns arrival) | `== worst setup slack` |
+| Worst register-to-register path | 17.455 ns arrival, slack +123.319 ns | `== register-to-register worst path` |
+| **Worst hold slack** | **-0.860 ns (FAILS)** | `== worst hold slack` |
+| Clock skew | 0.07 ns | `== clock skew` |
+
+**Result: setup closes with a very large margin at the spec's clock, but hold fails by 0.860 ns, so no speed is claimed**, as for the Z80 (hold -0.672 ns). No hold-fixing step (`repair_timing -hold`) is in the flow. Setup numbers are at a 139.7 ns period, not a measured fmax. The 17 ns layout path against 54.8 ns in the synthesis-only run is because the two runs use different ABC targets (100 vs 139.7 ns) and the resizer upsizes cells; neither is a speed result.
