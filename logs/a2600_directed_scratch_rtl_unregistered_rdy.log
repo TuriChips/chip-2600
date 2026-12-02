@@ -1,0 +1,10 @@
+FAIL WSYNC; HMOVE writes at c = 2 (rtl) origin tick 3, write c values [1.0]
+PASS WSYNC; HMOVE writes at c = 2 (model) origin tick 3, write c values [2.0]
+PASS pin falls on the edge that starts tick 6c+1: RTL read data = model [(202, 0), (208, 0), (214, 0)]
+PASS pin falls on the edge that starts tick 6c+2: RTL read data = model [(203, 0), (209, 0), (215, 0)]
+PASS pin falls on the edge that starts tick 6c+3: RTL read data = model [(204, 0), (210, 0), (216, 0)]
+PASS pin falls on the edge that starts tick 6c+4: RTL read data = model [(205, 0), (211, 0), (217, 0)]
+PASS pin falls on the edge that starts tick 6c+5: RTL read data = model [(200, 0), (206, 0), (212, 0)]
+PASS sweep is not vacuous: both pins are read as 1 and as 0 [(12, 0), (12, 1), (640, 0), (640, 1)]
+INFO pin falls on the edge that starts the cyc tick (outside spec 2.3): (T, differing cyc samples) [(201, 0), (207, 0), (213, 0), (219, 0), (225, 0), (231, 0)]
+FAILURES
