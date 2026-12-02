@@ -109,11 +109,12 @@ module tia_objpos #(
         end
     endfunction
     reg stp;
+    reg [LAND-1:0] jm, jc, lm, lc;   // start bits injected by the last update only (positions in dm/dc after it); a visible RES drops them (below)
     wire [1:0] smp = off ? 2'd0 : 2'd1;
-    wire [1:0] sd  = off ? 2'd1 : 2'd2;   // injection depth: same landing either way   // ph at which the ref's ring is at its stepping state
+    wire [2:0] sd  = off ? 3'd1 : 3'd2;   // injection depth: same landing either way   // ph at which the ref's ring is at its stepping state
     wire hz = hold & motck;   // the held reset freezes the counter and ring only in the first visible clock; HMOVE pulses in HBLANK count (spec 6.5, #203)
     always @* begin
-        stp = 1'b0;
+        stp = 1'b0; jm = {LAND{1'b0}}; jc = {LAND{1'b0}};
         // advance 1
         q1 = qr; p1 = ph; m1 = dm; c1 = dc; fm1 = 0; fc1 = 0;
         if (nadv >= 1) begin
@@ -124,6 +125,7 @@ module tia_objpos #(
             if ((ph == smp) & ~hz) begin
                 if (ev_main(qr)) m1[sd] = 1'b1;
                 if (ev_copy(qr, nusiz)) c1[sd] = 1'b1;
+                jm[sd] = ev_main(qr); jc[sd] = ev_copy(qr, nusiz);
             end
         end
         // advance 2
@@ -131,10 +133,12 @@ module tia_objpos #(
         if (nadv == 2) begin
             fm2 = m1[LAND-1]; fc2 = c1[LAND-1];
             m2 = {m1[LAND-2:0], 1'b0}; c2 = {c1[LAND-2:0], 1'b0};
+            jm = {jm[LAND-2:0], 1'b0}; jc = {jc[LAND-2:0], 1'b0};
             if (p1 == 2'd3 && !hz) q2 = nxt(q1);
             if (p1 == smp && !hz) begin
                 if (ev_main(q1)) m2[sd] = 1'b1;
                 if (ev_copy(q1, nusiz)) c2[sd] = 1'b1;
+                jm[sd] = ev_main(q1); jc[sd] = ev_copy(q1, nusiz);
             end
             p2 = hz ? p1 : p1 + 2'd1;
         end
@@ -151,15 +155,18 @@ module tia_objpos #(
         else if (cc) res_d <= res;   // edge seen at cc ticks only: the level rises on a non-cc tick
         if (rst) begin
             qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; hold <= 1'b1; lose <= 1'b0; off <= 1'b0;   // rst leaves the object as a RES in HBLANK (spec 5)
-            dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}};
+            dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}}; lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
         end else if (cc) begin
             if (rs) begin
                 qr <= 6'd0; ph <= 2'd0; sk <= 1'b0;
                 hold <= ~motck; lose <= motck; off <= motck;
-                dm <= dm; dc <= dc;
-                if (BALL) dm <= dm | (motck ? INJ : (INJ >> 1));   // RESBL: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper
+                // A visible RES: the ref loses the advance of colour clock s, this block still takes it (it sees the RES one update late), so a start that advance
+                // injected is dropped; in HBLANK the ref's advance (an HMOVE pulse) really happened before the strobe and the start stays (#214 review).
+                lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
+                dm <= dm & ~(motck ? lm : {LAND{1'b0}}); dc <= dc & ~(motck ? lc : {LAND{1'b0}});
+                if (BALL) dm <= (dm & ~(motck ? lm : {LAND{1'b0}})) | (motck ? INJ : (INJ >> 1));   // RESBL: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper
             end else begin
-                qr <= q2; ph <= p2; dm <= m2; dc <= c2;
+                qr <= q2; ph <= p2; dm <= m2; dc <= c2; lm <= jm; lc <= jc;
                 if (hold & motck) hold <= 1'b0;
                 lose <= 1'b0;
                 if (motck) sk <= (nadv == 2'd2) & ~hold;
