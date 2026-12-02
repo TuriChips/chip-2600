@@ -1,0 +1,3 @@
+# a2600 smoke, chip-2600#147: real rtl/top.v + real m6502 + real m6532, TIA REPLACED BY A STUB (rtl/control/tia.v does not elaborate, #151)
+# NOT the required run_mvt.sh run on the real tia; that waits for #151.
+VERDICT PASS frames=0.1 budget=20
