@@ -2,7 +2,7 @@
 # Usage: python3 filter_lib.py in.lib out.lib
 import re, sys
 src = open(sys.argv[1]).read()
-bad = re.compile(r'sky130_fd_sc_hd__(lpflow_|probe_|bushold|dlygate|dlymetal|clkdlybuf|einv|ebuf|macro|conb)')
+bad = re.compile(r'sky130_fd_sc_hd__(lpflow_|probe|bushold|dlygate|dlymetal|clkdlybuf|einv|ebuf|macro|conb)')
 out, i, n = [], 0, 0
 for m in re.finditer(r'^\s*cell\s*\(\s*"?([^")]+)"?\s*\)\s*\{', src, re.M):
     if m.start() < i:
