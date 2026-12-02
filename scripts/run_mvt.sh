@@ -51,7 +51,11 @@ if [ $check = 1 ]; then # dry run, stub only; no MVT ROM needed beyond a 4 KB im
   python3 -I scripts/mvt_cmp.py roundtrip $MVT || exit 1
   first_self=$(cd $MVT/roms && for f in */*_ntsc.a26; do b=${f%_ntsc.a26}; [ -f ../refs/$b'_ntsc.png' ] || { echo $b; break; }; done)
   first_shot=$(cd $MVT/refs && ls */*_ntsc.png | head -1); first_shot=${first_shot%_ntsc.png}
-  run_one "$first_self"; run_one "$first_shot"; exit 0
+  run_one "$first_self"; run_one "$first_shot"
+  # harness line-count check (chip-2600#182): stub sets VSYNC mid-line, 3 VSYNC lines => 262-3 = 259 frame lines, not 258.
+  r=$($BIN/Va2600 shot $MVT/roms/${first_shot%/*}/${first_shot#*/}_ntsc.a26 $OUT/check.codes); echo "check: $r"
+  case $r in *" lines=259 "*) echo "check: LINES PASS (mid-line VSYNC does not swallow a line)";; *) echo "check: LINES FAIL expected lines=259"; exit 1;; esac
+  exit 0
 fi
 
 if [ $all = 1 ]; then

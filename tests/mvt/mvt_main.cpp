@@ -15,6 +15,7 @@ static const int  MODEL_CLK_PER_CC     = 2;   // spec D2: one model clock per ha
 static const int  CC_PER_LINE          = 228; // spec 4.1
 static const int  HBLANK_CC            = 68;  // first visible pixel = colour clock 68 (spec 4.1)
 static const int  HSYNC_START_CC       = 20;  // HSYNC rises at CLK 20 (spec 4.1 table), used to lock the line phase
+static const int  HSYNC_MAX_PULSE_CC = 24; // a syn pulse up to this long is HSYNC (16 cc nominal, spec 4.1); longer is VSYNC
 static const int  VISIBLE_PIXELS       = 160;
 static const bool SYN_ACTIVE_HIGH      = true;// polarity of `syn` is [check: LD s1 C8] (spec 6.2); flip here if Zura's differs
 static const int  VSYNC_MIN_SYN_CC     = CC_PER_LINE / 2; // a line is VSYNC if syn is asserted for more than half of it
@@ -49,16 +50,19 @@ static bool ram_result_offset(unsigned a, int* off) { // A12=0, A7=1, A9=0: RIOT
 
 // Colour-clock stepper: calls on_line(line_vsync, codes[160]) at each line end.
 struct Video {
-  int cc = 0; bool prev_syn = false; int syn_cc = 0; int sub = 0; bool locked = false;
+  int cc = 0; bool prev_syn = false; int syn_cc = 0; int pulse = 0; int sub = 0; bool locked = false;
   uint8_t line[VISIBLE_PIXELS];
   template <class F> void sample(F on_line) {
     if (++sub < MODEL_CLK_PER_CC) return; sub = 0;
     bool s = top->syn == (SYN_ACTIVE_HIGH ? 1 : 0);
     if (cc >= HBLANK_CC && cc < HBLANK_CC + VISIBLE_PIXELS) line[cc - HBLANK_CC] = top->blk ? 0 : ((top->col << 3) | top->lum) & 0x7F;
     if (s) syn_cc++;
-    if (s && !prev_syn && syn_cc < VSYNC_MIN_SYN_CC) { // HSYNC onset: lock the line phase to it (a held VSYNC has no onsets)
-      if (locked && cc != HSYNC_START_CC) { /* RSYNC or a skewed line: re-lock */ }
-      cc = HSYNC_START_CC; locked = true;
+    // HSYNC is a 16 cc pulse (spec 4.1). Lock the line phase on its FALLING edge, and only if the pulse was
+    // that short: a VSYNC rising edge mid-line (or a held VSYNC) is a long pulse and must not re-lock (chip-2600#182).
+    if (s) pulse++;
+    else {
+      if (prev_syn && pulse <= HSYNC_MAX_PULSE_CC) cc = HSYNC_START_CC + pulse; // RSYNC or a skewed line: re-lock
+      pulse = 0;
     }
     prev_syn = s;
     if (++cc == CC_PER_LINE) { on_line(syn_cc > VSYNC_MIN_SYN_CC, line); cc = 0; syn_cc = 0; memset(line, 0, sizeof line); }
