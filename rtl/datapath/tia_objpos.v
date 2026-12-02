@@ -32,6 +32,7 @@
 // Counting: the ÷4 twisted ring takes one advance per object-clock pulse; the counter steps once per 4 advances (period 160).
 // Landing: counter and ring reset at the update of colour clock s; first pixel P s+5, M/BL s+4. A RES in HBLANK holds the reset
 // until blank ends, so P lands at 3 and M/BL at 2 on a plain line (8 more with the comb: 11 and 10). In-flight start delays (the D1 pipeline) are not cleared by a RES and keep advancing while the counter is held (#195). [check LD s3, s5]
+// A start whose counter event is younger than 2 advances (bits 0..1 of dm/dc: the counter has entered its decode state but not yet left it) is dropped by a RES: the reference starts a decode when the counter LEAVES the state, and the RES holds the counter in it (#205, RES at c = 74).
 `default_nettype none
 module tia_objpos #(
     parameter integer LAND = 7,
@@ -64,6 +65,7 @@ module tia_objpos #(
     reg        res_d;
     reg [LAND-1:0] dm, dc;  // start-delay pipelines (main / copy), index m = advances since the counter event, minus 1
     assign q = qr;
+    localparam [LAND-1:0] KEEP = ~(({{(LAND-1){1'b0}}, 1'b1} << 2) - 1);   // clears bits 0..1 (see header, #205)
     localparam [LAND-1:0] INJ = {{(LAND-1){1'b0}}, 1'b1} << 4;
 
     /* verilator lint_off UNUSEDSIGNAL */
@@ -148,8 +150,8 @@ module tia_objpos #(
             if (rs) begin
                 qr <= 6'd0; ph <= 2'd0; sk <= 1'b0;
                 hold <= ~motck; lose <= motck;
-                dm <= dm; dc <= dc;
-                if (BALL) dm <= dm | (motck ? INJ : (INJ >> 1));   // RESBL: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper
+                dm <= dm & KEEP; dc <= dc & KEEP;
+                if (BALL) dm <= (dm & KEEP) | (motck ? INJ : (INJ >> 1));   // RESBL: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper
             end else begin
                 qr <= q2; ph <= p2; dm <= m2; dc <= c2;
                 if (hold & motck) hold <= 1'b0;
