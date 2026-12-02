@@ -16,3 +16,8 @@
 - Passed: `tb_htime` T1–T3 and §5 reset on `tia_htime`, 9679710 checks (`logs/tia-htime-rtl.log`); 13/13 mutants fail (`logs/tia-htime-mutants.log`).
 - In progress: PR #145 awaits Zura's review; then the next task from the board.
 - Blocked: nothing.
+
+## 2026-12-02 Titus (#148)
+- Passed: S1 bench `tests/board/run_board.sh mock`: 34 programs (`logs/board-mock.log`), 26/26 broken-decode mutants fail (`logs/board-mutants.log`). Not yet on `rtl/top.v`: it isn't on main.
+- In progress: rerun on Zura's `a2600` when it lands (chip-2600#147), then adapt `tests/board/mut_board.sh` to its net names.
+- Blocked: the real top (Zura, #147). Spec gap filed: when is the `d` tap valid.
