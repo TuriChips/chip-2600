@@ -1,0 +1,9 @@
+stress (CONTROL, no RSYNC) objects seed 1: 228697 ticks, 200 bursts, 0 diffs
+stress (CONTROL, no RSYNC) objects seed 2: 232417 ticks, 200 bursts, 0 diffs
+stress (CONTROL, no RSYNC) objects seed 3: 224017 ticks, 200 bursts, 0 diffs
+stress (CONTROL, no RSYNC) objects seed 4: 228151 ticks, 200 bursts, 0 diffs
+stress (CONTROL, no RSYNC) bare seed 1: 232927 ticks, 200 bursts, 0 diffs
+stress (CONTROL, no RSYNC) bare seed 2: 228709 ticks, 200 bursts, 0 diffs
+stress (CONTROL, no RSYNC) bare seed 3: 228781 ticks, 200 bursts, 0 diffs
+stress (CONTROL, no RSYNC) bare seed 4: 223795 ticks, 200 bursts, 0 diffs
+TOTAL PASS, 0 diffs

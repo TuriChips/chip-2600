@@ -13,6 +13,7 @@ Random 6507 programs run on `a2600` (rtl/top.v) and on the board model `ref/a260
 | `check_tia_model.py` | self-checks of `ref/tia.py` against the spec contracts it is built to meet (landing rule, RESMP lock) |
 | `run_tia.py` + `tb_tia_cmp.sv` | TIA-level compare, rtl `tia` vs `ref/tia.py` per tick (same machinery, no CPU) |
 | `run_res_landing.py` | RES landing sweep (#196): RESP0 (NUSIZ 0, 7), RESM0, RESBL at every c = 0..75 vs the §6.5 rule by hand, with no / 1 / 2 / 5 / 13-cycle / 76-cycle (one line) earlier RES. `--model-only` takes ~35 s per mode (~3.5 min for the default six); the RTL run is ~1.5 min per mode (`heavy`). The model passes 286/286 in every mode (a RES in HBLANK now restarts the blank-arm start itself, found by `--pre 13`, #196) |
+| `run_rsync.py` | RSYNC bench (#208, from #199/#201): single + consecutive-pair RSYNC at every line cycle c = 0..75 × P0/M0/BL/PF alone, plus burst stress (1–5 RSYNCs, WSYNC/HMOVE/RESxx next cycle, read/write between, RSYNC-looking bus while Φ2 is low), rtl `tia` vs `ref/tia.py` per tick, every port. `--selfcheck` runs two mutants of `rtl/control` (main before #201; #201 before its `hblank_nx` follow-up) that must fail. `--norsync` is the control of the stress. `heavy`, ~12 min |
 | `run_a2600.py` + `tb_a2600.sv` | the system compare |
 
 ## Status (2026-12-02)
@@ -54,3 +55,9 @@ Directed rst-then-enable (spec 5 "Objects after rst", #164/#166): P0, P1, M0, M1
 Oracle is spec 5 written out in the script (main absent on line 0, copies at P 19/35/67 and M 18/34/66 on line 0, main P 3 / M, BL 2 / stretched P 4 from line 1), pixel x counted from the first visible tick (132 of the run). `--model-only` passes 48/48 (model = spec).
 **RTL on main (with #170): 48/48 pass**, 252 lit line-0 pixels (non-vacuous). History: on the pre-#170 RTL it failed 48/48, always exactly one pixel early (P 2, M/BL 1, stretched P 3, copies 18/34/66 and 17/33/65), the #164 bug.
 Log: `logs/a2600_rst_nusiz.log`. Run: `heavy python3 tests/random/a2600/run_rst_nusiz.py`. d_out is compared only where d_oe drives it (as #168).
+
+## RSYNC bench (#208): `run_rsync.py`
+Logs: `logs/a2600_rsync.log` (main), `logs/a2600_rsync_selfcheck.log` (mutants), `logs/a2600_rsync_control.log` (stress with every RSYNC a no-op).
+Choices: `rdy` is compared except the tick where it falls at WSYNC (1 tick late in the RTL on the bare `tia`, the #187 timeline question, invisible on the board); the stress skips its set-up lines
+(the after-rst / first-RES pixels differ from the model by a pixel with random NUSIZ, with or without RSYNC, found while building this: not RSYNC, not covered here);
+with objects drawn, the stress's HMOVE/RESxx-next-cycle tails are replaced by a plain write, because they hit the open non-RSYNC residues (RES vs pixels in flight, #220) and the `--norsync` control of the same traffic fails too (they stay in the "bare" stress, where blk/syn are checked).
