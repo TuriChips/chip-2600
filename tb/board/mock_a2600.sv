@@ -40,14 +40,17 @@ module a2600 (
   wire [7:0] tia_m = (ra <= 4'd7) ? 8'hC0 : (ra <= 4'd13) ? 8'h80 : 8'h00;   // MOCK:tia_mask
   wire [7:0] tia_v = (ra >= 4'd8 && ra <= 4'd13) ? {inpt[ra - 4'd8], 7'd0} : 8'h00; // MOCK:inpt_map
   assign rbus = sel_cart ? cart_d : sel_tia ? ((res & ~tia_m) | (tia_v & tia_m)) : riot_oe ? riot_d : res;  // MOCK:rbus
-  reg [7:0] colubk; reg [8:0] tick;
+  reg [7:0] colubk; reg [8:0] tick; reg [3:0] v0, v1; reg tg;   // MOCK: AUDV0/1 latched, level toggles every 228 ticks
   always @(posedge clk) begin
-    if (rst) begin colubk <= 0; tick <= 0; end
+    if (rst) begin colubk <= 0; tick <= 0; v0 <= 0; v1 <= 0; tg <= 0; end
     else begin
       tick <= (tick == 9'd455) ? 9'd0 : tick + 9'd1;
+      if (tick == 9'd227 || tick == 9'd455) tg <= ~tg;
       if (ce && sel_tia && !rw_w && a[5:0] == 6'h09) colubk <= dout;
+      if (ce && sel_tia && !rw_w && a[5:0] == 6'h19) v0 <= dout[3:0];
+      if (ce && sel_tia && !rw_w && a[5:0] == 6'h1A) v1 <= dout[3:0];
     end
-    syn <= 0; aud0 <= 0; aud1 <= 0;
+    syn <= 0; aud0 <= tg ? v0 : 4'h0; aud1 <= tg ? v1 : 4'h0;
     blk <= (tick < 9'd136);
     {col, lum} <= (tick < 9'd136) ? 7'd0 : {colubk[7:4], colubk[3:1]};
   end

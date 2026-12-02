@@ -50,11 +50,12 @@ module tb_board;
   // ---------------- capture ----------------
   reg capturing = 0, have_prev = 0; reg [12:0] pa; reg prw; reg [7:0] dring [0:7]; integer j;
   reg [12:0] lg_a [0:16383]; reg lg_rw [0:16383]; reg [7:0] lg_d [0:16383]; integer nlog = 0;
-  integer tclk = 0; reg vid_en = 0; reg [6:0] vid_expect; integer vid_n = 0, vid_bad = 0, vid_from = 300;
+  integer tclk = 0; reg aud_en = 0; reg [3:0] aud_v; reg aud_ch; integer aud_hit = 0, aud_bad = 0; reg vid_en = 0; reg [6:0] vid_expect; integer vid_n = 0, vid_bad = 0, vid_from = 300;
   always @(posedge clk) if (capturing) begin
     tclk = tclk + 1;
     for (j = 7; j > 0; j = j - 1) dring[j] = dring[j-1]; dring[0] = d;
     if (cyc === 1'b1) begin lg_a[nlog] = a; lg_rw[nlog] = rw; lg_d[nlog] = dring[dtap]; nlog = nlog + 1; end   // one cycle per cyc tick (spec 2.3 debug-tap timing)
+    if (aud_en && tclk >= vid_from) begin if ((aud_ch ? aud1 : aud0) === aud_v) aud_hit = aud_hit + 1; else if ((aud_ch ? aud1 : aud0) !== 4'h0) aud_bad = aud_bad + 1; end   // level is V or 0 (spec 6.10, D5)
     if (vid_en && tclk >= vid_from && blk === 1'b0) begin vid_n = vid_n + 1; if ({col, lum} !== vid_expect) vid_bad = vid_bad + 1; end
   end
   // ---------------- oracle ----------------
@@ -106,6 +107,10 @@ module tb_board;
       end
       if (!started) fail(name, "the reset vector was never read ($1FFD)");
       else if (k < ne) fail(name, $sformatf("only %0d of the program's %0d data accesses happened", k, ne));
+      if (aud_en) begin
+        if (aud_bad != 0) fail(name, $sformatf("aud%0d showed a level other than 0 or %0d on %0d samples", aud_ch, aud_v, aud_bad));
+        else if (aud_hit < 50) fail(name, $sformatf("aud%0d never reached %0d (%0d samples)", aud_ch, aud_v, aud_hit));
+      end
       if (vid_en) begin
         if (vid_n < 50) fail(name, $sformatf("only %0d visible samples", vid_n));
         else if (vid_bad != 0) fail(name, $sformatf("video {col,lum} != %b on %0d of %0d visible samples (last {col,lum}=%b)", vid_expect, vid_bad, vid_n, {col, lum}));
@@ -117,10 +122,10 @@ module tb_board;
   task run(input string name, input integer extra_clks);
     begin
       codelen = pc; if (codelen > 2000) begin $display("FAIL: program %0s too long (%0d, max 2000)", name, codelen); errors = errors + 1; end
-      nlog = 0; have_prev = 0; tclk = 0; vid_n = 0; vid_bad = 0; capturing = 0;
+      nlog = 0; have_prev = 0; tclk = 0; vid_n = 0; vid_bad = 0; aud_hit = 0; aud_bad = 0; capturing = 0;
       @(negedge clk); rst = 1; repeat (40) @(negedge clk); capturing = 1; rst = 0;
       repeat ((2 * pc + 2 * ne + 60) * 6 + 120 + extra_clks) @(negedge clk);
-      capturing = 0; if (verbose) for (j = 0; j < nlog && j < 20; j = j + 1) $display("LOG %0d a=%h rw=%b d=%h", j, lg_a[j], lg_rw[j], lg_d[j]); check(name); vid_en = 0;
+      capturing = 0; if (verbose) for (j = 0; j < nlog && j < 20; j = j + 1) $display("LOG %0d a=%h rw=%b d=%h", j, lg_a[j], lg_rw[j], lg_d[j]); check(name); vid_en = 0; aud_en = 0;
     end
   endtask
   task set_in(input [7:0] sa, input [7:0] sb, input [5:0] ip); begin @(negedge clk); swcha_in = sa; swchb_in = sb; inpt = ip; end endtask
@@ -146,13 +151,25 @@ module tb_board;
       end_prog; run(name, 0);
     end
   endtask
-  task prog_tia(input [15:0] ad, input sel);
+  task prog_tiav(input [15:0] ad, input [7:0] val, input sel);
     begin
-      begin_prog(16'hF000); lda_i(8'h5A); sta_a(ad); end_prog;
-      vid_en = 1; vid_from = 500; vid_expect = sel ? 7'b0101_101 : 7'b0;
-      run($sformatf("TIA write COLUBK via $%04h: %0s", ad, sel ? "selected" : "not selected"), 700);
+      begin_prog(16'hF000); lda_i(val); sta_a(ad); end_prog;
+      vid_en = 1; vid_from = 500; vid_expect = sel ? val[7:1] : 7'b0;
+      run($sformatf("TIA write COLUBK=$%02h via $%04h: %0s", val, ad, sel ? "selected" : "not selected"), 700);
     end
   endtask
+  task prog_tia(input [15:0] ad, input sel); prog_tiav(ad, 8'h5A, sel); endtask
+  // AUDC = 4 (pure tone, so the level toggles), then AUDVn at `ad` (TIA A0-A5 = $19 / $1A, or an unassigned address that must do nothing): aud0/aud1 is 0 or V, and reaches V.
+  task prog_aud(input [15:0] ad, input ch, input [3:0] v, input sel);
+    begin
+      begin_prog(16'hF000); lda_i(8'h04); sta_a(ch ? 16'h0016 : 16'h0015); lda_i({4'hA, v}); sta_a(ad); end_prog;   // AUDC = 4: toggles with AUDF = 0
+
+      aud_en = 1; aud_ch = ch; aud_v = sel ? v : 4'h0; vid_from = 500;
+      run($sformatf("TIA write AUDV%0d=$%h via $%04h: %0s", ch, v, ad, sel ? "selected" : "not selected"), 20000);
+    end
+  endtask
+  function [7:0] colv(input integer k);   // 3 values; bit i (7..1) of value k = bit k of code (8 - i): every D7-D1 pair differs in some value
+    integer i; reg [7:0] r; begin r = 0; for (i = 1; i < 8; i = i + 1) r[i] = ((8 - i) >> k) & 1; colv = r; end endfunction
   task prog_cart(input two_k, input string name);
     begin
       set_cart(two_k); begin_prog(two_k ? 16'hF800 : 16'hF000);
@@ -208,6 +225,12 @@ module tb_board;
     prog_tia(16'h0089, 0); prog_tia(16'h0189, 0); prog_tia(16'h0489, 0); prog_tia(16'h0889, 0); prog_tia(16'h0F89, 0);
     prog_tia(16'h0289, 0); prog_tia(16'h028D, 0); prog_tia(16'h0689, 0); prog_tia(16'h0E8D, 0);
     prog_tia(16'h1009, 0); prog_tia(16'h1049, 0); prog_tia(16'h1089, 0); prog_tia(16'h1209, 0); prog_tia(16'h1FC9, 0); prog_tia(16'h1189, 0);
+    // --- TIA write data D7-D1 (COLUBK) and address A4/A5/A3-A0 (AUDV0/1, 6.10), D0 via AUDV
+    for (t = 0; t < 3; t = t + 1) prog_tiav(16'h0009, colv(t), 1);
+    prog_tiav(16'h0029, 8'h5A, 0); prog_tiav(16'h0039, 8'h5A, 0); prog_tiav(16'h0019, 8'h5A, 0);     // A5, A5+A4, A4 alone: not COLUBK
+    prog_aud(16'h0019, 0, 4'h5, 1); prog_aud(16'h0019, 0, 4'hA, 1); prog_aud(16'h0019, 0, 4'h3, 1); prog_aud(16'h0019, 0, 4'hC, 1);
+    prog_aud(16'h001A, 1, 4'h5, 1); prog_aud(16'h001A, 1, 4'hA, 1); prog_aud(16'h001A, 1, 4'h9, 1);
+    prog_aud(16'h0029, 0, 4'h5, 0); prog_aud(16'h0039, 0, 4'h5, 0); prog_aud(16'h000B, 0, 4'h5, 0);  // $29/$39 are not AUDV0; REFP0 ($0B) does not make sound
     // --- cartridge: 4 KB (A11 distinguishes) and 2 KB image mirrored, writes ignored
     prog_cart(0, "cartridge reads, 4 KB image ($F400+k and $FC00+k differ)");
     prog_cart(1, "cartridge reads, 2 KB image mirrored ($F800 alias is the code, $F400 = $FC00)");
