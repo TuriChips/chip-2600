@@ -1,0 +1,3 @@
+PASS (21139 checks)
+tb/tia/tb_pgfx.sv:249: $finish called at 940826000 (1ps)
+iverilog -g2012 tb/tia/tb_pgfx.sv rtl/datapath/tia_pgfx.v rtl/datapath/tia_regs.v; vvp, RTL = ada/chip-2600-213 ec82bd9
