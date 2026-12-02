@@ -1,7 +1,7 @@
 # tests/random/a2600: system-level random test (spec 8.2 "C8-equivalent", chip-2600#149)
 
 Random 6507 programs run on `a2600` (rtl/top.v) and on the board model `ref/a2600.py`, compared **every model tick on every output port**
-(`syn blk lum col aud0 aud1`) and on the CPU-bus taps (`a[12:0] d rw`, in the last Φ2-high tick of each cycle, the only tick where they are defined).
+(`syn blk lum col aud0 aud1`) and on the CPU-bus taps (`a[12:0] d rw`, in the `cyc` tick of each cycle, spec 2.3 / #158).
 
 | File | What |
 |------|------|
@@ -27,8 +27,7 @@ Random 6507 programs run on `a2600` (rtl/top.v) and on the board model `ref/a260
   the same state by hierarchical deposit, which needs the names in Zura's top.
 
 ## Model choices the spec does not fix (each is one line to change; a ruling from Igris turns them into spec text)
-1. **RDY/read sampling tick** (`ref/a2600.py` `_end_cycle`): the CPU takes RDY and read data in the last Φ2-high tick of its cycle (C2's tick). WSYNC release at SHB
-   against that tick decides whether the cycle at the line origin is halted: this is the "READY lead time" `[check]` of spec 6.3.
+1. **RDY/read sampling tick** (`ref/a2600.py` `_end_cycle`): ruled in spec 2.3 (#158): RDY is taken in tick 6c+5, read data and the taps in the `cyc` tick 6c+6.
 2. **Reset hand-over** (`Board.RESET_TICKS`): `rst` high for 8 ticks, the CPU's reset sequence starts at the first Φ2 pulse after it falls. The TIA is in reset (no Φ0) while `rst` is high,
    so how the real top gives the core its `ce` pulses during reset is Zura's.
 3. **PF index past 19** (`ref/tia.py`, A1): saturates at 19, as `rtl/datapath/tia_pf.v` documents. The spec is silent; only visible through PF collisions in HBLANK.
@@ -40,3 +39,17 @@ Random 6507 programs run on `a2600` (rtl/top.v) and on the board model `ref/a260
 ## What the programs exercise (model-only run, `logs/a2600_model_only.log`)
 Every TIA register including mirrors (`$0100`, `$0140`, `$0200`…), RESxx/HMOVE/HMCLR/WSYNC/RSYNC/CXCLR, RIOT RAM, I/O and timer with mirrors, cartridge reads, writes to the cartridge,
 RDY-halted reads, JMP (ind) with the NMOS page-wrap bug, BRK/RTI, JSR/RTS, decimal mode. Control flow is mostly forward so that every instruction runs.
+
+## Directed checks (#160): `run_directed.py`
+`STA WSYNC; STA HMOVE` writes at c = 2 (§6.6); input pins falling on every edge of the cycle (INPT4 and SWCHA together), RTL read data vs the model for the
+edges that start ticks 6c+1 … 6c+5 (the edge that starts the `cyc` tick is outside the spec and only printed). The bench takes `+PINS=file` (per-tick inpt, swcha).
+**Status:** `rtl/top.v` on main has no `cyc` port and reads RDY unregistered (#158 changed the spec, not the RTL), so the bench does not compile on main.
+Logs `logs/a2600_directed_scratch_rtl*.log` / `a2600_system_random_scratch_rtl.log` ran on a scratch copy of the top with `assign cyc = ce;` and
+`reg rdy_q; always @(posedge clk) rdy_q <= rdy;` as the core's RDY (the unregistered variant fails the WSYNC check with c = 1: negative control). They are not a conformance claim for main.
+The bench also deposits RIOT RAM/timer state (`dut.u_riot.*`) to the model's initial values: RIOT RAM and timer are unreset (spec 2.2), so without it reads give x.
+
+## Objects after `rst`, every NUSIZ code (#169): `run_rst_nusiz.py`
+Directed rst-then-enable (spec 5 "Objects after rst", #164/#166): P0, P1, M0, M1, BL each alone plus all five together, NUSIZ 0..7, plain register writes in line 0, no RES, no HMOVE.
+Oracle is spec 5 written out in the script (main absent on line 0, copies at P 19/35/67 and M 18/34/66 on line 0, main P 3 / M, BL 2 / stretched P 4 from line 1), pixel x counted from the first visible tick (132 of the run). `--model-only` passes 48/48 (model = spec).
+**RTL on main (with #170): 48/48 pass**, 252 lit line-0 pixels (non-vacuous). History: on the pre-#170 RTL it failed 48/48, always exactly one pixel early (P 2, M/BL 1, stretched P 3, copies 18/34/66 and 17/33/65), the #164 bug.
+Log: `logs/a2600_rst_nusiz.log`. Run: `heavy python3 tests/random/a2600/run_rst_nusiz.py`. d_out is compared only where d_oe drives it (as #168).

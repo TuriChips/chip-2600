@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tests/random/a2600/run_a2600.py (Beru, chip-2600#149): the C8-equivalent system random test (spec 8.2): random 6507 programs (tests/random/a2600/gen.py)
 run on rtl `a2600` (rtl/top.v) and on the board model (ref/a2600.py), compared every model tick on every output port: syn blk lum col aud0 aud1, and
-the CPU-bus taps a[12:0], d, rw in the last Phi2-high tick of every CPU cycle (the only tick where they are defined, spec 4.3 C2).
+the CPU-bus taps a[12:0], d, rw in the `cyc` tick of every CPU cycle (spec 2.3, #158), and `cyc` itself on every tick after rst.
 
   python3 tests/random/a2600/run_a2600.py [--seeds N] [--ticks N] [--first S] [--show] [--model-only] [--poweron]
 --model-only  run the model only and print what the programs exercise (coverage of the stimulus), no RTL needed
@@ -19,12 +19,17 @@ PORTS = ("syn", "blk", "lum", "col", "aud0", "aud1")
 TAPS = ("tap_a", "tap_d", "tap_rw")
 
 
-def run_model(rom, ticks, rng=None, poweron=False):
+def run_model(rom, ticks, rng=None, poweron=False, pins=None):
+    """pins: optional list of (inpt, swcha) per tick, the value during that tick (tb_a2600 +PINS)"""
     b = a2600.Board(rom, rng, poweron)
-    outs = [b.step() for _ in range(ticks)]
-    # taps are defined in the last Phi2-high tick of a cycle: tick t with phi0[t] = 1 and phi0[t + 1] = 0
-    for t in range(len(outs)):
-        outs[t]['tap_ok'] = int(t + 1 < len(outs) and outs[t]['phi0'] == 1 and outs[t + 1]['phi0'] == 0 and not outs[t]['rst'])
+    outs = []
+    for t in range(ticks):
+        if pins: b.inpt, b.swcha = pins[t]
+        outs.append(b.step())
+    # spec 2.3 (#155/#158): taps are sampled in the `cyc` tick (6c + 6, the tick the core latches in); the board's log has one entry per such tick
+    for o in outs: o['tap_ok'] = 0
+    for (t, a, rw, val, halted) in b.log:
+        outs[t].update(tap_ok=1, tap_a=a, tap_rw=rw, tap_d=val)
     return b, outs
 
 
@@ -48,10 +53,14 @@ def build(rtl_dir):
     return out
 
 
-def run_rtl(vvp, rom, ticks, tag):
+def run_rtl(vvp, rom, ticks, tag, pins=None):
     rf, of = os.path.join(BUILD, "sys_%s.rom" % tag), os.path.join(BUILD, "sys_%s.out" % tag)
     open(rf, "w").write("\n".join("%02x" % x for x in rom) + "\n")
-    r = subprocess.run(["vvp", vvp, "+ROM=" + rf, "+OUT=" + of, "+N=%d" % ticks, "+RST=%d" % a2600.Board.RESET_TICKS], capture_output=True, text=True)
+    args = ["+ROM=" + rf, "+OUT=" + of, "+N=%d" % ticks, "+RST=%d" % a2600.Board.RESET_TICKS]
+    if pins:
+        pf = os.path.join(BUILD, "sys_%s.pins" % tag)
+        open(pf, "w").write("\n".join("%x %x" % p for p in pins) + "\n"); args.append("+PINS=" + pf)
+    r = subprocess.run(["vvp", vvp] + args, capture_output=True, text=True)
     if r.returncode or "need" in r.stdout: print(r.stdout, r.stderr); sys.exit(2)
     rows = []
     for l in open(of):
@@ -86,9 +95,10 @@ def main():
             m, r = mod[t], rtl[t]
             for i, n in enumerate(PORTS):
                 if r[i] != m[n]: diffs[n].append(t)
-            if m['tap_ok']:
+            if not m['rst'] and r[9] != m['tap_ok']: diffs['cyc'].append(t)
+            if m['tap_ok'] and r[9]:
                 for i, n in enumerate(TAPS):
-                    if r[6 + i] != (m[n] if n != 'tap_d' else m[n]): diffs[n].append(t)
+                    if r[6 + i] != m[n]: diffs[n].append(t)
         tot = sum(len(v) for v in diffs.values())
         print("seed %d: %d ticks, %d cycles, %d differing (tick, port) pairs%s" % (seed, o.ticks, b.cycle, tot, "" if not tot else "; per port (count, first tick): %s" % {n: (len(v), v[0]) for n, v in diffs.items()}))
         if tot:

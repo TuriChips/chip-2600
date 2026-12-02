@@ -1,14 +1,20 @@
-// Testbench T10 (object position counter): tia_objpos. Spec: docs/spec.md 4.1 (counter), 6.5 (decode matrices, NUSIZ table).
-// Ports: clk rst step res nusiz[2:0] -> q[5:0] (q[0]=Q1) start_main start_copy.
+// Testbench T10 (object position counter): tia_objpos. Spec: docs/spec.md 4.1 (counter), 6.5 (decode matrices, NUSIZ table, "Object clock"), 4.3 (C5/C6).
+// Ports (current RTL): clk rst cc motck ec res lock_in resmp nusiz[2:0] -> q[5:0] (q[0]=Q1) start_main start_copy (adv/st outputs not used here).
+// One bench "update" `upd(motck, ec, res, rst)` = the cc=1 tick with those inputs (the next edge is the colour-clock update) followed by the cc=0 tick.
+// Spec 6.5 "Object clock": the position counter steps once per 4 advances (period 160); a visible update with no extra pulse = 1 advance,
+// HBLANK without pulse = 0, an extra pulse in a visible update = 2 advances and 0 in the next update (net 0). So `step()` here = 4 visible updates.
+// Spec 6.5 RES vs an advance: the update of the colour clock in which the RES level opens resets (reset wins), and the next update's
+// advance is lost too (window overlap), so counting restarts one update after the RES: `after_res()`.
 // Expected values come from the spec only: the counter sequence is generated here from the 4.1 rule (new Q1 = XNOR(Q5,Q6)),
 // the decode states from the 6.5 matrix, the copy enables from the 6.5 NUSIZ table (offsets +16/+32/+64 -> counts 3/7/15).
-// ERR (111111) is not reachable from 000000 by stepping, so the bench deposits it into dut.u_cnt.q (as tb_tia_objpos does).
-// Out of scope (spec 10 [check], turichips#48): +4/+5 landing delay, stretched +1, "one count later" start, HMOVE, RESMP.
+// ERR (111111) is not reachable from 000000 by counting, so the bench deposits it into dut.qr (as tb_tia_objpos does).
+// Out of scope (spec 6.5 [check], turichips#48): landing delay (tests/random/run_tia_objpos.py), start pipelines, scanner-side rules, RESMP lock.
 `timescale 1ns/1ps
 module tb_objpos;
-  logic clk = 0, rst = 0, step = 0, res = 0; logic [2:0] nusiz = 0;
+  logic clk = 0, rst = 0, cc = 0, motck = 0, ec = 0, res = 0; logic [2:0] nusiz = 0;
   wire [5:0] q; wire sm, sc;
-  tia_objpos dut (.clk(clk), .rst(rst), .step(step), .res(res), .nusiz(nusiz), .q(q), .start_main(sm), .start_copy(sc));
+  tia_objpos dut (.clk(clk), .rst(rst), .cc(cc), .motck(motck), .ec(ec), .res(res), .lock_in(1'b0), .resmp(1'b0), .nusiz(nusiz), .q(q), .start_main(sm), .start_copy(sc),
+    .adv1(), .adv2(), .stA(), .stB(), .mainA(), .mainB());
   always #5 clk = ~clk;
   int errs = 0, nchk = 0;
   logic [5:0] seq [0:39];
@@ -30,11 +36,18 @@ module tb_objpos;
       errs++; $display("FAIL %s: q=%b sm=%b sc=%b expected q=%b sm=%b sc=%b", name, q, sm, sc, eq, esm, esc);
     end
   endtask
-  // one clock with given inputs, sample after the edge
-  task automatic tick(input logic r, s, rs);
-    rst = r; step = s; res = rs; @(posedge clk); #1; rst = 0; step = 0; res = 0;
+  // one colour-clock update with the given inputs, sampled after its cc=0 tick
+  task automatic upd(input logic mk, e, rs, r);
+    @(negedge clk); cc = 1; motck = mk; ec = e; res = rs; rst = r; @(posedge clk); #1;
+    @(negedge clk); cc = 0; motck = 0; ec = 0; res = 0; rst = 0; @(posedge clk); #1;
   endtask
-  task automatic clear(); tick(1, 0, 0); endtask
+  // legacy-shaped helper: tick(r, s, rs): s = one count step (4 visible updates), rs = RES strobe in the first update, r = rst in the first update
+  task automatic tick(input logic r, s, rs);
+    if (!s && !r && !rs) upd(0, 0, 0, 0);               // an update with no advance (HBLANK, no pulse)
+    else begin upd(s, 0, rs, r); if (s) repeat (3) upd(1, 0, 0, 0); end
+  endtask
+  task automatic after_res(); upd(1, 0, 0, 0); endtask   // the update after a RES: its advance is lost (6.5 RES vs an advance)
+  task automatic clear(); upd(0, 0, 0, 1); upd(1, 0, 0, 0); endtask  // rst = RES in HBLANK (spec 5): first visible update releases the hold, 0 advances
   task automatic goto_count(input int n); clear(); for (int i = 0; i < n; i++) tick(0, 1, 0); endtask
 
   initial begin
@@ -78,30 +91,60 @@ module tb_objpos;
 
     // D: res clears that clock and wins over step; from every state
     for (int c = 0; c < 40; c++) begin
-      nusiz = 3'b011; goto_count(c); tick(0, 0, 1); chk($sformatf("res step=0 count=%0d", c), 6'b0, 0, 0);
-      goto_count(c);                 tick(0, 1, 1); chk($sformatf("res step=1 count=%0d", c), 6'b0, 0, 0);
-      tick(0, 1, 0); chk($sformatf("step after res count=%0d", c), seq[1], 0, 0);   // counting resumes from 000000
+      nusiz = 3'b011; goto_count(c); upd(0, 0, 1, 0); chk($sformatf("res motck=0 count=%0d", c), 6'b0, 0, 0);
+      goto_count(c);                 upd(1, 0, 1, 0); chk($sformatf("res motck=1 count=%0d", c), 6'b0, 0, 0);
+      after_res(); chk($sformatf("advance after res is lost count=%0d", c), 6'b0, 0, 0);
+      repeat (3) upd(1, 0, 0, 0); chk($sformatf("3 advances after res count=%0d", c), 6'b0, 0, 0);
+      upd(1, 0, 0, 0); chk($sformatf("4th advance after res count=%0d", c), seq[1], 0, 0);   // counting resumes from 000000
     end
 
     // E: rst clears, from every state, with and without step
     for (int c = 0; c < 40; c++) begin
       goto_count(c); tick(1, 0, 0); chk($sformatf("rst count=%0d", c), 6'b0, 0, 0);
-      goto_count(c); tick(1, 1, 0); chk($sformatf("rst+step count=%0d", c), 6'b0, 0, 0);
-      goto_count(c); tick(1, 1, 1); chk($sformatf("rst+step+res count=%0d", c), 6'b0, 0, 0);
+      goto_count(c); upd(1, 0, 0, 1); chk($sformatf("rst+motck count=%0d", c), 6'b0, 0, 0);
+      goto_count(c); upd(1, 0, 1, 1); chk($sformatf("rst+motck+res count=%0d", c), 6'b0, 0, 0);
     end
 
     // F: ERR 111111 -> 000000 on the next step; no starts in ERR; step=0 holds ERR; res/rst clear it
     for (int n = 0; n < 8; n++) begin
       nusiz = n[2:0];
-      clear(); @(negedge clk); dut.u_cnt.q = 6'b111111; #1;
+      clear(); @(negedge clk); dut.qr = 6'b111111; #1;
       chk($sformatf("ERR forced nusiz=%b", nusiz), 6'b111111, 0, 0);
       tick(0, 0, 0); chk($sformatf("ERR holds nusiz=%b", nusiz), 6'b111111, 0, 0);
       tick(0, 1, 0); chk($sformatf("ERR step nusiz=%b", nusiz), 6'b0, 0, 0);
       tick(0, 1, 0); chk($sformatf("ERR then step nusiz=%b", nusiz), seq[1], 0, 0);
     end
-    @(negedge clk); dut.u_cnt.q = 6'b111111; #1; tick(0, 0, 1); chk("ERR res", 6'b0, 0, 0);
-    @(negedge clk); dut.u_cnt.q = 6'b111111; #1; tick(1, 0, 0); chk("ERR rst", 6'b0, 0, 0);
-    @(negedge clk); dut.u_cnt.q = 6'b111111; #1; tick(0, 1, 1); chk("ERR step+res", 6'b0, 0, 0);
+    @(negedge clk); dut.qr = 6'b111111; #1; upd(1, 0, 1, 0); chk("ERR res", 6'b0, 0, 0);
+    @(negedge clk); dut.qr = 6'b111111; #1; upd(1, 0, 0, 1); chk("ERR rst", 6'b0, 0, 0);
+    @(negedge clk); dut.qr = 6'b111111; #1; upd(1, 0, 1, 0); chk("ERR motck+res", 6'b0, 0, 0);
+
+    // H: rst holds the object clock like a RES in HBLANK (spec 5): HBLANK pulses ignored, first visible update's advance lost
+    nusiz = 0; upd(0, 0, 0, 1); repeat (5) upd(0, 1, 0, 0); chk("H after rst: 5 HBLANK pulses, q=0", 6'b0, 0, 0);
+    upd(1, 0, 0, 0); chk("H after rst: first visible update, no advance", 6'b0, 0, 0);
+    repeat (3) upd(1, 0, 0, 0); chk("H after rst: 3 more visible, still 0", 6'b0, 0, 0);
+    upd(1, 0, 0, 0); chk("H after rst: 4th visible after release = count 1", seq[1], 0, 0);
+
+    // G: advance counting (spec 6.5 Object clock): HBLANK without pulse = 0 advances, HBLANK pulse = 1, visible = 1, visible pulse = 2 then 0
+    nusiz = 0; clear();
+    repeat (20) upd(0, 0, 0, 0); chk("G HBLANK, no pulse: 20 updates, no advance", 6'b0, 0, 0);
+    repeat (3) upd(0, 1, 0, 0); chk("G HBLANK pulses: 3 advances, no count yet", 6'b0, 0, 0);
+    upd(0, 1, 0, 0); chk("G HBLANK pulses: 4th advance steps the counter", seq[1], 0, 0);
+    clear(); repeat (3) upd(1, 0, 0, 0); upd(0, 0, 0, 0); chk("G 3 visible + HBLANK update: 3 advances", 6'b0, 0, 0);
+    upd(1, 0, 0, 0); chk("G 4th visible advance steps", seq[1], 0, 0);
+    clear(); upd(1, 1, 0, 0); chk("G visible pulse: 2 advances", 6'b0, 0, 0);
+    upd(1, 0, 0, 0); chk("G update after the pulse: 0 advances", 6'b0, 0, 0);
+    upd(1, 0, 0, 0); chk("G 3rd advance: no count yet", 6'b0, 0, 0);
+    upd(1, 0, 0, 0); chk("G 4th advance (pulse = net 0 motion) steps", seq[1], 0, 0);
+    clear(); upd(1, 0, 0, 0); upd(1, 1, 0, 0); upd(1, 0, 0, 0); chk("G 1+2+0 = 3 advances", 6'b0, 0, 0);
+    upd(1, 0, 0, 0); chk("G 1+2+0+1 = 4 advances steps", seq[1], 0, 0);
+    clear(); repeat (2) upd(1, 0, 0, 0); upd(1, 1, 0, 0); chk("G 1+1+2 = 4 advances in 3 updates steps (pulse carries 2)", seq[1], 0, 0);
+    upd(1, 0, 0, 0); chk("G update after the pulse adds 0: still count 1", seq[1], 0, 0);
+    repeat (3) upd(1, 0, 0, 0); chk("G 3 more advances: not yet count 2", seq[1], 0, 0); upd(1, 0, 0, 0); chk("G 4th more advance: count 2", seq[2], 0, 0);
+    // hold mid-phase: 2 advances, 5 idle updates, 2 more
+    clear(); repeat (2) upd(1, 0, 0, 0); repeat (5) upd(0, 0, 0, 0); chk("G idle updates hold the ring phase", 6'b0, 0, 0);
+    upd(1, 0, 0, 0); chk("G ring phase kept: 3 advances", 6'b0, 0, 0); upd(1, 0, 0, 0); chk("G ring phase kept: 4th steps", seq[1], 0, 0);
+    // a RES in HBLANK holds the reset until blank ends (spec 6.5 landing): pulses in HBLANK do not count
+    clear(); repeat (7) upd(1, 0, 0, 0); upd(0, 0, 1, 0); repeat (6) upd(0, 1, 0, 0); chk("G RES in HBLANK: pulses ignored while held", 6'b0, 0, 0);
 
     if (errs == 0) $display("PASS tb_objpos (%0d checks)", nchk); else $display("FAIL: %0d of %0d checks", errs, nchk);
     $finish;
