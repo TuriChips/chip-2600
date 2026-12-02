@@ -50,7 +50,7 @@ RESN = ('resp0', 'resp1', 'resm0', 'resm1', 'resbl')
 
 class Tia:
     # start delay in the object's own advances after the counter leaves a decode state; set by calibrate() (see check_landing)
-    START_DELAY = {'p': 6, 'm': 5, 'b': 5}
+    START_DELAY = {'p': 6, 'm': 5, 'b': 5, 'bres': 3}
 
     def __init__(self, delay=None):
         self.delay = dict(delay or self.START_DELAY)
@@ -179,6 +179,8 @@ class Tia:
                 res[i] = 1                                  # RESMP lock: a RESMx-like reset in this and the next clock
             oc.step(0, res[i], hb, (ec >> i) & 1, nus[i] & 7)
             ev = oc.events
+            if i == 4 and res[4]:                           # RESBL starts the ball on the same line (spec 4.3 ruling 5, 6.5): fires at the 3rd advance after the strobe
+                self.pend[4].append([self.delay['bres'], True])
             kind = 'p' if i < 2 else 'm' if i < 4 else 'b'
             adv = len(ev)
             fl = []

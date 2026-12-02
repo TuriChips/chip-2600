@@ -62,7 +62,7 @@ def landing(kind, c, delay=None, nusiz=0):
     elif kind == 'm':
         d.ops[(L, 0)] = (0x06, 0x0E); d.ops[(L, 2)] = (0x1D, 0x02); d.ops[(L, 4)] = (0x04, nusiz | 0x30); d.ops[(L, c)] = (0x12, 0)
     else:
-        d.ops[(L, 0)] = (0x08, 0x0E); d.ops[(L, 2)] = (0x1F, 0x02); d.ops[(L, 4)] = (0x0A, 0x30); d.ops[(L, c)] = (0x14, 0)
+        d.ops[(L, 0)] = (0x08, 0x0E); d.ops[(L, 2)] = (0x1F, 0x02); d.ops[(L, 4)] = (0x0A, 0x00); d.ops[(L, c)] = (0x14, 0)   # width 1: a wide ball strobed at c = 72 starts on L at s + 4 and its tail wraps to L+1 pixel 0 (same-line start, #187)
     d.run(L + 3)
     return first_x(d.pix, L + 1), d.pix
 
@@ -79,6 +79,18 @@ def check_landing(delay=None, cs=range(8, 73)):
             if c == 4: continue
             got, _ = landing(kind, c, delay)
             if got != contract(kind, c): bad.append((kind, c, got, contract(kind, c)))
+    return bad
+
+
+def check_ball_same_line(cs=range(25, 71)):
+    """L3 (#187, spec 4.3 ruling 5, 6.5): RESBL starts the ball on the SAME line at s + 4 (s = 3c + 3 - 68), a width-1 ball: the first lit pixel
+    after pixel 3 on the strobe line is s + 4.  The earlier position (pixel 2, from rst) is below that for c >= 25."""
+    bad = []
+    for c in cs:
+        _, pix = landing('b', c)
+        s = 3 * c + 3 - 68
+        xs = [x for x in sorted(pix.get(2, {})) if 3 <= x < 160 and pix[2][x][0] != 0]
+        if (xs[0] if xs else None) != s + 4: bad.append((c, xs[:1], s + 4))
     return bad
 
 
@@ -120,3 +132,6 @@ if __name__ == "__main__":
     else:
         bad = check_landing()
         print("landing rule: %d failures" % len(bad), bad[:10])
+        bad2 = check_ball_same_line()
+        print("RESBL same-line start: %d failures" % len(bad2), bad2[:10])
+        if bad or bad2: sys.exit(1)
