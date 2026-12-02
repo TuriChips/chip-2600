@@ -1,0 +1,42 @@
+# tests/random/a2600: system-level random test (spec 8.2 "C8-equivalent", chip-2600#149)
+
+Random 6507 programs run on `a2600` (rtl/top.v) and on the board model `ref/a2600.py`, compared **every model tick on every output port**
+(`syn blk lum col aud0 aud1`) and on the CPU-bus taps (`a[12:0] d rw`, in the last Φ2-high tick of each cycle, the only tick where they are defined).
+
+| File | What |
+|------|------|
+| `ref/m6507.py` | 6507 cycle model: 151 documented opcodes + D6's `$04` and `$AB #0`, bus cycle per cycle, RDY halts reads only |
+| `ref/tia.py` | the whole TIA as one tick-level model, composed from the existing ref/ blocks under spec 4.3 (C1–C6) |
+| `ref/a2600.py` | the board: decode, cartridge, RIOT (`ref/m6532.py`), bus residue, idle inputs, Φ2 = the TIA's Φ0 |
+| `gen.py` | random program generator (legal control flow, TIA/RIOT-biased accesses, a visible picture from the start) |
+| `run_cpu.py` + `tb_cpu.sv` | CPU-level check: `rtl/cpu/m6502.v` vs `ref/m6507.py`, bus trace per cycle, random RDY |
+| `check_tia_model.py` | self-checks of `ref/tia.py` against the spec contracts it is built to meet (landing rule, RESMP lock) |
+| `run_tia.py` + `tb_tia_cmp.sv` | TIA-level compare, rtl `tia` vs `ref/tia.py` per tick (same machinery, no CPU) |
+| `run_a2600.py` + `tb_a2600.sv` | the system compare |
+
+## Status (2026-12-02)
+* **CPU model vs RTL: done.** 300 seeds × 6000 cycles, random RDY, 0 differences (`logs/a2600_cpu_random.log`). All 153 opcodes (151 + D6's two) execute.
+  Two bus facts were *measured on the RTL*, not taken from a datasheet, and are in `ref/m6507.py`: the reset sequence has **three** reads at the PC (a 6502
+  has two) before the three stack reads and the vector, and RDY is **ignored from reset release until the first opcode fetch**.
+* **TIA model self-checks: done** (`logs/a2600_tia_model_checks.log`): RESPx/RESMx/RESBL landing rule for every strobe cycle c = 8…72 (both arms, three objects, 0 failures)
+  and the RESMP lock +4/+6/+10 (0 failures).
+* **System run on the RTL: NOT done.** `rtl/top.v` (`a2600`, chip-2600#147) is not on main, and `rtl/control/tia.v` on main does not elaborate (its object blocks
+  changed ports under it). So there is no RTL result, and no claim about the RTL here. When both land: `heavy python3 tests/random/a2600/run_a2600.py --seeds 200 --ticks 60000`.
+  The bench `tb_a2600.sv` is written to the spec 2.3 port list; if Zura's names differ only its instance line changes.
+* **D7 (random power-on) is not covered on the RTL.** The models take it (`Board(poweron=True)`, `--poweron` is model-only); the RTL can only be given
+  the same state by hierarchical deposit, which needs the names in Zura's top.
+
+## Model choices the spec does not fix (each is one line to change; a ruling from Igris turns them into spec text)
+1. **RDY/read sampling tick** (`ref/a2600.py` `_end_cycle`): the CPU takes RDY and read data in the last Φ2-high tick of its cycle (C2's tick). WSYNC release at SHB
+   against that tick decides whether the cycle at the line origin is halted: this is the "READY lead time" `[check]` of spec 6.3.
+2. **Reset hand-over** (`Board.RESET_TICKS`): `rst` high for 8 ticks, the CPU's reset sequence starts at the first Φ2 pulse after it falls. The TIA is in reset (no Φ0) while `rst` is high,
+   so how the real top gives the core its `ce` pulses during reset is Zura's.
+3. **PF index past 19** (`ref/tia.py`, A1): saturates at 19, as `rtl/datapath/tia_pf.v` documents. The spec is silent; only visible through PF collisions in HBLANK.
+4. **Start delay of the object scanners** (`Tia.START_DELAY` p 6, m 5, b 5 advances after the counter leaves a decode state): calibrated so the §6.5 landing rule holds for every strobe cycle;
+   spec 4.3 ruling 5 puts the delays in the blocks and names the landing rule as the contract.
+5. **RESMP lock event** at player main-scan clock 2w − 2, applied for two clocks like a RESMx strobe: the only placement that meets +4/+6/+10 with a causal rule.
+6. **Bus residue**: the CPU's write data counts as "driven"; a read of an unmapped bit returns the residue of the last cycle (spec 8.1 *Decision*, proposed).
+
+## What the programs exercise (model-only run, `logs/a2600_model_only.log`)
+Every TIA register including mirrors (`$0100`, `$0140`, `$0200`…), RESxx/HMOVE/HMCLR/WSYNC/RSYNC/CXCLR, RIOT RAM, I/O and timer with mirrors, cartridge reads, writes to the cartridge,
+RDY-halted reads, JMP (ind) with the NMOS page-wrap bug, BRK/RTI, JSR/RTS, decimal mode. Control flow is mostly forward so that every instruction runs.

@@ -21,3 +21,7 @@
 - Passed: S1 bench `tests/board/run_board.sh mock`: 34 programs (`logs/board-mock.log`), 26/26 broken-decode mutants fail (`logs/board-mutants.log`). Not yet on `rtl/top.v`: it isn't on main.
 - In progress: rerun on Zura's `a2600` when it lands (chip-2600#147), then adapt `tests/board/mut_board.sh` to its net names.
 - Blocked: the real top (Zura, #147). Spec gap filed: when is the `d` tap valid.
+## 2026-12-02 Beru (#149)
+- Passed: CPU model vs rtl/cpu, 300 seeds x 6000 cycles, 0 differences (logs/a2600_cpu_random.log); TIA model landing rule and RESMP lock self-checks, 0 failures (logs/a2600_tia_model_checks.log).
+- In progress: system run on `a2600` once rtl/top.v (#147) lands and `tia` elaborates again; model-only coverage run is logs/a2600_model_only.log.
+- Blocked: no RTL result possible yet: rtl/top.v is not on main and rtl/control/tia.v does not elaborate (object blocks changed ports). Zura.

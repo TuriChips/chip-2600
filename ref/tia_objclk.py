@@ -34,6 +34,8 @@ class ObjClock:
         self.owe = 0            # second advance owed to the NEXT clock? (no: n+1 gets 0) -> flag "n+1 delivers 0"
         self.skip = 0
         self.adv_total = 0      # advances absorbed since the last reset (scanner phase)
+        self.events = []        # per advance of the last step(): (start_main, start_copy) = this advance steps the counter OUT of a decode state
+                                # (spec 6.5: a copy decoded at count c starts drawing one count later; used by ref/tia.py)
 
     def advances(self, hblank, ec):
         if self.skip:           # n+1 after a visible merge
@@ -49,6 +51,7 @@ class ObjClock:
     def step(self, rst, res, hblank, ec, nusiz=0):
         """-> (adv, ring, q, start_main, start_copy, adv_total): state after this colour clock."""
         a = self.advances(hblank, ec)
+        self.events = []
         if rst or res:
             self.ring = 0; self.adv_total = 0
             if rst: self.skip = 0
@@ -56,9 +59,12 @@ class ObjClock:
             return 0, self.ring, q, m, c, 0
         q = m = c = None
         for _ in range(a):
+            _, pm, pc = self.pos.outputs(nusiz)
             self.ring = (self.ring + 1) % 4
             self.adv_total += 1
-            q, m, c = self.pos.step(0, int(self.ring == RING_ENTER_STEP), 0, nusiz)
+            stepped = int(self.ring == RING_ENTER_STEP)
+            q, m, c = self.pos.step(0, stepped, 0, nusiz)
+            self.events.append((int(pm and stepped), int(pc and stepped)))
         if q is None:
             q, m, c = self.pos.outputs(nusiz)
         return a, self.ring, q, m, c, self.adv_total
