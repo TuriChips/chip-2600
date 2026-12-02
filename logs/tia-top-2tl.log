@@ -1,0 +1,254 @@
+calibration: blk first falls 131 ticks after rst, origin -5 ticks after rst, scenes start 907 ticks after rst
+CS done: fails=0 checks=49
+C2/C4 done: fails=0 checks=314
+C3 done: fails=0 checks=374
+DOE done: fails=0 checks=378
+C6 done: fails=0 checks=382
+FAIL: PER missile+ball line 0 (a=22 b=0) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 3 4 9 
+   exp 8 
+FAIL: PER missile+ball line 1 (a=22 b=1) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 6 9 
+   exp 5 8 
+FAIL: PER missile+ball line 2 (a=22 b=2) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 6 9 
+   exp 5 8 
+FAIL: PER missile+ball line 3 (a=22 b=3) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 6 9 
+   exp 5 8 
+FAIL: PER missile+ball line 4 (a=22 b=4) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 6 9 
+   exp 5 8 
+FAIL: PER player line 1 (a=22 b=1) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 7 8 9 10 11 12 13 14 
+   exp 6 7 8 9 10 11 12 13 
+FAIL: PER player line 2 (a=22 b=2) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 7 8 9 10 11 12 13 14 
+   exp 6 7 8 9 10 11 12 13 
+FAIL: PER player line 3 (a=22 b=3) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 7 8 9 10 11 12 13 14 
+   exp 6 7 8 9 10 11 12 13 
+FAIL: PER player line 4 (a=22 b=4) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 7 8 9 10 11 12 13 14 
+   exp 6 7 8 9 10 11 12 13 
+FAIL: PER missile+ball line 0 (a=30 b=0) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 33 
+   exp 32 
+FAIL: PER missile+ball line 1 (a=30 b=1) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 30 33 
+   exp 29 32 
+FAIL: PER missile+ball line 2 (a=30 b=2) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 30 33 
+   exp 29 32 
+FAIL: PER missile+ball line 3 (a=30 b=3) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 30 33 
+   exp 29 32 
+FAIL: PER missile+ball line 4 (a=30 b=4) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 30 33 
+   exp 29 32 
+FAIL: PER player line 1 (a=30 b=1) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 31 32 33 34 35 36 37 38 
+   exp 30 31 32 33 34 35 36 37 
+FAIL: PER player line 2 (a=30 b=2) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 31 32 33 34 35 36 37 38 
+   exp 30 31 32 33 34 35 36 37 
+FAIL: PER player line 3 (a=30 b=3) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 31 32 33 34 35 36 37 38 
+   exp 30 31 32 33 34 35 36 37 
+FAIL: PER player line 4 (a=30 b=4) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 31 32 33 34 35 36 37 38 
+   exp 30 31 32 33 34 35 36 37 
+FAIL: PER missile+ball line 0 (a=40 b=0) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 63 
+   exp 62 
+FAIL: PER missile+ball line 1 (a=40 b=1) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 60 63 
+   exp 59 62 
+FAIL: PER missile+ball line 2 (a=40 b=2) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 60 63 
+   exp 59 62 
+FAIL: PER missile+ball line 3 (a=40 b=3) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 60 63 
+   exp 59 62 
+FAIL: PER missile+ball line 4 (a=40 b=4) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 60 63 
+   exp 59 62 
+FAIL: PER player line 1 (a=40 b=1) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 61 62 63 64 65 66 67 68 
+   exp 60 61 62 63 64 65 66 67 
+FAIL: PER player line 2 (a=40 b=2) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 61 62 63 64 65 66 67 68 
+   exp 60 61 62 63 64 65 66 67 
+FAIL: PER player line 3 (a=40 b=3) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 61 62 63 64 65 66 67 68 
+   exp 60 61 62 63 64 65 66 67 
+FAIL: PER player line 4 (a=40 b=4) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 61 62 63 64 65 66 67 68 
+   exp 60 61 62 63 64 65 66 67 
+FAIL: PER missile+ball line 0 (a=50 b=0) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 93 
+   exp 92 
+FAIL: PER missile+ball line 1 (a=50 b=1) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 90 93 
+   exp 89 92 
+FAIL: PER missile+ball line 2 (a=50 b=2) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 90 93 
+   exp 89 92 
+FAIL: PER missile+ball line 3 (a=50 b=3) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 90 93 
+   exp 89 92 
+FAIL: PER missile+ball line 4 (a=50 b=4) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 90 93 
+   exp 89 92 
+FAIL: PER player line 1 (a=50 b=1) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 91 92 93 94 95 96 97 98 
+   exp 90 91 92 93 94 95 96 97 
+FAIL: PER player line 2 (a=50 b=2) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 91 92 93 94 95 96 97 98 
+   exp 90 91 92 93 94 95 96 97 
+FAIL: PER player line 3 (a=50 b=3) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 91 92 93 94 95 96 97 98 
+   exp 90 91 92 93 94 95 96 97 
+FAIL: PER player line 4 (a=50 b=4) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 91 92 93 94 95 96 97 98 
+   exp 90 91 92 93 94 95 96 97 
+FAIL: PER missile+ball line 0 (a=60 b=0) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 123 
+   exp 122 
+FAIL: PER missile+ball line 1 (a=60 b=1) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 120 123 
+   exp 119 122 
+FAIL: PER missile+ball line 2 (a=60 b=2) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 120 123 
+   exp 119 122 
+FAIL: PER missile+ball line 3 (a=60 b=3) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 120 123 
+   exp 119 122 
+FAIL: PER missile+ball line 4 (a=60 b=4) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 120 123 
+   exp 119 122 
+FAIL: PER player line 1 (a=60 b=1) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 121 122 123 124 125 126 127 128 
+   exp 120 121 122 123 124 125 126 127 
+FAIL: PER player line 2 (a=60 b=2) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 121 122 123 124 125 126 127 128 
+   exp 120 121 122 123 124 125 126 127 
+FAIL: PER player line 3 (a=60 b=3) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 121 122 123 124 125 126 127 128 
+   exp 120 121 122 123 124 125 126 127 
+FAIL: PER player line 4 (a=60 b=4) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 121 122 123 124 125 126 127 128 
+   exp 120 121 122 123 124 125 126 127 
+FAIL: PER missile+ball line 0 (a=66 b=0) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 141 
+   exp 140 
+FAIL: PER missile+ball line 1 (a=66 b=1) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 138 141 
+   exp 137 140 
+FAIL: PER missile+ball line 2 (a=66 b=2) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 138 141 
+   exp 137 140 
+FAIL: PER missile+ball line 3 (a=66 b=3) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 138 141 
+   exp 137 140 
+FAIL: PER missile+ball line 4 (a=66 b=4) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 138 141 
+   exp 137 140 
+FAIL: PER player line 1 (a=66 b=1) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 139 140 141 142 143 144 145 146 
+   exp 138 139 140 141 142 143 144 145 
+FAIL: PER player line 2 (a=66 b=2) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 139 140 141 142 143 144 145 146 
+   exp 138 139 140 141 142 143 144 145 
+FAIL: PER player line 3 (a=66 b=3) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 139 140 141 142 143 144 145 146 
+   exp 138 139 140 141 142 143 144 145 
+FAIL: PER player line 4 (a=66 b=4) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 139 140 141 142 143 144 145 146 
+   exp 138 139 140 141 142 143 144 145 
+FAIL: PER missile+ball line 0 (a=71 b=0) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 156 
+   exp 155 
+FAIL: PER missile+ball line 1 (a=71 b=1) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 153 156 
+   exp 152 155 
+FAIL: PER missile+ball line 2 (a=71 b=2) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 153 156 
+   exp 152 155 
+FAIL: PER missile+ball line 3 (a=71 b=3) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 153 156 
+   exp 152 155 
+FAIL: PER missile+ball line 4 (a=71 b=4) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 153 156 
+   exp 152 155 
+PER done: fails=59 checks=441
+FAIL: T6M 1 pulse line 1 line 1 (a=20 b=5) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 
+   exp 5 
+FAIL: se line 2 (net zero) line 2 (a=20 b=5) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 6 
+   exp 5 
+FAIL: T6M 1 pulse line 1 line 1 (a=20 b=8) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 9 
+   exp 8 
+FAIL: se line 2 (net zero) line 2 (a=20 b=8) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 9 
+   exp 8 
+FAIL: T6M 1 pulse line 1 line 1 (a=21 b=5) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 
+   exp 5 
+FAIL: se line 2 (net zero) line 2 (a=21 b=5) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 6 
+   exp 5 
+FAIL: T6M 1 pulse line 1 line 1 (a=21 b=8) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 9 
+   exp 8 
+FAIL: se line 2 (net zero) line 2 (a=21 b=8) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 9 
+   exp 8 
+FAIL: T6M 1 pulse line 1 line 1 (a=22 b=8) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 9 
+   exp 8 
+FAIL: se line 2 (net zero) line 2 (a=22 b=8) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 9 
+   exp 8 
+FAIL: T6M 1 pulse line 1 line 1 (a=22 b=11) 3 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 12 
+   exp 10 11 
+FAIL: se line 2 (net zero) line 2 (a=22 b=11) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 12 
+   exp 11 
+FAIL: T6M 1 pulse line 1 line 1 (a=23 b=11) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 12 
+   exp 11 
+FAIL: se line 2 (net zero) line 2 (a=23 b=11) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 12 
+   exp 11 
+FAIL: T6M 1 pulse line 1 line 1 (a=23 b=14) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 14 15 
+   exp 
+FAIL: se line 2 (net zero) line 2 (a=23 b=14) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 15 
+   exp 14 
+FAIL: T6M 1 pulse line 1 line 1 (a=23 b=17) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 18 
+   exp 17 
+FAIL: se line 2 (net zero) line 2 (a=23 b=17) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 18 
+   exp 17 
+FAIL: T6M 1 pulse line 1 line 1 (a=24 b=17) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 
+   exp 17 
+FAIL: se line 2 (net zero) line 2 (a=24 b=17) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 18 
+   exp 17 
+FAIL: T6M 1 pulse line 1 line 1 (a=24 b=20) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 21 
+   exp 20 
+T6M single-pulse scenes: 76  fails=211 checks=593
+T6M 15-pulse scenes: 156  fails=523 checks=905
+T6P scenes: 242  fails=971 checks=1353
+T6R scenes: 30  fails=1031 checks=1413
+checks: 1413  failures: 1031
+FAIL: 1031 of 1413 checks
+tb/tia/tb_top.sv:495: $finish called at 13591335500 (1ps)
