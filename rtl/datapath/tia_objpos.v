@@ -149,7 +149,7 @@ module tia_objpos #(
                 qr <= 6'd0; ph <= 2'd0; sk <= 1'b0;
                 hold <= ~motck; lose <= motck;
                 dm <= dm; dc <= dc;
-                if (BALL) dm <= dm | INJ;   // RESBL: first pixel at s + 4 (fires at advance 3)
+                if (BALL) dm <= dm | (motck ? INJ : (INJ >> 1));   // RESBL: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper
             end else begin
                 qr <= q2; ph <= p2; dm <= m2; dc <= c2;
                 if (hold & motck) hold <= 1'b0;
