@@ -19,7 +19,7 @@ S=$PDK_ROOT/sky130A/libs.ref/sky130_fd_sc_hd
 command -v openroad >/dev/null || { echo "synth: SKIP, openroad (OpenSTA) not installed. Committed synth/report.txt is from a local run."; exit 0; }
 python3 -I $D/sky130/filter_lib.py $S/lib/sky130_fd_sc_hd__tt_025C_1v80.lib $W/f.lib > $L/filter_lib.log
 # name:file[,file...] (first file is the top module's; z80_control instantiates z80_decode, so it takes both)
-BLOCKS=${BLOCKS:-"m6532:rtl/datapath/m6532.v tia_regs:rtl/control/tia_regs.v tia_hdec:rtl/control/tia_hdec.v tia_poly6:rtl/datapath/tia_poly6.v tia_objdec:rtl/datapath/tia_objdec.v tia_cx:rtl/control/tia_cx.v tia_inpt:rtl/control/tia_inpt.v tia_rd:rtl/control/tia_rd.v tia_pf:rtl/datapath/tia_pf.v tia_pgfx:rtl/datapath/tia_pgfx.v tia_mbgfx:rtl/datapath/tia_mbgfx.v tia_prio:rtl/control/tia_prio.v tia_objpos:rtl/datapath/tia_objpos.v,rtl/datapath/tia_poly6.v,rtl/datapath/tia_objdec.v tia_htime:rtl/control/tia_htime.v,rtl/control/tia_hdec.v,rtl/datapath/tia_poly6.v tia_hmove:rtl/datapath/tia_hmove.v tia_audio:rtl/datapath/tia_audio.v,rtl/datapath/tia_audio_ch.v"}
+BLOCKS=${BLOCKS:-"m6532:rtl/datapath/m6532.v tia_regs:rtl/control/tia_regs.v tia_hdec:rtl/control/tia_hdec.v tia_poly6:rtl/datapath/tia_poly6.v tia_objdec:rtl/datapath/tia_objdec.v tia_cx:rtl/control/tia_cx.v tia_inpt:rtl/control/tia_inpt.v tia_rd:rtl/control/tia_rd.v tia_pf:rtl/datapath/tia_pf.v tia_pgfx:rtl/datapath/tia_pgfx.v tia_mbgfx:rtl/datapath/tia_mbgfx.v tia_prio:rtl/control/tia_prio.v tia_objpos:rtl/datapath/tia_objpos.v,rtl/datapath/tia_poly6.v,rtl/datapath/tia_objdec.v tia_htime:rtl/control/tia_htime.v,rtl/control/tia_hdec.v,rtl/datapath/tia_poly6.v tia_hmove:rtl/datapath/tia_hmove.v tia_audio:rtl/datapath/tia_audio.v,rtl/datapath/tia_audio_ch.v m6502:rtl/cpu/m6502.v,rtl/cpu/m6502_alu.v,rtl/cpu/m6502_control.v,rtl/cpu/m6502_decode.v,rtl/cpu/m6502_plan.v,rtl/cpu/m6502_regs.v,rtl/cpu/m6502_timing.v tia:rtl/control/tia.v,rtl/datapath/tia_pgfx.v,rtl/datapath/tia_mbgfx.v,rtl/datapath/tia_poly6.v,rtl/datapath/tia_audio_ch.v,rtl/datapath/tia_audio.v,rtl/datapath/tia_objdec.v,rtl/datapath/tia_objpos.v,rtl/control/tia_prio.v,rtl/control/tia_hdec.v,rtl/control/tia_htime.v,rtl/datapath/tia_hmove.v,rtl/control/tia_regs.v,rtl/datapath/tia_pf.v,rtl/control/tia_cx.v,rtl/control/tia_inpt.v,rtl/control/tia_rd.v"}
 
 run_one() { # name file-list
   local n=$1; shift; local src="$*"
@@ -49,13 +49,13 @@ row() { # name -> table row from its logs
 }
 for b in $BLOCKS; do
   n=${b%%:*}; files=${b#*:}
-  run_one $n ${files//,/ }
-  row $n >> $W/rows
+  if run_one $n ${files//,/ }; then row $n >> $W/rows
+  else printf '%-12s FAILED: yosys or STA stopped, see %s/%s.yosys.log\n' $n $L $n >> $W/rows; fi
 done
 {
 cat $W/head $W/rows
 echo
-echo "full chip tia / a2600: not synthesised, RTL not on main yet."
+echo "a2600 board (m6502 + tia + m6532): not synthesised, rtl/top.v not on main yet."
 echo
 echo "== warnings"; grep -H -i 'warning' $L/*.yosys.log | sed 's|^synth/logs/||; s|\.yosys\.log:|: |' | grep -v -e 'combinational (run' -e 'unsupported expression' || echo none
 } | tee $D/report.txt

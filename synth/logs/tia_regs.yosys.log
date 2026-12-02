@@ -22,13 +22,13 @@
  Yosys 0.33 (git sha1 2584903a060)
 
 
--- Running command `read_liberty -lib /tmp/tmp.mhrbf4sDCL/f.lib; read_verilog -I rtl/control rtl/control/tia_regs.v;
+-- Running command `read_liberty -lib /tmp/tmp.aJHUtCenY0/f.lib; read_verilog -I rtl/control rtl/control/tia_regs.v;
    hierarchy -check -top tia_regs; proc; flatten; opt; wreduce; alumacc; opt; memory -nomap -nordff; memory_map; opt -full; techmap; opt -fast;
    dfflegalize -cell $_DFF_P_ 01 -cell $_DLATCH_P_ x;
-   dfflibmap -liberty /tmp/tmp.mhrbf4sDCL/f.lib; abc -D 100000 -liberty /tmp/tmp.mhrbf4sDCL/f.lib; opt_clean -purge; check -assert;
-   tee -o synth/logs/tia_regs.stat.txt stat -liberty /tmp/tmp.mhrbf4sDCL/f.lib; write_verilog -noattr -noexpr /tmp/tmp.mhrbf4sDCL/tia_regs.v' --
+   dfflibmap -liberty /tmp/tmp.aJHUtCenY0/f.lib; abc -D 100000 -liberty /tmp/tmp.aJHUtCenY0/f.lib; opt_clean -purge; check -assert;
+   tee -o synth/logs/tia_regs.stat.txt stat -liberty /tmp/tmp.aJHUtCenY0/f.lib; write_verilog -noattr -noexpr /tmp/tmp.aJHUtCenY0/tia_regs.v' --
 
-1. Executing Liberty frontend: /tmp/tmp.mhrbf4sDCL/f.lib
+1. Executing Liberty frontend: /tmp/tmp.aJHUtCenY0/f.lib
 Imported 364 cell types from liberty file.
 
 2. Executing Verilog-2005 frontend: rtl/control/tia_regs.v
@@ -51,12 +51,13 @@ Removed 0 unused modules.
 Cleaned up 0 empty switches.
 
 4.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
-Marked 1 switch rules as full_case in process $proc$rtl/control/tia_regs.v:79$1 in module tia_regs.
+Marked 1 switch rules as full_case in process $proc$rtl/control/tia_regs.v:224$4 in module tia_regs.
+Marked 2 switch rules as full_case in process $proc$rtl/control/tia_regs.v:121$3 in module tia_regs.
 Removed a total of 0 dead cases.
 
 4.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
-Removed 10 redundant assignments.
-Promoted 0 assignments to connections.
+Removed 38 redundant assignments.
+Promoted 48 assignments to connections.
 
 4.4. Executing PROC_INIT pass (extract init attributes).
 
@@ -67,161 +68,278 @@ Converted 0 switches.
 <suppressed ~3 debug messages>
 
 4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
-Creating decoders for process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-     1/48: $0\cxclr_s[0:0]
-     2/48: $0\hmclr_s[0:0]
-     3/48: $0\hmove_s[0:0]
-     4/48: $0\resbl_s[0:0]
-     5/48: $0\resm1_s[0:0]
-     6/48: $0\resm0_s[0:0]
-     7/48: $0\resp1_s[0:0]
-     8/48: $0\resp0_s[0:0]
-     9/48: $0\rsync_s[0:0]
-    10/48: $0\wsync_s[0:0]
-    11/48: $0\resmp1[0:0]
-    12/48: $0\resmp0[0:0]
-    13/48: $0\vdelbl[0:0]
-    14/48: $0\vdelp1[0:0]
-    15/48: $0\vdelp0[0:0]
-    16/48: $0\hmbl[3:0]
-    17/48: $0\hmm1[3:0]
-    18/48: $0\hmm0[3:0]
-    19/48: $0\hmp1[3:0]
-    20/48: $0\hmp0[3:0]
-    21/48: $0\enabl_old[0:0]
-    22/48: $0\enabl_new[0:0]
-    23/48: $0\enam1[0:0]
-    24/48: $0\enam0[0:0]
-    25/48: $0\grp1_old[7:0]
-    26/48: $0\grp1_new[7:0]
-    27/48: $0\grp0_old[7:0]
-    28/48: $0\grp0_new[7:0]
-    29/48: $0\audv1[3:0]
-    30/48: $0\audv0[3:0]
-    31/48: $0\audf1[4:0]
-    32/48: $0\audf0[4:0]
-    33/48: $0\audc1[3:0]
-    34/48: $0\audc0[3:0]
-    35/48: $0\pf2[7:0]
-    36/48: $0\pf1[7:0]
-    37/48: $0\pf0[3:0]
-    38/48: $0\refp1[0:0]
-    39/48: $0\refp0[0:0]
-    40/48: $0\ctrlpf[4:0]
-    41/48: $0\colubk[6:0]
-    42/48: $0\colupf[6:0]
-    43/48: $0\colup1[6:0]
-    44/48: $0\colup0[6:0]
-    45/48: $0\nusiz1[4:0]
-    46/48: $0\nusiz0[4:0]
-    47/48: $0\vblank[2:0]
-    48/48: $0\vsync[0:0]
+Creating decoders for process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+     1/38: $0\s_resmp1[0:0]
+     2/38: $0\s_resmp0[0:0]
+     3/38: $0\s_vdelbl[0:0]
+     4/38: $0\s_vdelp1[0:0]
+     5/38: $0\s_vdelp0[0:0]
+     6/38: $0\s_hmbl[3:0]
+     7/38: $0\s_hmm1[3:0]
+     8/38: $0\s_hmm0[3:0]
+     9/38: $0\s_hmp1[3:0]
+    10/38: $0\s_hmp0[3:0]
+    11/38: $0\s_enabl_old[0:0]
+    12/38: $0\s_enabl_new[0:0]
+    13/38: $0\s_enam1[0:0]
+    14/38: $0\s_enam0[0:0]
+    15/38: $0\s_grp1_old[7:0]
+    16/38: $0\s_grp1_new[7:0]
+    17/38: $0\s_grp0_old[7:0]
+    18/38: $0\s_grp0_new[7:0]
+    19/38: $0\s_audv1[3:0]
+    20/38: $0\s_audv0[3:0]
+    21/38: $0\s_audf1[4:0]
+    22/38: $0\s_audf0[4:0]
+    23/38: $0\s_audc1[3:0]
+    24/38: $0\s_audc0[3:0]
+    25/38: $0\s_pf2[7:0]
+    26/38: $0\s_pf1[7:0]
+    27/38: $0\s_pf0[3:0]
+    28/38: $0\s_refp1[0:0]
+    29/38: $0\s_refp0[0:0]
+    30/38: $0\s_ctrlpf[4:0]
+    31/38: $0\s_colubk[6:0]
+    32/38: $0\s_colupf[6:0]
+    33/38: $0\s_colup1[6:0]
+    34/38: $0\s_colup0[6:0]
+    35/38: $0\s_nusiz1[4:0]
+    36/38: $0\s_nusiz0[4:0]
+    37/38: $0\s_vblank[2:0]
+    38/38: $0\s_vsync[0:0]
+Creating decoders for process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+     1/96: $2\vsync[0:0]
+     2/96: $2\cxclr_s[0:0]
+     3/96: $2\hmclr_s[0:0]
+     4/96: $2\hmove_s[0:0]
+     5/96: $2\resbl_s[0:0]
+     6/96: $2\resm1_s[0:0]
+     7/96: $2\resm0_s[0:0]
+     8/96: $2\resp1_s[0:0]
+     9/96: $2\resp0_s[0:0]
+    10/96: $2\rsync_s[0:0]
+    11/96: $2\wsync_s[0:0]
+    12/96: $2\resmp1[0:0]
+    13/96: $2\resmp0[0:0]
+    14/96: $2\vdelbl[0:0]
+    15/96: $2\vdelp1[0:0]
+    16/96: $2\vdelp0[0:0]
+    17/96: $2\hmbl[3:0]
+    18/96: $2\hmm1[3:0]
+    19/96: $2\hmm0[3:0]
+    20/96: $2\hmp1[3:0]
+    21/96: $2\hmp0[3:0]
+    22/96: $2\enabl_old[0:0]
+    23/96: $2\enabl_new[0:0]
+    24/96: $2\enam1[0:0]
+    25/96: $2\enam0[0:0]
+    26/96: $2\grp1_old[7:0]
+    27/96: $2\grp1_new[7:0]
+    28/96: $2\grp0_old[7:0]
+    29/96: $2\grp0_new[7:0]
+    30/96: $2\audv1[3:0]
+    31/96: $2\audv0[3:0]
+    32/96: $2\audf1[4:0]
+    33/96: $2\audf0[4:0]
+    34/96: $2\audc1[3:0]
+    35/96: $2\audc0[3:0]
+    36/96: $2\pf2[7:0]
+    37/96: $2\pf1[7:0]
+    38/96: $2\pf0[3:0]
+    39/96: $2\refp1[0:0]
+    40/96: $2\refp0[0:0]
+    41/96: $2\ctrlpf[4:0]
+    42/96: $2\colubk[6:0]
+    43/96: $2\colupf[6:0]
+    44/96: $2\colup1[6:0]
+    45/96: $2\colup0[6:0]
+    46/96: $2\nusiz1[4:0]
+    47/96: $2\nusiz0[4:0]
+    48/96: $2\vblank[2:0]
+    49/96: $1\cxclr_s[0:0]
+    50/96: $1\hmclr_s[0:0]
+    51/96: $1\hmove_s[0:0]
+    52/96: $1\resbl_s[0:0]
+    53/96: $1\resm1_s[0:0]
+    54/96: $1\resm0_s[0:0]
+    55/96: $1\resp1_s[0:0]
+    56/96: $1\resp0_s[0:0]
+    57/96: $1\rsync_s[0:0]
+    58/96: $1\wsync_s[0:0]
+    59/96: $1\resmp1[0:0]
+    60/96: $1\resmp0[0:0]
+    61/96: $1\vdelbl[0:0]
+    62/96: $1\vdelp1[0:0]
+    63/96: $1\vdelp0[0:0]
+    64/96: $1\hmbl[3:0]
+    65/96: $1\hmm1[3:0]
+    66/96: $1\hmm0[3:0]
+    67/96: $1\hmp1[3:0]
+    68/96: $1\hmp0[3:0]
+    69/96: $1\enabl_old[0:0]
+    70/96: $1\enabl_new[0:0]
+    71/96: $1\enam1[0:0]
+    72/96: $1\enam0[0:0]
+    73/96: $1\grp1_old[7:0]
+    74/96: $1\grp1_new[7:0]
+    75/96: $1\grp0_old[7:0]
+    76/96: $1\grp0_new[7:0]
+    77/96: $1\audv1[3:0]
+    78/96: $1\audv0[3:0]
+    79/96: $1\audf1[4:0]
+    80/96: $1\audf0[4:0]
+    81/96: $1\audc1[3:0]
+    82/96: $1\audc0[3:0]
+    83/96: $1\pf2[7:0]
+    84/96: $1\pf1[7:0]
+    85/96: $1\pf0[3:0]
+    86/96: $1\refp1[0:0]
+    87/96: $1\refp0[0:0]
+    88/96: $1\ctrlpf[4:0]
+    89/96: $1\colubk[6:0]
+    90/96: $1\colupf[6:0]
+    91/96: $1\colup1[6:0]
+    92/96: $1\colup0[6:0]
+    93/96: $1\nusiz1[4:0]
+    94/96: $1\nusiz0[4:0]
+    95/96: $1\vblank[2:0]
+    96/96: $1\vsync[0:0]
 
 4.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\tia_regs.\vsync' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\vblank' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\nusiz0' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\nusiz1' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\colup0' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\colup1' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\colupf' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\colubk' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\ctrlpf' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\refp0' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\refp1' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\pf0' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\pf1' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\pf2' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\audc0' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\audc1' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\audf0' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\audf1' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\audv0' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\audv1' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\grp0_new' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\grp0_old' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\grp1_new' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\grp1_old' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\enam0' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\enam1' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\enabl_new' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\enabl_old' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\hmp0' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\hmp1' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\hmm0' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\hmm1' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\hmbl' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\vdelp0' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\vdelp1' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\vdelbl' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\resmp0' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\resmp1' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\wsync_s' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\rsync_s' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\resp0_s' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\resp1_s' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\resm0_s' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\resm1_s' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\resbl_s' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\hmove_s' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\hmclr_s' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+No latch inferred for signal `\tia_regs.\cxclr_s' from process `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
 
 4.9. Executing PROC_DFF pass (convert process syncs to FFs).
-Creating register for signal `\tia_regs.\vsync' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1337' with positive edge clock.
-Creating register for signal `\tia_regs.\vblank' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1338' with positive edge clock.
-Creating register for signal `\tia_regs.\nusiz0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1339' with positive edge clock.
-Creating register for signal `\tia_regs.\nusiz1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1340' with positive edge clock.
-Creating register for signal `\tia_regs.\colup0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1341' with positive edge clock.
-Creating register for signal `\tia_regs.\colup1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1342' with positive edge clock.
-Creating register for signal `\tia_regs.\colupf' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1343' with positive edge clock.
-Creating register for signal `\tia_regs.\colubk' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1344' with positive edge clock.
-Creating register for signal `\tia_regs.\ctrlpf' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1345' with positive edge clock.
-Creating register for signal `\tia_regs.\refp0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1346' with positive edge clock.
-Creating register for signal `\tia_regs.\refp1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1347' with positive edge clock.
-Creating register for signal `\tia_regs.\pf0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1348' with positive edge clock.
-Creating register for signal `\tia_regs.\pf1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1349' with positive edge clock.
-Creating register for signal `\tia_regs.\pf2' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1350' with positive edge clock.
-Creating register for signal `\tia_regs.\audc0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1351' with positive edge clock.
-Creating register for signal `\tia_regs.\audc1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1352' with positive edge clock.
-Creating register for signal `\tia_regs.\audf0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1353' with positive edge clock.
-Creating register for signal `\tia_regs.\audf1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1354' with positive edge clock.
-Creating register for signal `\tia_regs.\audv0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1355' with positive edge clock.
-Creating register for signal `\tia_regs.\audv1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1356' with positive edge clock.
-Creating register for signal `\tia_regs.\grp0_new' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1357' with positive edge clock.
-Creating register for signal `\tia_regs.\grp0_old' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1358' with positive edge clock.
-Creating register for signal `\tia_regs.\grp1_new' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1359' with positive edge clock.
-Creating register for signal `\tia_regs.\grp1_old' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1360' with positive edge clock.
-Creating register for signal `\tia_regs.\enam0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1361' with positive edge clock.
-Creating register for signal `\tia_regs.\enam1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1362' with positive edge clock.
-Creating register for signal `\tia_regs.\enabl_new' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1363' with positive edge clock.
-Creating register for signal `\tia_regs.\enabl_old' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1364' with positive edge clock.
-Creating register for signal `\tia_regs.\hmp0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1365' with positive edge clock.
-Creating register for signal `\tia_regs.\hmp1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1366' with positive edge clock.
-Creating register for signal `\tia_regs.\hmm0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1367' with positive edge clock.
-Creating register for signal `\tia_regs.\hmm1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1368' with positive edge clock.
-Creating register for signal `\tia_regs.\hmbl' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1369' with positive edge clock.
-Creating register for signal `\tia_regs.\vdelp0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1370' with positive edge clock.
-Creating register for signal `\tia_regs.\vdelp1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1371' with positive edge clock.
-Creating register for signal `\tia_regs.\vdelbl' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1372' with positive edge clock.
-Creating register for signal `\tia_regs.\resmp0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1373' with positive edge clock.
-Creating register for signal `\tia_regs.\resmp1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1374' with positive edge clock.
-Creating register for signal `\tia_regs.\wsync_s' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1375' with positive edge clock.
-Creating register for signal `\tia_regs.\rsync_s' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1376' with positive edge clock.
-Creating register for signal `\tia_regs.\resp0_s' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1377' with positive edge clock.
-Creating register for signal `\tia_regs.\resp1_s' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1378' with positive edge clock.
-Creating register for signal `\tia_regs.\resm0_s' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1379' with positive edge clock.
-Creating register for signal `\tia_regs.\resm1_s' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1380' with positive edge clock.
-Creating register for signal `\tia_regs.\resbl_s' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1381' with positive edge clock.
-Creating register for signal `\tia_regs.\hmove_s' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1382' with positive edge clock.
-Creating register for signal `\tia_regs.\hmclr_s' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1383' with positive edge clock.
-Creating register for signal `\tia_regs.\cxclr_s' using process `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-  created $dff cell `$procdff$1384' with positive edge clock.
+Creating register for signal `\tia_regs.\s_vsync' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1550' with positive edge clock.
+Creating register for signal `\tia_regs.\s_vblank' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1551' with positive edge clock.
+Creating register for signal `\tia_regs.\s_nusiz0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1552' with positive edge clock.
+Creating register for signal `\tia_regs.\s_nusiz1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1553' with positive edge clock.
+Creating register for signal `\tia_regs.\s_colup0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1554' with positive edge clock.
+Creating register for signal `\tia_regs.\s_colup1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1555' with positive edge clock.
+Creating register for signal `\tia_regs.\s_colupf' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1556' with positive edge clock.
+Creating register for signal `\tia_regs.\s_colubk' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1557' with positive edge clock.
+Creating register for signal `\tia_regs.\s_ctrlpf' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1558' with positive edge clock.
+Creating register for signal `\tia_regs.\s_refp0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1559' with positive edge clock.
+Creating register for signal `\tia_regs.\s_refp1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1560' with positive edge clock.
+Creating register for signal `\tia_regs.\s_pf0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1561' with positive edge clock.
+Creating register for signal `\tia_regs.\s_pf1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1562' with positive edge clock.
+Creating register for signal `\tia_regs.\s_pf2' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1563' with positive edge clock.
+Creating register for signal `\tia_regs.\s_audc0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1564' with positive edge clock.
+Creating register for signal `\tia_regs.\s_audc1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1565' with positive edge clock.
+Creating register for signal `\tia_regs.\s_audf0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1566' with positive edge clock.
+Creating register for signal `\tia_regs.\s_audf1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1567' with positive edge clock.
+Creating register for signal `\tia_regs.\s_audv0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1568' with positive edge clock.
+Creating register for signal `\tia_regs.\s_audv1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1569' with positive edge clock.
+Creating register for signal `\tia_regs.\s_grp0_new' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1570' with positive edge clock.
+Creating register for signal `\tia_regs.\s_grp0_old' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1571' with positive edge clock.
+Creating register for signal `\tia_regs.\s_grp1_new' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1572' with positive edge clock.
+Creating register for signal `\tia_regs.\s_grp1_old' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1573' with positive edge clock.
+Creating register for signal `\tia_regs.\s_enam0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1574' with positive edge clock.
+Creating register for signal `\tia_regs.\s_enam1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1575' with positive edge clock.
+Creating register for signal `\tia_regs.\s_enabl_new' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1576' with positive edge clock.
+Creating register for signal `\tia_regs.\s_enabl_old' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1577' with positive edge clock.
+Creating register for signal `\tia_regs.\s_hmp0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1578' with positive edge clock.
+Creating register for signal `\tia_regs.\s_hmp1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1579' with positive edge clock.
+Creating register for signal `\tia_regs.\s_hmm0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1580' with positive edge clock.
+Creating register for signal `\tia_regs.\s_hmm1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1581' with positive edge clock.
+Creating register for signal `\tia_regs.\s_hmbl' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1582' with positive edge clock.
+Creating register for signal `\tia_regs.\s_vdelp0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1583' with positive edge clock.
+Creating register for signal `\tia_regs.\s_vdelp1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1584' with positive edge clock.
+Creating register for signal `\tia_regs.\s_vdelbl' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1585' with positive edge clock.
+Creating register for signal `\tia_regs.\s_resmp0' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1586' with positive edge clock.
+Creating register for signal `\tia_regs.\s_resmp1' using process `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+  created $dff cell `$procdff$1587' with positive edge clock.
 
 4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
 
 4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
-Found and cleaned up 3 empty switches in `\tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
-Removing empty process `tia_regs.$proc$rtl/control/tia_regs.v:79$1'.
+Found and cleaned up 1 empty switch in `\tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+Removing empty process `tia_regs.$proc$rtl/control/tia_regs.v:224$4'.
+Found and cleaned up 2 empty switches in `\tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
+Removing empty process `tia_regs.$proc$rtl/control/tia_regs.v:121$3'.
 Cleaned up 3 empty switches.
 
 4.12. Executing OPT_EXPR pass (perform const folding).
@@ -245,8 +363,56 @@ Running muxtree optimizer on module \tia_regs..
   Creating internal representation of mux trees.
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
-Removed 0 multiplexer ports.
-<suppressed ~48 debug messages>
+    dead port 2/2 on $mux $procmux$1404.
+    dead port 2/2 on $mux $procmux$1355.
+    dead port 2/2 on $mux $procmux$1309.
+    dead port 2/2 on $mux $procmux$1264.
+    dead port 2/2 on $mux $procmux$1220.
+    dead port 2/2 on $mux $procmux$1177.
+    dead port 2/2 on $mux $procmux$1135.
+    dead port 2/2 on $mux $procmux$1094.
+    dead port 2/2 on $mux $procmux$1054.
+    dead port 2/2 on $mux $procmux$1015.
+    dead port 2/2 on $mux $procmux$977.
+    dead port 2/2 on $mux $procmux$940.
+    dead port 2/2 on $mux $procmux$904.
+    dead port 2/2 on $mux $procmux$869.
+    dead port 2/2 on $mux $procmux$840.
+    dead port 2/2 on $mux $procmux$812.
+    dead port 2/2 on $mux $procmux$785.
+    dead port 2/2 on $mux $procmux$759.
+    dead port 2/2 on $mux $procmux$734.
+    dead port 2/2 on $mux $procmux$710.
+    dead port 2/2 on $mux $procmux$687.
+    dead port 2/2 on $mux $procmux$665.
+    dead port 2/2 on $mux $procmux$643.
+    dead port 2/2 on $mux $procmux$620.
+    dead port 2/2 on $mux $procmux$599.
+    dead port 2/2 on $mux $procmux$579.
+    dead port 2/2 on $mux $procmux$560.
+    dead port 2/2 on $mux $procmux$538.
+    dead port 2/2 on $mux $procmux$530.
+    dead port 2/2 on $mux $procmux$522.
+    dead port 2/2 on $mux $procmux$514.
+    dead port 2/2 on $mux $procmux$506.
+    dead port 2/2 on $mux $procmux$498.
+    dead port 2/2 on $mux $procmux$485.
+    dead port 2/2 on $mux $procmux$473.
+    dead port 2/2 on $mux $procmux$462.
+    dead port 2/2 on $mux $procmux$452.
+    dead port 2/2 on $mux $procmux$443.
+    dead port 2/2 on $mux $procmux$395.
+    dead port 2/2 on $mux $procmux$348.
+    dead port 2/2 on $mux $procmux$314.
+    dead port 2/2 on $mux $procmux$281.
+    dead port 2/2 on $mux $procmux$249.
+    dead port 2/2 on $mux $procmux$218.
+    dead port 2/2 on $mux $procmux$188.
+    dead port 2/2 on $mux $procmux$180.
+    dead port 2/2 on $mux $procmux$173.
+    dead port 2/2 on $mux $procmux$167.
+Removed 48 multiplexer ports.
+<suppressed ~86 debug messages>
 
 6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_regs.
@@ -257,101 +423,52 @@ Finding identical cells in module `\tia_regs'.
 Removed a total of 0 cells.
 
 6.6. Executing OPT_DFF pass (perform DFF optimizations).
-Adding SRST signal on $procdff$1377 ($dff) from module tia_regs (D = $procmux$184_Y, Q = \resp0_s, rval = 1'0).
-Adding SRST signal on $procdff$1378 ($dff) from module tia_regs (D = $procmux$149_Y, Q = \resp1_s, rval = 1'0).
-Adding SRST signal on $procdff$1379 ($dff) from module tia_regs (D = $procmux$115_Y, Q = \resm0_s, rval = 1'0).
-Adding SRST signal on $procdff$1380 ($dff) from module tia_regs (D = $procmux$82_Y, Q = \resm1_s, rval = 1'0).
-Adding SRST signal on $procdff$1381 ($dff) from module tia_regs (D = $procmux$50_Y, Q = \resbl_s, rval = 1'0).
-Adding SRST signal on $procdff$1382 ($dff) from module tia_regs (D = $procmux$19_Y, Q = \hmove_s, rval = 1'0).
-Adding SRST signal on $procdff$1383 ($dff) from module tia_regs (D = $procmux$10_Y, Q = \hmclr_s, rval = 1'0).
-Adding SRST signal on $procdff$1384 ($dff) from module tia_regs (D = $procmux$2_Y, Q = \cxclr_s, rval = 1'0).
-Adding SRST signal on $procdff$1337 ($dff) from module tia_regs (D = $procmux$1332_Y, Q = \vsync, rval = 1'0).
-Adding EN signal on $auto$ff.cc:266:slice$1425 ($sdff) from module tia_regs (D = \d [1], Q = \vsync).
-Adding SRST signal on $procdff$1338 ($dff) from module tia_regs (D = $procmux$1281_Y, Q = \vblank, rval = 3'000).
-Adding EN signal on $auto$ff.cc:266:slice$1429 ($sdff) from module tia_regs (D = { \d [7:6] \d [1] }, Q = \vblank).
-Adding SRST signal on $procdff$1339 ($dff) from module tia_regs (D = $procmux$1231_Y, Q = \nusiz0, rval = 5'00000).
-Adding EN signal on $auto$ff.cc:266:slice$1433 ($sdff) from module tia_regs (D = { \d [5:4] \d [2:0] }, Q = \nusiz0).
-Adding SRST signal on $procdff$1340 ($dff) from module tia_regs (D = $procmux$1184_Y, Q = \nusiz1, rval = 5'00000).
-Adding EN signal on $auto$ff.cc:266:slice$1437 ($sdff) from module tia_regs (D = { \d [5:4] \d [2:0] }, Q = \nusiz1).
-Adding SRST signal on $procdff$1341 ($dff) from module tia_regs (D = $procmux$1138_Y, Q = \colup0, rval = 7'0000000).
-Adding EN signal on $auto$ff.cc:266:slice$1441 ($sdff) from module tia_regs (D = \d [7:1], Q = \colup0).
-Adding SRST signal on $procdff$1342 ($dff) from module tia_regs (D = $procmux$1093_Y, Q = \colup1, rval = 7'0000000).
-Adding EN signal on $auto$ff.cc:266:slice$1445 ($sdff) from module tia_regs (D = \d [7:1], Q = \colup1).
-Adding SRST signal on $procdff$1343 ($dff) from module tia_regs (D = $procmux$1049_Y, Q = \colupf, rval = 7'0000000).
-Adding EN signal on $auto$ff.cc:266:slice$1449 ($sdff) from module tia_regs (D = \d [7:1], Q = \colupf).
-Adding SRST signal on $procdff$1344 ($dff) from module tia_regs (D = $procmux$1006_Y, Q = \colubk, rval = 7'0000000).
-Adding EN signal on $auto$ff.cc:266:slice$1453 ($sdff) from module tia_regs (D = \d [7:1], Q = \colubk).
-Adding SRST signal on $procdff$1345 ($dff) from module tia_regs (D = $procmux$964_Y, Q = \ctrlpf, rval = 5'00000).
-Adding EN signal on $auto$ff.cc:266:slice$1457 ($sdff) from module tia_regs (D = { \d [5:4] \d [2:0] }, Q = \ctrlpf).
-Adding SRST signal on $procdff$1346 ($dff) from module tia_regs (D = $procmux$923_Y, Q = \refp0, rval = 1'0).
-Adding EN signal on $auto$ff.cc:266:slice$1461 ($sdff) from module tia_regs (D = \d [3], Q = \refp0).
-Adding SRST signal on $procdff$1347 ($dff) from module tia_regs (D = $procmux$883_Y, Q = \refp1, rval = 1'0).
-Adding EN signal on $auto$ff.cc:266:slice$1465 ($sdff) from module tia_regs (D = \d [3], Q = \refp1).
-Adding SRST signal on $procdff$1348 ($dff) from module tia_regs (D = $procmux$844_Y, Q = \pf0, rval = 4'0000).
-Adding EN signal on $auto$ff.cc:266:slice$1469 ($sdff) from module tia_regs (D = \d [7:4], Q = \pf0).
-Adding SRST signal on $procdff$1349 ($dff) from module tia_regs (D = $procmux$806_Y, Q = \pf1, rval = 8'00000000).
-Adding EN signal on $auto$ff.cc:266:slice$1473 ($sdff) from module tia_regs (D = \d, Q = \pf1).
-Adding SRST signal on $procdff$1350 ($dff) from module tia_regs (D = $procmux$769_Y, Q = \pf2, rval = 8'00000000).
-Adding EN signal on $auto$ff.cc:266:slice$1477 ($sdff) from module tia_regs (D = \d, Q = \pf2).
-Adding SRST signal on $procdff$1351 ($dff) from module tia_regs (D = $procmux$733_Y, Q = \audc0, rval = 4'0000).
-Adding EN signal on $auto$ff.cc:266:slice$1481 ($sdff) from module tia_regs (D = \d [3:0], Q = \audc0).
-Adding SRST signal on $procdff$1352 ($dff) from module tia_regs (D = $procmux$703_Y, Q = \audc1, rval = 4'0000).
-Adding EN signal on $auto$ff.cc:266:slice$1485 ($sdff) from module tia_regs (D = \d [3:0], Q = \audc1).
-Adding SRST signal on $procdff$1353 ($dff) from module tia_regs (D = $procmux$674_Y, Q = \audf0, rval = 5'00000).
-Adding EN signal on $auto$ff.cc:266:slice$1489 ($sdff) from module tia_regs (D = \d [4:0], Q = \audf0).
-Adding SRST signal on $procdff$1354 ($dff) from module tia_regs (D = $procmux$646_Y, Q = \audf1, rval = 5'00000).
-Adding EN signal on $auto$ff.cc:266:slice$1493 ($sdff) from module tia_regs (D = \d [4:0], Q = \audf1).
-Adding SRST signal on $procdff$1355 ($dff) from module tia_regs (D = $procmux$619_Y, Q = \audv0, rval = 4'0000).
-Adding EN signal on $auto$ff.cc:266:slice$1497 ($sdff) from module tia_regs (D = \d [3:0], Q = \audv0).
-Adding SRST signal on $procdff$1356 ($dff) from module tia_regs (D = $procmux$593_Y, Q = \audv1, rval = 4'0000).
-Adding EN signal on $auto$ff.cc:266:slice$1501 ($sdff) from module tia_regs (D = \d [3:0], Q = \audv1).
-Adding SRST signal on $procdff$1357 ($dff) from module tia_regs (D = $procmux$568_Y, Q = \grp0_new, rval = 8'00000000).
-Adding EN signal on $auto$ff.cc:266:slice$1505 ($sdff) from module tia_regs (D = \d, Q = \grp0_new).
-Adding SRST signal on $procdff$1358 ($dff) from module tia_regs (D = $procmux$544_Y, Q = \grp0_old, rval = 8'00000000).
-Adding EN signal on $auto$ff.cc:266:slice$1509 ($sdff) from module tia_regs (D = \grp0_new, Q = \grp0_old).
-Adding SRST signal on $procdff$1359 ($dff) from module tia_regs (D = $procmux$521_Y, Q = \grp1_new, rval = 8'00000000).
-Adding EN signal on $auto$ff.cc:266:slice$1513 ($sdff) from module tia_regs (D = \d, Q = \grp1_new).
-Adding SRST signal on $procdff$1360 ($dff) from module tia_regs (D = $procmux$498_Y, Q = \grp1_old, rval = 8'00000000).
-Adding EN signal on $auto$ff.cc:266:slice$1517 ($sdff) from module tia_regs (D = \grp1_new, Q = \grp1_old).
-Adding SRST signal on $procdff$1361 ($dff) from module tia_regs (D = $procmux$474_Y, Q = \enam0, rval = 1'0).
-Adding EN signal on $auto$ff.cc:266:slice$1521 ($sdff) from module tia_regs (D = \d [1], Q = \enam0).
-Adding SRST signal on $procdff$1362 ($dff) from module tia_regs (D = $procmux$452_Y, Q = \enam1, rval = 1'0).
-Adding EN signal on $auto$ff.cc:266:slice$1525 ($sdff) from module tia_regs (D = \d [1], Q = \enam1).
-Adding SRST signal on $procdff$1363 ($dff) from module tia_regs (D = $procmux$431_Y, Q = \enabl_new, rval = 1'0).
-Adding EN signal on $auto$ff.cc:266:slice$1529 ($sdff) from module tia_regs (D = \d [1], Q = \enabl_new).
-Adding SRST signal on $procdff$1364 ($dff) from module tia_regs (D = $procmux$411_Y, Q = \enabl_old, rval = 1'0).
-Adding EN signal on $auto$ff.cc:266:slice$1533 ($sdff) from module tia_regs (D = \enabl_new, Q = \enabl_old).
-Adding SRST signal on $procdff$1365 ($dff) from module tia_regs (D = $procmux$388_Y, Q = \hmp0, rval = 4'0000).
-Adding EN signal on $auto$ff.cc:266:slice$1537 ($sdff) from module tia_regs (D = $procmux$385_Y, Q = \hmp0).
-Adding SRST signal on $procdff$1366 ($dff) from module tia_regs (D = $procmux$379_Y, Q = \hmp1, rval = 4'0000).
-Adding EN signal on $auto$ff.cc:266:slice$1543 ($sdff) from module tia_regs (D = $procmux$376_Y, Q = \hmp1).
-Adding SRST signal on $procdff$1367 ($dff) from module tia_regs (D = $procmux$370_Y, Q = \hmm0, rval = 4'0000).
-Adding EN signal on $auto$ff.cc:266:slice$1549 ($sdff) from module tia_regs (D = $procmux$367_Y, Q = \hmm0).
-Adding SRST signal on $procdff$1368 ($dff) from module tia_regs (D = $procmux$361_Y, Q = \hmm1, rval = 4'0000).
-Adding EN signal on $auto$ff.cc:266:slice$1555 ($sdff) from module tia_regs (D = $procmux$358_Y, Q = \hmm1).
-Adding SRST signal on $procdff$1369 ($dff) from module tia_regs (D = $procmux$352_Y, Q = \hmbl, rval = 4'0000).
-Adding EN signal on $auto$ff.cc:266:slice$1561 ($sdff) from module tia_regs (D = $procmux$349_Y, Q = \hmbl).
-Adding SRST signal on $procdff$1370 ($dff) from module tia_regs (D = $procmux$343_Y, Q = \vdelp0, rval = 1'0).
-Adding EN signal on $auto$ff.cc:266:slice$1567 ($sdff) from module tia_regs (D = \d [0], Q = \vdelp0).
-Adding SRST signal on $procdff$1371 ($dff) from module tia_regs (D = $procmux$329_Y, Q = \vdelp1, rval = 1'0).
-Adding EN signal on $auto$ff.cc:266:slice$1571 ($sdff) from module tia_regs (D = \d [0], Q = \vdelp1).
-Adding SRST signal on $procdff$1372 ($dff) from module tia_regs (D = $procmux$316_Y, Q = \vdelbl, rval = 1'0).
-Adding EN signal on $auto$ff.cc:266:slice$1575 ($sdff) from module tia_regs (D = \d [0], Q = \vdelbl).
-Adding SRST signal on $procdff$1373 ($dff) from module tia_regs (D = $procmux$304_Y, Q = \resmp0, rval = 1'0).
-Adding EN signal on $auto$ff.cc:266:slice$1579 ($sdff) from module tia_regs (D = \d [1], Q = \resmp0).
-Adding SRST signal on $procdff$1374 ($dff) from module tia_regs (D = $procmux$293_Y, Q = \resmp1, rval = 1'0).
-Adding EN signal on $auto$ff.cc:266:slice$1583 ($sdff) from module tia_regs (D = \d [1], Q = \resmp1).
-Adding SRST signal on $procdff$1375 ($dff) from module tia_regs (D = $procmux$281_Y, Q = \wsync_s, rval = 1'0).
-Adding SRST signal on $procdff$1376 ($dff) from module tia_regs (D = $procmux$232_Y, Q = \rsync_s, rval = 1'0).
+Adding SRST signal on $procdff$1580 ($dff) from module tia_regs (D = \hmm0, Q = \s_hmm0, rval = 4'0000).
+Adding SRST signal on $procdff$1581 ($dff) from module tia_regs (D = \hmm1, Q = \s_hmm1, rval = 4'0000).
+Adding SRST signal on $procdff$1582 ($dff) from module tia_regs (D = \hmbl, Q = \s_hmbl, rval = 4'0000).
+Adding SRST signal on $procdff$1583 ($dff) from module tia_regs (D = \vdelp0, Q = \s_vdelp0, rval = 1'0).
+Adding SRST signal on $procdff$1550 ($dff) from module tia_regs (D = \vsync, Q = \s_vsync, rval = 1'0).
+Adding SRST signal on $procdff$1584 ($dff) from module tia_regs (D = \vdelp1, Q = \s_vdelp1, rval = 1'0).
+Adding SRST signal on $procdff$1551 ($dff) from module tia_regs (D = \vblank, Q = \s_vblank, rval = 3'000).
+Adding SRST signal on $procdff$1552 ($dff) from module tia_regs (D = \nusiz0, Q = \s_nusiz0, rval = 5'00000).
+Adding SRST signal on $procdff$1585 ($dff) from module tia_regs (D = \vdelbl, Q = \s_vdelbl, rval = 1'0).
+Adding SRST signal on $procdff$1553 ($dff) from module tia_regs (D = \nusiz1, Q = \s_nusiz1, rval = 5'00000).
+Adding SRST signal on $procdff$1554 ($dff) from module tia_regs (D = \colup0, Q = \s_colup0, rval = 7'0000000).
+Adding SRST signal on $procdff$1555 ($dff) from module tia_regs (D = \colup1, Q = \s_colup1, rval = 7'0000000).
+Adding SRST signal on $procdff$1556 ($dff) from module tia_regs (D = \colupf, Q = \s_colupf, rval = 7'0000000).
+Adding SRST signal on $procdff$1586 ($dff) from module tia_regs (D = \resmp0, Q = \s_resmp0, rval = 1'0).
+Adding SRST signal on $procdff$1557 ($dff) from module tia_regs (D = \colubk, Q = \s_colubk, rval = 7'0000000).
+Adding SRST signal on $procdff$1587 ($dff) from module tia_regs (D = \resmp1, Q = \s_resmp1, rval = 1'0).
+Adding SRST signal on $procdff$1558 ($dff) from module tia_regs (D = \ctrlpf, Q = \s_ctrlpf, rval = 5'00000).
+Adding SRST signal on $procdff$1559 ($dff) from module tia_regs (D = \refp0, Q = \s_refp0, rval = 1'0).
+Adding SRST signal on $procdff$1560 ($dff) from module tia_regs (D = \refp1, Q = \s_refp1, rval = 1'0).
+Adding SRST signal on $procdff$1561 ($dff) from module tia_regs (D = \pf0, Q = \s_pf0, rval = 4'0000).
+Adding SRST signal on $procdff$1562 ($dff) from module tia_regs (D = \pf1, Q = \s_pf1, rval = 8'00000000).
+Adding SRST signal on $procdff$1563 ($dff) from module tia_regs (D = \pf2, Q = \s_pf2, rval = 8'00000000).
+Adding SRST signal on $procdff$1564 ($dff) from module tia_regs (D = \audc0, Q = \s_audc0, rval = 4'0000).
+Adding SRST signal on $procdff$1565 ($dff) from module tia_regs (D = \audc1, Q = \s_audc1, rval = 4'0000).
+Adding SRST signal on $procdff$1566 ($dff) from module tia_regs (D = \audf0, Q = \s_audf0, rval = 5'00000).
+Adding SRST signal on $procdff$1567 ($dff) from module tia_regs (D = \audf1, Q = \s_audf1, rval = 5'00000).
+Adding SRST signal on $procdff$1568 ($dff) from module tia_regs (D = \audv0, Q = \s_audv0, rval = 4'0000).
+Adding SRST signal on $procdff$1569 ($dff) from module tia_regs (D = \audv1, Q = \s_audv1, rval = 4'0000).
+Adding SRST signal on $procdff$1570 ($dff) from module tia_regs (D = \grp0_new, Q = \s_grp0_new, rval = 8'00000000).
+Adding SRST signal on $procdff$1571 ($dff) from module tia_regs (D = \grp0_old, Q = \s_grp0_old, rval = 8'00000000).
+Adding SRST signal on $procdff$1572 ($dff) from module tia_regs (D = \grp1_new, Q = \s_grp1_new, rval = 8'00000000).
+Adding SRST signal on $procdff$1573 ($dff) from module tia_regs (D = \grp1_old, Q = \s_grp1_old, rval = 8'00000000).
+Adding SRST signal on $procdff$1574 ($dff) from module tia_regs (D = \enam0, Q = \s_enam0, rval = 1'0).
+Adding SRST signal on $procdff$1575 ($dff) from module tia_regs (D = \enam1, Q = \s_enam1, rval = 1'0).
+Adding SRST signal on $procdff$1576 ($dff) from module tia_regs (D = \enabl_new, Q = \s_enabl_new, rval = 1'0).
+Adding SRST signal on $procdff$1577 ($dff) from module tia_regs (D = \enabl_old, Q = \s_enabl_old, rval = 1'0).
+Adding SRST signal on $procdff$1578 ($dff) from module tia_regs (D = \hmp0, Q = \s_hmp0, rval = 4'0000).
+Adding SRST signal on $procdff$1579 ($dff) from module tia_regs (D = \hmp1, Q = \s_hmp1, rval = 4'0000).
 
 6.7. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \tia_regs..
-Removed 129 unused cells and 281 unused wires.
-<suppressed ~130 debug messages>
+Removed 38 unused cells and 459 unused wires.
+<suppressed ~39 debug messages>
 
 6.8. Executing OPT_EXPR pass (perform const folding).
 Optimizing module tia_regs.
-<suppressed ~5 debug messages>
 
 6.9. Rerunning OPT passes. (Maybe there is more to do..)
 
@@ -361,7 +478,7 @@ Running muxtree optimizer on module \tia_regs..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~15 debug messages>
+<suppressed ~48 debug messages>
 
 6.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_regs.
@@ -369,79 +486,50 @@ Performed a total of 0 changes.
 
 6.12. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\tia_regs'.
-<suppressed ~63 debug messages>
-Removed a total of 21 cells.
+Removed a total of 0 cells.
 
 6.13. Executing OPT_DFF pass (perform DFF optimizations).
 
 6.14. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \tia_regs..
-Removed 0 unused cells and 21 unused wires.
-<suppressed ~1 debug messages>
 
 6.15. Executing OPT_EXPR pass (perform const folding).
 Optimizing module tia_regs.
 
-6.16. Rerunning OPT passes. (Maybe there is more to do..)
-
-6.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
-Running muxtree optimizer on module \tia_regs..
-  Creating internal representation of mux trees.
-  Evaluating internal representation of mux trees.
-  Analyzing evaluation results.
-Removed 0 multiplexer ports.
-<suppressed ~15 debug messages>
-
-6.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
-  Optimizing cells in module \tia_regs.
-Performed a total of 0 changes.
-
-6.19. Executing OPT_MERGE pass (detect identical cells).
-Finding identical cells in module `\tia_regs'.
-Removed a total of 0 cells.
-
-6.20. Executing OPT_DFF pass (perform DFF optimizations).
-
-6.21. Executing OPT_CLEAN pass (remove unused cells and wires).
-Finding unused cells or wires in module \tia_regs..
-
-6.22. Executing OPT_EXPR pass (perform const folding).
-Optimizing module tia_regs.
-
-6.23. Finished OPT passes. (There is nothing left to do.)
+6.16. Finished OPT passes. (There is nothing left to do.)
 
 7. Executing WREDUCE pass (reducing word size of cells).
-Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$51_CMP0 ($eq).
-Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$83_CMP0 ($eq).
-Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$116_CMP0 ($eq).
-Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$150_CMP0 ($eq).
-Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$185_CMP0 ($eq).
-Removed top 4 bits (of 6) from port B of cell tia_regs.$procmux$233_CMP0 ($eq).
-Removed top 4 bits (of 6) from port B of cell tia_regs.$procmux$282_CMP0 ($eq).
-Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$430_CMP0 ($eq).
-Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$451_CMP0 ($eq).
-Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$473_CMP0 ($eq).
-Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$543_CMP0 ($eq).
-Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$567_CMP0 ($eq).
-Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$592_CMP0 ($eq).
-Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$618_CMP0 ($eq).
-Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$645_CMP0 ($eq).
-Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$673_CMP0 ($eq).
-Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$702_CMP0 ($eq).
-Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$732_CMP0 ($eq).
-Removed top 2 bits (of 6) from port B of cell tia_regs.$procmux$768_CMP0 ($eq).
-Removed top 2 bits (of 6) from port B of cell tia_regs.$procmux$805_CMP0 ($eq).
-Removed top 2 bits (of 6) from port B of cell tia_regs.$procmux$843_CMP0 ($eq).
-Removed top 2 bits (of 6) from port B of cell tia_regs.$procmux$882_CMP0 ($eq).
-Removed top 2 bits (of 6) from port B of cell tia_regs.$procmux$922_CMP0 ($eq).
-Removed top 2 bits (of 6) from port B of cell tia_regs.$procmux$963_CMP0 ($eq).
-Removed top 2 bits (of 6) from port B of cell tia_regs.$procmux$1005_CMP0 ($eq).
-Removed top 2 bits (of 6) from port B of cell tia_regs.$procmux$1048_CMP0 ($eq).
-Removed top 3 bits (of 6) from port B of cell tia_regs.$procmux$1092_CMP0 ($eq).
-Removed top 3 bits (of 6) from port B of cell tia_regs.$procmux$1137_CMP0 ($eq).
-Removed top 3 bits (of 6) from port B of cell tia_regs.$procmux$1183_CMP0 ($eq).
-Removed top 3 bits (of 6) from port B of cell tia_regs.$procmux$1230_CMP0 ($eq).
-Removed top 5 bits (of 6) from port B of cell tia_regs.$procmux$1280_CMP0 ($eq).
+Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$217_CMP0 ($eq).
+Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$248_CMP0 ($eq).
+Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$280_CMP0 ($eq).
+Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$313_CMP0 ($eq).
+Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$347_CMP0 ($eq).
+Removed top 4 bits (of 6) from port B of cell tia_regs.$procmux$394_CMP0 ($eq).
+Removed top 4 bits (of 6) from port B of cell tia_regs.$procmux$442_CMP0 ($eq).
+Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$578_CMP0 ($eq).
+Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$598_CMP0 ($eq).
+Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$619_CMP0 ($eq).
+Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$686_CMP0 ($eq).
+Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$709_CMP0 ($eq).
+Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$733_CMP0 ($eq).
+Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$758_CMP0 ($eq).
+Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$784_CMP0 ($eq).
+Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$811_CMP0 ($eq).
+Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$839_CMP0 ($eq).
+Removed top 1 bits (of 6) from port B of cell tia_regs.$procmux$868_CMP0 ($eq).
+Removed top 2 bits (of 6) from port B of cell tia_regs.$procmux$903_CMP0 ($eq).
+Removed top 2 bits (of 6) from port B of cell tia_regs.$procmux$939_CMP0 ($eq).
+Removed top 2 bits (of 6) from port B of cell tia_regs.$procmux$976_CMP0 ($eq).
+Removed top 2 bits (of 6) from port B of cell tia_regs.$procmux$1014_CMP0 ($eq).
+Removed top 2 bits (of 6) from port B of cell tia_regs.$procmux$1053_CMP0 ($eq).
+Removed top 2 bits (of 6) from port B of cell tia_regs.$procmux$1093_CMP0 ($eq).
+Removed top 2 bits (of 6) from port B of cell tia_regs.$procmux$1134_CMP0 ($eq).
+Removed top 2 bits (of 6) from port B of cell tia_regs.$procmux$1176_CMP0 ($eq).
+Removed top 3 bits (of 6) from port B of cell tia_regs.$procmux$1219_CMP0 ($eq).
+Removed top 3 bits (of 6) from port B of cell tia_regs.$procmux$1263_CMP0 ($eq).
+Removed top 3 bits (of 6) from port B of cell tia_regs.$procmux$1308_CMP0 ($eq).
+Removed top 3 bits (of 6) from port B of cell tia_regs.$procmux$1354_CMP0 ($eq).
+Removed top 5 bits (of 6) from port B of cell tia_regs.$procmux$1403_CMP0 ($eq).
 
 8. Executing ALUMACC pass (create $alu and $macc cells).
 Extracting $alu and $macc cells in module tia_regs:
@@ -462,7 +550,7 @@ Running muxtree optimizer on module \tia_regs..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~15 debug messages>
+<suppressed ~48 debug messages>
 
 9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_regs.
@@ -513,7 +601,7 @@ Finding unused cells or wires in module \tia_regs..
 
 12.1. Executing OPT_EXPR pass (perform const folding).
 Optimizing module tia_regs.
-<suppressed ~15 debug messages>
+<suppressed ~20 debug messages>
 
 12.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\tia_regs'.
@@ -525,7 +613,7 @@ Running muxtree optimizer on module \tia_regs..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~5 debug messages>
+<suppressed ~38 debug messages>
 
 12.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_regs.
@@ -533,8 +621,7 @@ Performed a total of 0 changes.
 
 12.5. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\tia_regs'.
-<suppressed ~12 debug messages>
-Removed a total of 4 cells.
+Removed a total of 0 cells.
 
 12.6. Executing OPT_SHARE pass.
 
@@ -542,7 +629,7 @@ Removed a total of 4 cells.
 
 12.8. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \tia_regs..
-Removed 0 unused cells and 14 unused wires.
+Removed 0 unused cells and 10 unused wires.
 <suppressed ~1 debug messages>
 
 12.9. Executing OPT_EXPR pass (perform const folding).
@@ -556,7 +643,7 @@ Running muxtree optimizer on module \tia_regs..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~1 debug messages>
+<suppressed ~38 debug messages>
 
 12.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_regs.
@@ -609,23 +696,22 @@ Generating RTLIL representation for module `\_90_lut'.
 Successfully finished Verilog frontend.
 
 13.2. Continuing TECHMAP pass.
-Using extmapper simplemap for cells of type $eq.
-Using extmapper simplemap for cells of type $sdff.
 Using extmapper simplemap for cells of type $not.
-Using extmapper simplemap for cells of type $mux.
-Using extmapper simplemap for cells of type $reduce_or.
+Using extmapper simplemap for cells of type $and.
 Using extmapper simplemap for cells of type $logic_not.
-Using extmapper simplemap for cells of type $sdffe.
-Using extmapper simplemap for cells of type $reduce_and.
-Using extmapper simplemap for cells of type $reduce_bool.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $sdff.
+Using extmapper simplemap for cells of type $eq.
+Using template $paramod$bf2533632d512eac76dd186c0da49367e29b8e98\_90_pmux for cells of type $pmux.
+Using extmapper simplemap for cells of type $reduce_or.
 No more expansions possible.
-<suppressed ~209 debug messages>
+<suppressed ~297 debug messages>
 
 14. Executing OPT pass (performing simple optimizations).
 
 14.1. Executing OPT_EXPR pass (perform const folding).
 Optimizing module tia_regs.
-<suppressed ~268 debug messages>
+<suppressed ~440 debug messages>
 
 14.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\tia_regs'.
@@ -636,8 +722,8 @@ Removed a total of 262 cells.
 
 14.4. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \tia_regs..
-Removed 0 unused cells and 306 unused wires.
-<suppressed ~1 debug messages>
+Removed 30 unused cells and 401 unused wires.
+<suppressed ~31 debug messages>
 
 14.5. Finished fast OPT passes.
 
@@ -906,19 +992,19 @@ Warning: Found unsupported expression 'D&DE&!SCE|IQ&!DE&!SCE|SCD&SCE' in pin att
 
 16.1. Executing DFFLEGALIZE pass (convert FFs to types supported by the target).
 Mapping DFF cells in module `\tia_regs':
-  mapped 166 $_DFF_P_ cells to \sky130_fd_sc_hd__dfxtp_1 cells.
+  mapped 156 $_DFF_P_ cells to \sky130_fd_sc_hd__dfxtp_1 cells.
 
 17. Executing ABC pass (technology mapping using ABC).
 
 17.1. Extracting gate netlist of module `\tia_regs' to `<abc-temp-dir>/input.blif'..
-Extracted 491 gates and 664 wires to a netlist network with 172 inputs and 166 outputs.
+Extracted 598 gates and 771 wires to a netlist network with 172 inputs and 322 outputs.
 
 17.1.1. Executing ABC.
 Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
 ABC: ABC command line: "source <abc-temp-dir>/abc.script".
 ABC: 
 ABC: + read_blif <abc-temp-dir>/input.blif 
-ABC: + read_lib -w /tmp/tmp.mhrbf4sDCL/f.lib 
+ABC: + read_lib -w /tmp/tmp.aJHUtCenY0/f.lib 
 ABC: Parsing finished successfully.  Parsing time =     0.08 sec
 ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_12" without logic function.
 ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_3" without logic function.
@@ -994,7 +1080,7 @@ ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxbp_2
 ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_1".
 ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_2".
 ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_4".
-ABC: Library "sky130_fd_sc_hd__tt_025C_1v80" from "/tmp/tmp.mhrbf4sDCL/f.lib" has 290 cells (74 skipped: 62 seq; 0 tri-state; 12 no func; 0 dont_use).  Time =     0.12 sec
+ABC: Library "sky130_fd_sc_hd__tt_025C_1v80" from "/tmp/tmp.aJHUtCenY0/f.lib" has 290 cells (74 skipped: 62 seq; 0 tri-state; 12 no func; 0 dont_use).  Time =     0.12 sec
 ABC: Memory =   18.57 MB. Time =     0.12 sec
 ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
 ABC: + strash 
@@ -1014,38 +1100,37 @@ ABC: + &put
 ABC: + write_blif <abc-temp-dir>/output.blif 
 
 17.1.2. Re-integrating ABC results.
-ABC RESULTS:   sky130_fd_sc_hd__or3b_1 cells:        2
-ABC RESULTS:   sky130_fd_sc_hd__nand2b_1 cells:        3
-ABC RESULTS:   sky130_fd_sc_hd__nand4b_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__nor4bb_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__or3_1 cells:        1
 ABC RESULTS:   sky130_fd_sc_hd__and4b_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__and2_0 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__nand4_1 cells:        2
-ABC RESULTS:   sky130_fd_sc_hd__a21boi_0 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__or4b_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__nand4b_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__nand2b_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__nand4bb_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__nor4bb_1 cells:        5
+ABC RESULTS:   sky130_fd_sc_hd__nor3_1 cells:        6
 ABC RESULTS:   sky130_fd_sc_hd__nor4b_1 cells:        5
-ABC RESULTS:   sky130_fd_sc_hd__nand3b_1 cells:        2
-ABC RESULTS:   sky130_fd_sc_hd__nor3_1 cells:        7
+ABC RESULTS:   sky130_fd_sc_hd__or4_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__o2bb2ai_1 cells:        4
 ABC RESULTS:   sky130_fd_sc_hd__o211ai_1 cells:        4
-ABC RESULTS:   sky130_fd_sc_hd__o21ai_0 cells:        8
-ABC RESULTS:   sky130_fd_sc_hd__nand2_1 cells:      154
-ABC RESULTS:   sky130_fd_sc_hd__a21oi_1 cells:      103
-ABC RESULTS:   sky130_fd_sc_hd__nand3_1 cells:       67
-ABC RESULTS:   sky130_fd_sc_hd__mux2i_1 cells:       53
-ABC RESULTS:   sky130_fd_sc_hd__or3_1 cells:        2
-ABC RESULTS:   sky130_fd_sc_hd__nor4_1 cells:        4
-ABC RESULTS:   sky130_fd_sc_hd__nor2b_1 cells:        3
-ABC RESULTS:   sky130_fd_sc_hd__and3b_1 cells:        2
-ABC RESULTS:   sky130_fd_sc_hd__nor3b_1 cells:        2
-ABC RESULTS:   sky130_fd_sc_hd__nor2_1 cells:       60
-ABC RESULTS:        internal signals:      326
+ABC RESULTS:   sky130_fd_sc_hd__nand4_1 cells:       16
+ABC RESULTS:   sky130_fd_sc_hd__a21oi_1 cells:       16
+ABC RESULTS:   sky130_fd_sc_hd__nand3_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__nand2_1 cells:       52
+ABC RESULTS:   sky130_fd_sc_hd__mux2_1 cells:      136
+ABC RESULTS:   sky130_fd_sc_hd__and3_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__nor2b_1 cells:      143
+ABC RESULTS:   sky130_fd_sc_hd__and2_0 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__nor4_1 cells:        5
+ABC RESULTS:   sky130_fd_sc_hd__nor2_1 cells:        5
+ABC RESULTS:        internal signals:      277
 ABC RESULTS:           input signals:      172
-ABC RESULTS:          output signals:      166
+ABC RESULTS:          output signals:      322
 Removing temp directory.
 
 18. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \tia_regs..
-Removed 0 unused cells and 655 unused wires.
-<suppressed ~1 debug messages>
+Removed 0 unused cells and 631 unused wires.
+<suppressed ~2 debug messages>
 
 19. Executing CHECK pass (checking for obvious problems).
 Checking module tia_regs...
@@ -1055,45 +1140,44 @@ Found and reported 0 problems.
 
 === tia_regs ===
 
-   Number of wires:                547
-   Number of wire bits:            677
-   Number of public wires:          53
-   Number of public wire bits:     183
+   Number of wires:                344
+   Number of wire bits:            592
+   Number of public wires:          91
+   Number of public wire bits:     339
    Number of memories:               0
    Number of memory bits:            0
    Number of processes:              0
-   Number of cells:                660
-     sky130_fd_sc_hd__a21boi_0       4
-     sky130_fd_sc_hd__a21oi_1      103
-     sky130_fd_sc_hd__and2_0         1
-     sky130_fd_sc_hd__and3b_1        2
+   Number of cells:                575
+     sky130_fd_sc_hd__a21oi_1       16
+     sky130_fd_sc_hd__and2_0         4
+     sky130_fd_sc_hd__and3_1         1
      sky130_fd_sc_hd__and4b_1        1
-     sky130_fd_sc_hd__dfxtp_1      166
-     sky130_fd_sc_hd__mux2i_1       53
-     sky130_fd_sc_hd__nand2_1      154
-     sky130_fd_sc_hd__nand2b_1       3
-     sky130_fd_sc_hd__nand3_1       67
-     sky130_fd_sc_hd__nand3b_1       2
-     sky130_fd_sc_hd__nand4_1        2
+     sky130_fd_sc_hd__dfxtp_1      156
+     sky130_fd_sc_hd__mux2_1       136
+     sky130_fd_sc_hd__nand2_1       52
+     sky130_fd_sc_hd__nand2b_1       4
+     sky130_fd_sc_hd__nand3_1        4
+     sky130_fd_sc_hd__nand4_1       16
      sky130_fd_sc_hd__nand4b_1       1
-     sky130_fd_sc_hd__nor2_1        60
-     sky130_fd_sc_hd__nor2b_1        3
-     sky130_fd_sc_hd__nor3_1         7
-     sky130_fd_sc_hd__nor3b_1        2
-     sky130_fd_sc_hd__nor4_1         4
+     sky130_fd_sc_hd__nand4bb_1      2
+     sky130_fd_sc_hd__nor2_1         5
+     sky130_fd_sc_hd__nor2b_1      143
+     sky130_fd_sc_hd__nor3_1         6
+     sky130_fd_sc_hd__nor4_1         5
      sky130_fd_sc_hd__nor4b_1        5
-     sky130_fd_sc_hd__nor4bb_1       4
+     sky130_fd_sc_hd__nor4bb_1       5
      sky130_fd_sc_hd__o211ai_1       4
-     sky130_fd_sc_hd__o21ai_0        8
-     sky130_fd_sc_hd__or3_1          2
-     sky130_fd_sc_hd__or3b_1         2
+     sky130_fd_sc_hd__o2bb2ai_1      4
+     sky130_fd_sc_hd__or3_1          1
+     sky130_fd_sc_hd__or4_1          3
+     sky130_fd_sc_hd__or4b_1         1
 
-   Chip area for module '\tia_regs': 5904.412800
+   Chip area for module '\tia_regs': 6319.811200
 
 21. Executing Verilog backend.
 Dumping module `\tia_regs'.
 
 Warnings: 26 unique messages, 234 total
-End of script. Logfile hash: 2a923d21c1, CPU: user 0.68s system 0.02s, MEM: 37.52 MB peak
+End of script. Logfile hash: 5a404f48ff, CPU: user 0.72s system 0.02s, MEM: 38.53 MB peak
 Yosys 0.33 (git sha1 2584903a060)
-Time spent: 29% 1x abc (0 sec), 16% 2x read_liberty (0 sec), ...
+Time spent: 29% 1x abc (0 sec), 15% 2x read_liberty (0 sec), ...

@@ -12,8 +12,8 @@ The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/turichips/too
 [INFO ODB-0225]     Created 437 library cells
 [INFO ODB-0226] Finished LEF file:  /home/turichips/tools/mm/root/envs/pdk/share/pdk/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef
 == worst path (any start to any end: reg-to-reg, input-to-reg, reg-to-output, input-to-output)
-Startpoint: a[5] (input port clocked by clk)
-Endpoint: _1003_ (rising edge-triggered flip-flop clocked by clk)
+Startpoint: wr (input port clocked by clk)
+Endpoint: _754_ (rising edge-triggered flip-flop clocked by clk)
 Path Group: clk
 Path Type: max
 
@@ -21,26 +21,26 @@ Path Type: max
 -----------------------------------------------------------
    0.000    0.000   clock clk (rise edge)
    0.000    0.000   clock network delay (ideal)
-   0.000    0.000 v input external delay
-   0.000    0.000 v a[5] (in)
-   2.890    2.890 ^ _0499_/Y (sky130_fd_sc_hd__nor3b_1)
-   0.600    3.490 v _0553_/Y (sky130_fd_sc_hd__nand2_1)
-   0.241    3.731 ^ _0554_/Y (sky130_fd_sc_hd__nand2_1)
-   0.082    3.813 v _0556_/Y (sky130_fd_sc_hd__a21oi_1)
-   0.003    3.816 v _1003_/D (sky130_fd_sc_hd__dfxtp_1)
-            3.816   data arrival time
+   0.000    0.000 ^ input external delay
+   0.000    0.000 ^ wr (in)
+   0.722    0.722 ^ _411_/Y (sky130_fd_sc_hd__nor4bb_1)
+   0.752    1.474 ^ _472_/X (sky130_fd_sc_hd__and2_0)
+   0.376    1.849 v _473_/X (sky130_fd_sc_hd__mux2_1)
+   0.125    1.974 v _474_/Y (sky130_fd_sc_hd__nor2b_1)
+   0.003    1.977 v _754_/D (sky130_fd_sc_hd__dfxtp_1)
+            1.977   data arrival time
 
  100.000  100.000   clock clk (rise edge)
    0.000  100.000   clock network delay (ideal)
    0.000  100.000   clock reconvergence pessimism
-          100.000 ^ _1003_/CLK (sky130_fd_sc_hd__dfxtp_1)
-  -0.124   99.876   library setup time
-           99.876   data required time
+          100.000 ^ _754_/CLK (sky130_fd_sc_hd__dfxtp_1)
+  -0.115   99.885   library setup time
+           99.885   data required time
 -----------------------------------------------------------
-           99.876   data required time
-           -3.816   data arrival time
+           99.885   data required time
+           -1.977   data arrival time
 -----------------------------------------------------------
-           96.060   slack (MET)
+           97.908   slack (MET)
 
 
 == worst register-to-register path
@@ -49,5 +49,5 @@ max_delay/setup group clk
                                      Required   Actual
 Endpoint                                Delay    Delay    Slack
 ---------------------------------------------------------------
-_1092_/D (sky130_fd_sc_hd__dfxtp_1)    99.928    0.536   99.392 (MET)
+_778_/D (sky130_fd_sc_hd__dfxtp_1)     99.885    0.686   99.200 (MET)
 
