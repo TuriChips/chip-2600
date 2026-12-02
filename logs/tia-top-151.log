@@ -1,0 +1,35 @@
+calibration: blk first falls 131 ticks after rst, origin -5 ticks after rst, scenes start 907 ticks after rst
+CS done: fails=0 checks=49
+C2/C4 done: fails=0 checks=314
+C3 done: fails=0 checks=374
+DOE done: fails=0 checks=378
+C6 done: fails=0 checks=382
+FAIL: PER missile+ball line 0 (a=22 b=0) 3 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 1 2 3 8 
+   exp 8 
+FAIL: PER missile+ball line 0 (a=30 b=0) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 1 32 
+   exp 32 
+FAIL: PER missile+ball line 0 (a=40 b=0) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 1 62 
+   exp 62 
+FAIL: PER missile+ball line 0 (a=50 b=0) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 1 92 
+   exp 92 
+FAIL: PER missile+ball line 0 (a=60 b=0) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 1 122 
+   exp 122 
+FAIL: PER missile+ball line 0 (a=66 b=0) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 1 140 
+   exp 140 
+FAIL: PER missile+ball line 0 (a=71 b=0) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 1 155 
+   exp 155 
+PER done: fails=7 checks=441
+T6M single-pulse scenes: 76  fails=7 checks=593
+T6M 15-pulse scenes: 156  fails=7 checks=905
+T6P scenes: 242  fails=7 checks=1353
+T6R scenes: 30  fails=7 checks=1413
+checks: 1413  failures: 7
+FAIL: 7 of 1413 checks
+tb/tia/tb_top.sv:490: $finish called at 13591336000 (1ps)

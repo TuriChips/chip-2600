@@ -3,20 +3,20 @@
 
 === tia_htime ===
 
-   Number of wires:                162
-   Number of wire bits:            168
-   Number of public wires:          46
-   Number of public wire bits:      52
+   Number of wires:                163
+   Number of wire bits:            169
+   Number of public wires:          48
+   Number of public wire bits:      54
    Number of memories:               0
    Number of memory bits:            0
    Number of processes:              0
-   Number of cells:                160
+   Number of cells:                161
      sky130_fd_sc_hd__a211oi_1       1
      sky130_fd_sc_hd__a21oi_1       28
      sky130_fd_sc_hd__a311oi_1       1
      sky130_fd_sc_hd__a31oi_1        2
      sky130_fd_sc_hd__and3_1         1
-     sky130_fd_sc_hd__clkinv_1       5
+     sky130_fd_sc_hd__clkinv_1       7
      sky130_fd_sc_hd__dfxtp_1       35
      sky130_fd_sc_hd__mux2i_1        1
      sky130_fd_sc_hd__nand2_1       30
@@ -28,7 +28,6 @@
      sky130_fd_sc_hd__nor2b_1        4
      sky130_fd_sc_hd__nor3_1         6
      sky130_fd_sc_hd__nor4_1         1
-     sky130_fd_sc_hd__nor4bb_1       1
      sky130_fd_sc_hd__o21ai_0        2
      sky130_fd_sc_hd__o41ai_1        1
      sky130_fd_sc_hd__or2_0          2
@@ -37,5 +36,5 @@
      sky130_fd_sc_hd__or4b_1         1
      sky130_fd_sc_hd__xor2_1         1
 
-   Chip area for module '\tia_htime': 1323.769600
+   Chip area for module '\tia_htime': 1321.267200
 
