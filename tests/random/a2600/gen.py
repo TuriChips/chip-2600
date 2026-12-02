@@ -4,7 +4,7 @@ A program is a 4 KB ROM image (cartridge, A11..A0, mapped at $1000..$1FFF, reset
 plus D6's $04 (NOP zp) and $AB #$00, with legal control flow:
   * branches, JMP abs and JMP (ind) land on instruction starts (ind through a pointer table in ROM, one entry across a page end: the NMOS bug);
   * JSR goes to an RTS stub, BRK to an RTI stub through the IRQ vector (so RTS/RTI always return to a legal place);
-  * PHA/PHP are always followed by PLA/PLP (S never drifts), TXS only after LDX #$FF-ish.
+  * PHA/PHP are always followed by PLA/PLP (S never drifts), TXS only in the prologue; the second instruction of a pair is never a jump target.
 Modes:  'cpu'   addresses are drawn from RAM $0000-$0FFF (the cpu-only bench has 4 KB RAM below the ROM);
         'board' addresses are drawn from TIA / RIOT / RAM / ROM with mirrors, writes biased to TIA and RIOT registers (spec 8.2 C8).
 Everything is a function of the rng, so a seed reproduces the program.
@@ -41,12 +41,16 @@ def board_addr(rng, write):
     return 0x1000 | rng.randrange(0x1000)                    # cartridge
 
 
-def pick_target(rng, starts, i, end):
+def pick_target(rng, starts, i, end, nojump):
     """mostly forward (the program falls through to its end and loops), a few short backward jumps: every instruction gets executed."""
-    if rng.random() < 0.06 and i > 3:
-        return starts[max(0, i - rng.randrange(1, 8))]
-    j = i + 1 + int(rng.expovariate(1 / 5.0))
-    return starts[j] if j < len(starts) else end
+    for _ in range(20):
+        if rng.random() < 0.06 and i > 3:
+            j = max(0, i - rng.randrange(1, 8))
+        else:
+            j = i + 1 + int(rng.expovariate(1 / 5.0))
+        if j >= len(starts): return end
+        if j not in nojump: return starts[j]
+    return end
 
 
 def cpu_addr(rng, write):
@@ -57,6 +61,7 @@ def build(rng, mode='board', n=300):
     """returns (rom bytes (4096), op list)."""
     addr_of = board_addr if mode == 'board' else cpu_addr
     ops = []           # (opcode, operand kind, operand)
+    nojump = set()     # op indices that must not be a jump target (the PLA/PLP of a PHA/PHP pair: S would drift)
     pool = [o for o, (k, op, m) in T.items() if k in ('r', 'w', 'm', 'a', 'i') and op != 'txs']
     ctl = ['branch', 'jmp', 'jmpind', 'jsr', 'brk', 'pair']
     ops += [(0xA2, 'b', 0xFF), (0x9A, None, 0), (0xA9, 'b', rng.randrange(256)), (0xA0, 'b', rng.randrange(256)), (0xA2, 'b', rng.randrange(256))]
@@ -80,14 +85,12 @@ def build(rng, mode='board', n=300):
             elif c == 'jsr': ops.append((0x20, 'r', None))
             elif c == 'brk': ops.append((0x00, 'b', rng.randrange(256)))
             else:
-                a = rng.choice([0x48, 0x08]); ops.append((a, None, 0)); ops.append((0x68 if a == 0x48 else 0x28, None, 0))
+                a = rng.choice([0x48, 0x08]); ops.append((a, None, 0)); nojump.add(len(ops)); ops.append((0x68 if a == 0x48 else 0x28, None, 0))
             continue
         if r < 0.30 and mode == 'board':               # LDA #v ; STA reg: keeps the interesting writes frequent
             ops.append((0xA9, 'b', rng.randrange(256)))
             ops.append((rng.choice([0x85, 0x8D]), 'a', addr_of(rng, True)))
             continue
-        if r < 0.24:
-            ops.append((0xA2, 'b', rng.choice([0xFF, 0xFF, 0xF0, 0xE5]))); ops.append((0x9A, None, 0)); continue
         op = rng.choice(pool)
         if op == 0xAB:
             ops.append((0xAB, 'b', 0)); continue
@@ -113,7 +116,7 @@ def build(rng, mode='board', n=300):
         if kind == 'b': rom[p + 1] = arg
         elif kind == 'a': rom[p + 1], rom[p + 2] = arg & 0xFF, (arg >> 8) & 0xFF
         elif kind == 't':
-            tgt = pick_target(rng, starts, i, pos)
+            tgt = pick_target(rng, starts, i, pos, nojump)
             if ml == 2:
                 off = tgt - (p + 2)
                 rom[p + 1] = off & 0xFF if -128 <= off <= 127 else 0
@@ -124,10 +127,11 @@ def build(rng, mode='board', n=300):
             ptr = (0x1000 | (PTR_AT + 2 * arg)) if arg < PTR_N else 0x1BFF
             rom[p + 1], rom[p + 2] = ptr & 0xFF, ptr >> 8
     rom[pos] = 0x4C; rom[pos + 1], rom[pos + 2] = 0x00, 0x10          # end: loop to the start
+    okst = [st for j, st in enumerate(starts) if j not in nojump]
     for k in range(PTR_N):
-        t = starts[rng.randrange(len(starts))] | 0x1000
+        t = okst[rng.randrange(len(okst))] | 0x1000
         rom[PTR_AT + 2 * k], rom[PTR_AT + 2 * k + 1] = t & 0xFF, t >> 8
-    t = starts[rng.randrange(len(starts))] | 0x1000
+    t = okst[rng.randrange(len(okst))] | 0x1000
     rom[0xBFF], rom[0xB00] = t & 0xFF, t >> 8
     rom[RTS_AT] = 0x60; rom[RTI_AT] = 0x40
     rom[0xFFC], rom[0xFFD] = 0x00, 0x10

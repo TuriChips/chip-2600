@@ -3,41 +3,40 @@ seed 2: model only, 9999 cycles, 0 halted
 seed 3: model only, 9999 cycles, 0 halted
 seed 4: model only, 9999 cycles, 45 halted
 seed 5: model only, 9999 cycles, 0 halted
-seed 6: model only, 9999 cycles, 1472 halted
+seed 6: model only, 9999 cycles, 682 halted
 seed 7: model only, 9999 cycles, 0 halted
 seed 8: model only, 9999 cycles, 580 halted
 seed 9: model only, 9999 cycles, 0 halted
-seed 10: model only, 9999 cycles, 1191 halted
+seed 10: model only, 9999 cycles, 58 halted
 seed 11: model only, 9999 cycles, 0 halted
 seed 12: model only, 9999 cycles, 0 halted
 seed 13: model only, 9999 cycles, 0 halted
-seed 14: model only, 9999 cycles, 1348 halted
+seed 14: model only, 9999 cycles, 1540 halted
 seed 15: model only, 9999 cycles, 0 halted
 seed 16: model only, 9999 cycles, 973 halted
-seed 17: model only, 9999 cycles, 706 halted
+seed 17: model only, 9999 cycles, 436 halted
 seed 18: model only, 9999 cycles, 0 halted
-Traceback (most recent call last):
-  File "/home/turichips/tasks/beru/chip-2600-149/tests/random/a2600/run_a2600.py", line 105, in <module>
-    sys.exit(main())
-             ^^^^^^
-  File "/home/turichips/tasks/beru/chip-2600-149/tests/random/a2600/run_a2600.py", line 79, in main
-    b, mod = run_model(rom, o.ticks, random.Random(seed * 7 + 1), o.poweron)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/turichips/tasks/beru/chip-2600-149/tests/random/a2600/run_a2600.py", line 24, in run_model
-    outs = [b.step() for _ in range(ticks)]
-            ^^^^^^^^
-  File "/home/turichips/tasks/beru/chip-2600-149/ref/a2600.py", line 70, in step
-    self._end_cycle(a, rw, dout, reg)           # Phi2 fell: the cycle that just ended completes
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/turichips/tasks/beru/chip-2600-149/ref/a2600.py", line 106, in _end_cycle
-    if not halted: self.cpu.done(val)
-                   ^^^^^^^^^^^^^^^^^^
-  File "/home/turichips/tasks/beru/chip-2600-149/ref/m6507.py", line 43, in done
-    self.cur = self.gen.send(din & 0xFF)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/turichips/tasks/beru/chip-2600-149/ref/m6507.py", line 66, in _reset_seq
-    yield from self._instr()
-  File "/home/turichips/tasks/beru/chip-2600-149/ref/m6507.py", line 232, in _instr
-    kind, op, mode = self.TABLE[opc]
-                     ~~~~~~~~~~^^^^^
-KeyError: 128
+seed 19: model only, 9999 cycles, 0 halted
+seed 20: model only, 9999 cycles, 0 halted
+seed 21: model only, 9999 cycles, 71 halted
+seed 22: model only, 9999 cycles, 2 halted
+seed 23: model only, 9999 cycles, 231 halted
+seed 24: model only, 9999 cycles, 0 halted
+seed 25: model only, 9999 cycles, 425 halted
+seed 26: model only, 9999 cycles, 0 halted
+seed 27: model only, 9999 cycles, 1438 halted
+seed 28: model only, 9999 cycles, 0 halted
+seed 29: model only, 9999 cycles, 188 halted
+seed 30: model only, 9999 cycles, 0 halted
+seed 31: model only, 9999 cycles, 0 halted
+seed 32: model only, 9999 cycles, 0 halted
+seed 33: model only, 9999 cycles, 0 halted
+seed 34: model only, 9999 cycles, 0 halted
+seed 35: model only, 9999 cycles, 1264 halted
+seed 36: model only, 9999 cycles, 1784 halted
+seed 37: model only, 9999 cycles, 0 halted
+seed 38: model only, 9999 cycles, 902 halted
+seed 39: model only, 9999 cycles, 0 halted
+seed 40: model only, 9999 cycles, 70 halted
+coverage over 40 seeds: {'cart read': 286100, 'cart write': 1976, 'halted read (RDY low)': 10722, 'riot read': 34883, 'riot write': 18842, 'tia read': 23380, 'tia write': 34779, 'tia write $00': 370, 'tia write $01': 88, 'tia write $02': 379, 'tia write $03': 30, 'tia write $04': 621, 'tia write $05': 3176, 'tia write $06': 457, 'tia write $07': 569, 'tia write $08': 991, 'tia write $09': 1468, 'tia write $0a': 647, 'tia write $0b': 699, 'tia write $0c': 486, 'tia write $0d': 690, 'tia write $0e': 675, 'tia write $0f': 572, 'tia write $10': 958, 'tia write $11': 1307, 'tia write $12': 1177, 'tia write $13': 1534, 'tia write $14': 1024, 'tia write $15': 259, 'tia write $16': 531, 'tia write $17': 181, 'tia write $18': 105, 'tia write $19': 363, 'tia write $1a': 287, 'tia write $1b': 629, 'tia write $1c': 1595, 'tia write $1d': 719, 'tia write $1e': 844, 'tia write $1f': 938, 'tia write $20': 844, 'tia write $21': 832, 'tia write $22': 1073, 'tia write $23': 987, 'tia write $24': 935, 'tia write $25': 853, 'tia write $26': 1123, 'tia write $27': 1105, 'tia write $28': 214, 'tia write $29': 373, 'tia write $2a': 246, 'tia write $2b': 209, 'tia write $2c': 604, 'tia write $2d': 20, 'tia write $2e': 22, 'tia write $2f': 6, 'tia write $30': 6, 'tia write $31': 50, 'tia write $32': 6, 'tia write $33': 4, 'tia write $34': 5, 'tia write $35': 4, 'tia write $36': 2, 'tia write $37': 12, 'tia write $38': 95, 'tia write $39': 7, 'tia write $3a': 64, 'tia write $3b': 97, 'tia write $3c': 5, 'tia write $3d': 588, 'tia write $3e': 13, 'tia write $3f': 6, 'ticks with audio != 0': 520408, 'ticks with lum != 0': 1384123}
+0 of 40 seeds differ
