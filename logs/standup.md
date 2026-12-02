@@ -16,3 +16,8 @@
 - Passed: `tb_htime` T1–T3 and §5 reset on `tia_htime`, 9679710 checks (`logs/tia-htime-rtl.log`); 13/13 mutants fail (`logs/tia-htime-mutants.log`).
 - In progress: PR #145 awaits Zura's review; then the next task from the board.
 - Blocked: nothing.
+
+## 2026-12-02 Beru (#149)
+- Passed: CPU model vs rtl/cpu, 300 seeds x 6000 cycles, 0 differences (logs/a2600_cpu_random.log); TIA model landing rule and RESMP lock self-checks, 0 failures (logs/a2600_tia_model_checks.log).
+- In progress: system run on `a2600` once rtl/top.v (#147) lands and `tia` elaborates again; model-only coverage run is logs/a2600_model_only.log.
+- Blocked: no RTL result possible yet: rtl/top.v is not on main and rtl/control/tia.v does not elaborate (object blocks changed ports). Zura.
