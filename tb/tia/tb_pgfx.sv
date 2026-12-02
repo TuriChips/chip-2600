@@ -1,6 +1,9 @@
 // Testbench T5 (player graphics): tia_pgfx plus the tia_regs vertical-delay copy. Spec: docs/spec.md 6.5 (Players, Vertical delay).
 // Port contract (current RTL, spec 4.3 C5/C6, 6.5 object clock): clk rst cc adv1 adv2 stA stB mainA mainB grp_new grp_old vdel refl nusiz -> gfx lockpt.
-//   `tick(step,start,rst)` = one colour-clock update (cc=1 tick: adv1=step|start, stA=mainA=start) then the cc=0 reload tick where gfx changes (C6).
+//   Port contract since #213 (live NUSIZ, spec 6.5 #210): tia_objpos offers the advances of colour clock m one update early, so an advance given in the
+//   cc tick of update m is applied in update m+1 with the NUSIZ of that update's cc tick, and gfx/lockpt are combinational (visible from that cc tick on).
+//   `tick(step,start,rst)` = update A (cc=1 tick: adv1=step|start, stA=mainA=start, then a cc=0 tick) followed by update B (cc=1 tick with no advance, where the
+//   advance of A is applied with the nusiz held at B's cc tick, then a cc=0 tick); outputs are read after B, so one `tick` = one advance, as before.
 //   step = one advance, start = start of the main copy at that advance. For 101/111 the scan begins one advance after the start
 //   (spec 6.5, MVT tia-render/nusiz), so `begin_scan()` = start + one more advance for those modes and then bit 0 is showing.
 // Timing convention (same as tb_pf): after a clk edge with start=1 the output shows bit 0 (D7, or D0 when refp=1);
@@ -35,8 +38,17 @@ module tb_pgfx;
     if (got !== exp) begin errs++; $display("FAIL %s: got 0x%0h expected 0x%0h", name, got, exp); end
   endtask
   task automatic tick(input logic s, input logic st, input logic rs);
-    @(negedge clk); cc = 1; adv1 = s | st; stA = st; rst = rs; @(posedge clk); #1;
-    @(negedge clk); cc = 0; adv1 = 0; stA = 0; rst = 0; @(posedge clk); #1;
+    @(negedge clk); cc = 1; adv1 = s | st; stA = st; rst = rs; @(posedge clk); #1;   // update A: the advance is offered
+    @(negedge clk); cc = 0; adv1 = 0; stA = 0; @(posedge clk); #1;
+    @(negedge clk); cc = 1; rst = rs; @(posedge clk); #1;                            // update B: it is applied (nusiz of this tick)
+    @(negedge clk); cc = 0; rst = 0; @(posedge clk); #1;
+  endtask
+  // e2e variant for the regs-fed pair: same two updates
+  task automatic etick(input logic s, input logic st);
+    @(negedge clk); cc_e = 1; step_e = s; start_e = st; @(posedge clk); #1;
+    @(negedge clk); cc_e = 0; step_e = 0; start_e = 0; @(posedge clk); #1;
+    @(negedge clk); cc_e = 1; @(posedge clk); #1;
+    @(negedge clk); cc_e = 0; @(posedge clk); #1;
   endtask
   function automatic logic strch(input logic [2:0] n); return n == 3'b101 || n == 3'b111; endfunction
   // start, plus the one extra advance a stretched mode needs before bit 0 shows
@@ -65,12 +77,12 @@ module tb_pgfx;
   task automatic scan2(input string tag, input logic [7:0] e0, input logic [7:0] e1, input logic [2:0] n0, input logic [2:0] n1, input logic r0, input logic r1);
     int w0, w1, c;
     w0 = width(n0); w1 = width(n1);
-    @(negedge clk); cc_e = 1; start_e = 1; @(posedge clk); #1; @(negedge clk); cc_e = 0; start_e = 0; @(posedge clk); #1;
-    if (strch(n0) || strch(n1)) begin @(negedge clk); cc_e = 1; step_e = 1; @(posedge clk); #1; @(negedge clk); cc_e = 0; step_e = 0; @(posedge clk); #1; end
+    etick(0, 1);
+    if (strch(n0) || strch(n1)) etick(1, 0);
     for (c = 0; c < 8 * 4; c++) begin
       if (c < 8 * w0) chk($sformatf("T5 e2e %s P0 clk %0d", tag, c), pe0, ebit(e0, r0, c / w0));
       if (c < 8 * w1) chk($sformatf("T5 e2e %s P1 clk %0d", tag, c), pe1, ebit(e1, r1, c / w1));
-      @(negedge clk); cc_e = 1; step_e = 1; @(posedge clk); #1; @(negedge clk); cc_e = 0; step_e = 0; @(posedge clk); #1;
+      etick(1, 0);
     end
     chk($sformatf("T5 e2e %s P0 ends at 0", tag), pe0, 0);
     chk($sformatf("T5 e2e %s P1 ends at 0", tag), pe1, 0);
@@ -127,6 +139,80 @@ module tb_pgfx;
     nz = 0; gn = 8'hff; begin_scan(); repeat (2) tick(1, 0, 0); chk("T5 pre-rst: drawing", pg, 1);
     tick(0, 0, 1); chk("T5 rst stops the scan", pg, 0);
     tick(1, 0, 0); chk("T5 step after rst does not draw", pg, 0);
+
+
+    // ---- port contract (#213): an advance offered in the cc tick of update m is applied in update m+1, gfx is combinational
+    nz = 3'b000; refp = 0; vdel = 0; gn = 8'h80; go = 0; tick(0, 0, 1);
+    @(negedge clk); cc = 1; adv1 = 1; stA = 1; @(posedge clk); #1;                 // update A: start offered
+    @(negedge clk); cc = 0; adv1 = 0; stA = 0; @(posedge clk); #1;
+    chk("T5 latency: not applied after update m (cc=0 tick that follows the offer)", pg, 0);
+    @(negedge clk); cc = 1; @(posedge clk); #1;                                    // update B: applied
+    chk("T5 latency: visible from the cc tick of update m+1", pg, 1);
+    @(negedge clk); cc = 0; @(posedge clk); #1;
+    chk("T5 latency: and held in the cc=0 tick after it", pg, 1);
+    // ---- live NUSIZ (spec 6.5 "NUSIZ D2-D0 written during a player scan", #210): one `tick` = one colour clock = one advance;
+    //      pixel x of the worked examples = tick index (start call = pixel 3). nusiz changes to `n1` for the advance at pixel `s` and later.
+    //      Lit sets are the spec's worked examples (board, GRP0 = $82 for 000 start, $FF for 111 start).
+    begin : live
+      logic [63:0] lit [12]; logic [63:0] got; int px;
+      // cases 0-2: 000->111, 3-5: 000->101, 6-8: 111->000, 9-11: 111->101, each at s = 4, 7, 10
+      for (int i = 0; i < 12; i++) begin
+        logic [2:0] f, t; int sv; logic [7:0] g;
+        f = (i < 6) ? 3'b000 : 3'b111;
+        sv = (i % 3 == 0) ? 4 : (i % 3 == 1) ? 7 : 10;
+        g = (i < 6) ? 8'h82 : 8'hff;
+        lit[i] = 0;
+        case (i)   // expected lit pixels
+          0: lit[i] = (64'h1 << 3) | (64'hf << 3) | (64'hf << 27);              // 000->111 s=4: {3-6, 27-30}
+          1: lit[i] = (64'h1 << 3) | (64'hf << 18);                              // s=7: {3, 18-21}
+          2: lit[i] = (64'h1 << 3) | (64'hf << 9);                               // s=10: {3, 9-12}
+          3: lit[i] = (64'h3 << 3) | (64'h3 << 15);                              // 000->101 s=4: {3,4,15,16}
+          4: lit[i] = (64'h1 << 3) | (64'h3 << 12);                              // s=7: {3, 12, 13}
+          5: lit[i] = (64'h1 << 3) | (64'h3 << 9);                               // s=10: {3, 9, 10}
+          6: lit[i] = 64'hff << 4;                                               // 111->000 s=4: 4-11
+          7: lit[i] = 64'h3ff << 4;                                              // s=7: 4-13
+          8: lit[i] = 64'hfff << 4;                                              // s=10: 4-15
+          9: lit[i] = 64'hffff << 4;                                             // 111->101 s=4: 4-19
+          10: lit[i] = 64'h1ffff << 4;                                           // s=7: 4-20
+          11: lit[i] = 64'h3ffff << 4;                                           // s=10: 4-21
+        endcase
+        t = (i < 3) ? 3'b111 : (i < 6) ? 3'b101 : (i < 9) ? 3'b000 : 3'b101;
+        nz = f; refp = 0; vdel = 0; gn = g; go = 0; tick(0, 0, 1);
+        got = 0;
+        for (px = 0; px < 3; px++) tick(0, 0, 0);                                // idle pixels 0..2
+        nz = f; tick(0, 1, 0);                                                   // pixel 3: start (stretched: pending)
+        if (f == 3'b000) got[3] = pg;
+        for (px = 4; px < 40; px++) begin
+          nz = (px >= sv) ? t : f; tick(1, 0, 0);
+          got[px] = pg;
+        end
+        // 111-start case: the pending start fires at pixel 4 and bit 0 shows from 4 (spec: stretched start pixel 4)
+        chk($sformatf("T5 live NUSIZ %0b -> %0b at s=%0d: lit pixels = spec 6.5 worked example (0x%0h)", f, t, sv, lit[i]), got, lit[i]);
+      end
+    end
+
+
+    // ---- random live NUSIZ against a model of the spec rule (per advance: sub + 1 >= w(now) -> next bit; a stretched start is pending one advance)
+    for (int t = 0; t < 300; t++) begin
+      logic act, pend; int idx, sub, w; logic [2:0] cur; logic [7:0] g; logic ex;
+      g = $urandom; if ($urandom % 4 == 0) g = 8'hff;
+      nz = $urandom % 8; cur = nz; refp = 0; vdel = 0; gn = g; go = 0; tick(0, 0, 1);
+      act = 0; pend = 0; idx = 0; sub = 0;
+      tick(0, 1, 0);                                    // start, with nusiz = cur
+      if (strch(cur)) pend = 1; else begin act = 1; idx = 0; sub = 0; end
+      chk($sformatf("T5 live random %0d: after start", t), pg, act & g[7 - idx]);
+      for (int k = 0; k < 40; k++) begin
+        if ($urandom % 3 == 0) begin nz = $urandom % 8; cur = nz; end
+        tick(1, 0, 0);
+        w = width(cur);
+        if (pend) begin pend = 0; act = 1; idx = 0; sub = 0; end
+        else if (act) begin
+          if (sub + 1 >= w) begin sub = 0; if (idx == 7) act = 0; idx++; end else sub++;
+        end
+        ex = act & g[7 - (idx & 7)];
+        chk($sformatf("T5 live random %0d advance %0d nusiz=%0b: gfx follows the live-width model", t, k, cur), pg, ex);
+      end
+    end
 
     // ---- end to end through tia_regs: GRP0/GRP1 write order and the vertical-delay copy
     rrst = 1; @(posedge clk); #1; rrst = 0;
