@@ -32,6 +32,7 @@
 // Counting: the ÷4 twisted ring takes one advance per object-clock pulse; the counter steps once per 4 advances (period 160).
 // Landing: counter and ring reset at the update of colour clock s; first pixel P s+5, M/BL s+4. A RES in HBLANK holds the reset
 // until blank ends, so P lands at 3 and M/BL at 2 on a plain line (8 more with the comb: 11 and 10). In-flight start delays (the D1 pipeline) are not cleared by a RES and keep advancing while the counter is held (#195). The hold freezes the counter and ring only in the first visible clock: HMOVE extra pulses that follow the strobe in the same HBLANK count as advances (spec 6.5, #203). [check LD s3, s5]
+// Start timing (#205, #209): a start is injected on the step that LEAVES the decode state (as the reference), so a RES while the counter sits in the state draws nothing and nothing has to be cleared on a RES; the in-flight delay pipeline is never cleared (#195). Sample phase and depth follow `off` (ring one advance behind the ref's after a visible RES).
 `default_nettype none
 module tia_objpos #(
     parameter integer LAND = 7,
