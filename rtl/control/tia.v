@@ -98,18 +98,23 @@ module tia (
     wire hphi1, hphi2, ccstep, clkhi_unused, shb, hblank_unused, hsync_unused, cburst_unused;
     wire cntd_unused, ce_unused, hmove_lat_unused, aphi1, aphi2, hp2_pre, cntd_pre;
     wire [5:0] hq;
-    wire hblank_nx, hp1_pre;
+    wire hblank_nx, hp1_pre, phi0_fall_nx;
+    // RSYNC strobe, early start (spec 4.2 / chip-2600#197-199): the write window W(c) of 4.3 C3 starts in the tick in which Phi0 falls, but
+    // `wr` (from the phi2 input = Phi0 as registered) is one tick later.  For RSYNC the ring must see the strobe in that first tick, so that
+    // a write in the next cycle pre-empts this write's origin (only the last of consecutive writes makes one).  The bus is valid and
+    // Phi2 is still high in that tick.
+    wire rsyn_e = rsync_s | (phi0_fall_nx & sel & ~rw & (a == 6'h03) & ~rst);
 
 
     tia_htime u_htime (
-        .clk(clk), .rst(rst), .rsyn(rsync_s), .wsync_s(wsync_s), .hmove_s(hmove_s),
+        .clk(clk), .rst(rst), .rsyn(rsyn_e), .wsync_s(wsync_s), .hmove_s(hmove_s),
         .vsync(vsync), .vblank(vblank[0]),
         .hphi1(hphi1), .hphi2(hphi2), .ccstep(ccstep), .clkhi(clkhi_unused), .q(hq),
         .shb(shb), .hblank(hblank_unused), .hsync(hsync_unused), .cburst(cburst_unused),
         .syn(syn), .blk(blk), .rdy(rdy), .aphi1(aphi1), .aphi2(aphi2),
         .cntd(cntd_unused), .phi0(phi0), .ce(ce_unused), .hmove_lat(hmove_lat_unused),
         .hp2_pre(hp2_pre), .cntd_pre(cntd_pre),
-        .hblank_nx(hblank_nx), .hp1_pre(hp1_pre)
+        .hblank_nx(hblank_nx), .hp1_pre(hp1_pre), .phi0_fall_nx(phi0_fall_nx)
     );
 
     wire hp1t = hphi1 & ccstep;

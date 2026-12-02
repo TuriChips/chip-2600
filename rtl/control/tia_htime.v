@@ -40,6 +40,7 @@
 //   hblank_nx   out 1  HBLANK as it will be in the next colour clock, valid in the ccstep tick (the object clock's lookahead,
 //                      spec 4.3 C5/C6, tia_objpos `motck`): hblank, except in the ccstep tick before an HPHI2 update, where it is the
 //                      value the HB DL takes at that update
+//   phi0_fall_nx out 1 Phi0 falls after this tick (without the RESPHI0 term, see the assign): tia.v starts the RSYNC strobe in this tick
 //   hp1_pre     out 1  ccstep tick of the colour clock before HPHI1 (CLK 4m+1): the lookahead of hphi1 & ccstep, for the object
 //                      blocks' `ec` (L only changes in HPHI2, so L read here equals L at HPHI1)
 //
@@ -82,7 +83,8 @@ module tia_htime (
     output wire       hp2_pre,
     output wire       cntd_pre,
     output wire       hblank_nx,
-    output wire       hp1_pre
+    output wire       hp1_pre,
+    output wire       phi0_fall_nx
 );
     // ---- state ----
     reg       clk_r;                 // CLK bus level (1 in the first half of a colour clock)
@@ -203,5 +205,12 @@ module tia_htime (
     // p = 3 in both ticks of CLK 4m-1: the ccstep tick of it is two ticks before the HB DL update (upd2 is its second tick)
     assign hblank_nx = ~((clk_r & (p == 2'd3)) ? ((sm_hbs | hbn) & ~node1) : hbn);
     assign hp1_pre   = clk_r & (p == 2'd1);
+    // Phi0 falls after this tick (spec 4.2 window start: the model's RSYNC/WSYNC write window W(c) starts in this tick).  The divider is
+    // evaluated WITHOUT the RESPHI0 term: every RESPHI0 lands on the Phi0 grid (origin = 6k), so the fall is the same with or without it,
+    // and the term would make this output depend on the RSYN strobe it is used to form (tia.v: early RSYN, spec 4.2 consecutive writes).
+    // masters transparent at CLK = 0 (l1t takes q2), slaves at CLK = 1 (q2 takes m2)
+    wire l1t_f = clk_n ? l1t : q2;
+    wire q2_f  = clk_n ? m2  : q2;
+    assign phi0_fall_nx = phi0 & (l1t_f | q2_f);
 endmodule
 `default_nettype wire
