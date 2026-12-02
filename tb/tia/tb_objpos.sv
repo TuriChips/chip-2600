@@ -47,7 +47,7 @@ module tb_objpos;
     else begin upd(s, 0, rs, r); if (s) repeat (3) upd(1, 0, 0, 0); end
   endtask
   task automatic after_res(); upd(1, 0, 0, 0); endtask   // the update after a RES: its advance is lost (6.5 RES vs an advance)
-  task automatic clear(); upd(0, 0, 0, 1); endtask
+  task automatic clear(); upd(0, 0, 0, 1); upd(1, 0, 0, 0); endtask  // rst = RES in HBLANK (spec 5): first visible update releases the hold, 0 advances
   task automatic goto_count(input int n); clear(); for (int i = 0; i < n; i++) tick(0, 1, 0); endtask
 
   initial begin
@@ -117,6 +117,12 @@ module tb_objpos;
     @(negedge clk); dut.qr = 6'b111111; #1; upd(1, 0, 1, 0); chk("ERR res", 6'b0, 0, 0);
     @(negedge clk); dut.qr = 6'b111111; #1; upd(1, 0, 0, 1); chk("ERR rst", 6'b0, 0, 0);
     @(negedge clk); dut.qr = 6'b111111; #1; upd(1, 0, 1, 0); chk("ERR motck+res", 6'b0, 0, 0);
+
+    // H: rst holds the object clock like a RES in HBLANK (spec 5): HBLANK pulses ignored, first visible update's advance lost
+    nusiz = 0; upd(0, 0, 0, 1); repeat (5) upd(0, 1, 0, 0); chk("H after rst: 5 HBLANK pulses, q=0", 6'b0, 0, 0);
+    upd(1, 0, 0, 0); chk("H after rst: first visible update, no advance", 6'b0, 0, 0);
+    repeat (3) upd(1, 0, 0, 0); chk("H after rst: 3 more visible, still 0", 6'b0, 0, 0);
+    upd(1, 0, 0, 0); chk("H after rst: 4th visible after release = count 1", seq[1], 0, 0);
 
     // G: advance counting (spec 6.5 Object clock): HBLANK without pulse = 0 advances, HBLANK pulse = 1, visible = 1, visible pulse = 2 then 0
     nusiz = 0; clear();
