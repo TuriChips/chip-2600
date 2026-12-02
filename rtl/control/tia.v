@@ -16,12 +16,11 @@
 //                       (syn, blk, rdy, phi0 go straight to the ports; clkhi cburst hsync ce cntd-unused ones are waived below)
 //   hp1t hp2t (glue)    hphi1 & ccstep, hphi2 & ccstep: one-tick enables for tia_hmove and the playfield
 //   tia_hmove (u_hmove) ec[4:0] = {BL,M1,M0,P1,P0} extra clocks, cnt, sec (cnt, sec unused)
-//   motck (glue)        ccstep & ~hblank: object clock, visible part of the line only (6.5)
-//   step_p0..step_bl    motck | ec[i]: TEMPORARY, wrong per spec 4.3 ruling 4 (objects must get motck and ec[i] separately, merge in the
-//                       block).  Waits for chip-2600#126 (Ada's new object ports); then motck/ec go straight to the blocks.
-//   tia_objpos x5       q_* start_main_* start_copy_*   (u_pos_p0 u_pos_p1 u_pos_m0 u_pos_m1 u_pos_bl)
-//   tia_pgfx x2         gfx_p0 gfx_p1 (start = start_main | start_copy, undelayed [OPEN: +4/+5 landing delay, #48])
-//   tia_mbgfx x3        gfx_m0 gfx_m1 gfx_bl (en built here: ENAM & ~RESMP, ball VDELBL mux; RESMP centring not modelled [OPEN])
+//   motck ecl (glue)   motck = ~htime.hblank_nx, ecl = tia_hmove.ec & hp1_pre: the LOOKAHEAD inputs of the object blocks, in the ccstep
+//                       tick that is their `cc` (spec 4.3 C5/C6, tia_objpos header). tia_hmove's hphi1 enable is hp1t | hp1_pre.
+//   tia_objpos x5       adv/st/main handshake to its scanner; lockpt of P0/P1 -> lock_in of M0/M1 (u_pos_p0 u_pos_p1 u_pos_m0 u_pos_m1 u_pos_bl)
+//   tia_pgfx x2         gfx_p0 gfx_p1 lock_p0 lock_p1
+//   tia_mbgfx x3        gfx_m0 gfx_m1 gfx_bl (en = ENAMx / ball VDELBL mux; lock = RESMPx, built inside the block)
 //   tia_hdec (u_hdec)   rhb decoded from htime's counter q (other decodes unused)
 //   pf_s1 pf_start_l    rhb sampled on HPHI1, pulse on HPHI2: one-box delay of RHB (6.4)  -> start of the left playfield scan
 //   pf_start_r          htime.cntd_pre: start of the right half (CLK 148), taken in the tick before it shows (C6)
@@ -96,19 +95,21 @@ module tia (
     );
 
     // ---------------- horizontal timing ----------------
-    wire hphi1, hphi2, ccstep, clkhi_unused, shb, hblank, hsync_unused, cburst_unused;
+    wire hphi1, hphi2, ccstep, clkhi_unused, shb, hblank_unused, hsync_unused, cburst_unused;
     wire cntd_unused, ce_unused, hmove_lat_unused, aphi1, aphi2, hp2_pre, cntd_pre;
     wire [5:0] hq;
+    wire hblank_nx, hp1_pre;
 
 
     tia_htime u_htime (
         .clk(clk), .rst(rst), .rsyn(rsync_s), .wsync_s(wsync_s), .hmove_s(hmove_s),
         .vsync(vsync), .vblank(vblank[0]),
         .hphi1(hphi1), .hphi2(hphi2), .ccstep(ccstep), .clkhi(clkhi_unused), .q(hq),
-        .shb(shb), .hblank(hblank), .hsync(hsync_unused), .cburst(cburst_unused),
+        .shb(shb), .hblank(hblank_unused), .hsync(hsync_unused), .cburst(cburst_unused),
         .syn(syn), .blk(blk), .rdy(rdy), .aphi1(aphi1), .aphi2(aphi2),
         .cntd(cntd_unused), .phi0(phi0), .ce(ce_unused), .hmove_lat(hmove_lat_unused),
-        .hp2_pre(hp2_pre), .cntd_pre(cntd_pre)
+        .hp2_pre(hp2_pre), .cntd_pre(cntd_pre),
+        .hblank_nx(hblank_nx), .hp1_pre(hp1_pre)
     );
 
     wire hp1t = hphi1 & ccstep;
@@ -119,43 +120,65 @@ module tia (
     wire [3:0] hm_cnt_unused;
     wire       hm_sec_unused;
     tia_hmove u_hmove (
-        .clk(clk), .rst(rst), .hphi1(hp1t), .hphi2(hp2t), .hmove_s(hmove_s),
+        .clk(clk), .rst(rst), .hphi1(hp1t | hp1_pre), .hphi2(hp2t), .hmove_s(hmove_s),
         .hmp0(hmp0), .hmp1(hmp1), .hmm0(hmm0), .hmm1(hmm1), .hmbl(hmbl),
         .ec(ec), .cnt(hm_cnt_unused), .sec(hm_sec_unused)
     );
 
-    wire motck   = ccstep & ~hblank;
-    wire step_p0 = motck | ec[0];
-    wire step_p1 = motck | ec[1];
-    wire step_m0 = motck | ec[2];
-    wire step_m1 = motck | ec[3];
-    wire step_bl = motck | ec[4];
+    // Object clock inputs (spec 4.3 C5/C6, tia_objpos header): in each ccstep tick (the blocks' `cc`) the blocks take motck and ec
+    // as the LOOKAHEAD for colour clock n + 1.  tia_hmove samples twice per HPHI1 (hp1_pre, hp1t): its inputs do not change between
+    // the two ticks, so the second sample overwrites the first with the same values; ec at hp1_pre is the lookahead, the ec at hp1t
+    // (colour clock 4m+2 itself, not n + 1) is masked off.
+    // RESxx: the comb strobe (tia_regs, from the tb/bus convention of C3) is visible from the tick before the spec-labelled window
+    // (tick 6c+6, an even = cc tick); the object blocks edge-detect `res` at their cc tick, so they get the registered copy, which opens
+    // exactly in tick 6c+6 (the C3 level as a register holds it).
+    reg [4:0] res_q;
+    always @(posedge clk) res_q <= rst ? 5'b0 : {resbl_s, resm1_s, resm0_s, resp1_s, resp0_s};
+    wire       motck = ~hblank_nx;
+    wire [4:0] ecl   = ec & {5{hp1_pre}};
 
     // ---------------- objects ----------------
     wire [5:0] q_p0_unused, q_p1_unused, q_m0_unused, q_m1_unused, q_bl_unused;
-    wire sm_p0, sc_p0, sm_p1, sc_p1, sm_m0, sc_m0, sm_m1, sc_m1, sm_bl, sc_bl_unused;
-    tia_objpos u_pos_p0 (.clk(clk), .rst(rst), .step(step_p0), .res(resp0_s), .nusiz(nusiz0[2:0]),
-                         .q(q_p0_unused), .start_main(sm_p0), .start_copy(sc_p0));
-    tia_objpos u_pos_p1 (.clk(clk), .rst(rst), .step(step_p1), .res(resp1_s), .nusiz(nusiz1[2:0]),
-                         .q(q_p1_unused), .start_main(sm_p1), .start_copy(sc_p1));
-    tia_objpos u_pos_m0 (.clk(clk), .rst(rst), .step(step_m0), .res(resm0_s), .nusiz(nusiz0[2:0]),
-                         .q(q_m0_unused), .start_main(sm_m0), .start_copy(sc_m0));
-    tia_objpos u_pos_m1 (.clk(clk), .rst(rst), .step(step_m1), .res(resm1_s), .nusiz(nusiz1[2:0]),
-                         .q(q_m1_unused), .start_main(sm_m1), .start_copy(sc_m1));
-    tia_objpos u_pos_bl (.clk(clk), .rst(rst), .step(step_bl), .res(resbl_s), .nusiz(3'b000),
-                         .q(q_bl_unused), .start_main(sm_bl), .start_copy(sc_bl_unused));
+    wire sm_p0_unused, sc_p0_unused, sm_p1_unused, sc_p1_unused, sm_m0_unused, sc_m0_unused, sm_m1_unused, sc_m1_unused;
+    wire sm_bl_unused, sc_bl_unused;
+    wire a1_p0, a2_p0, sa_p0, sb_p0, ma_p0, mb_p0, a1_p1, a2_p1, sa_p1, sb_p1, ma_p1, mb_p1;
+    wire a1_m0, a2_m0, sa_m0, sb_m0, ma_m0_unused, mb_m0_unused, a1_m1, a2_m1, sa_m1, sb_m1, ma_m1_unused, mb_m1_unused;
+    wire a1_bl, a2_bl, sa_bl, sb_bl, ma_bl_unused, mb_bl_unused;
+    wire lock_p0, lock_p1;
+    tia_objpos #(.LAND(7), .BALL(1'b0)) u_pos_p0 (.clk(clk), .rst(rst), .cc(ccstep), .motck(motck), .ec(ecl[0]), .res(res_q[0]),
+                         .lock_in(1'b0), .resmp(1'b0), .nusiz(nusiz0[2:0]), .q(q_p0_unused),
+                         .start_main(sm_p0_unused), .start_copy(sc_p0_unused),
+                         .adv1(a1_p0), .adv2(a2_p0), .stA(sa_p0), .stB(sb_p0), .mainA(ma_p0), .mainB(mb_p0));
+    tia_objpos #(.LAND(7), .BALL(1'b0)) u_pos_p1 (.clk(clk), .rst(rst), .cc(ccstep), .motck(motck), .ec(ecl[1]), .res(res_q[1]),
+                         .lock_in(1'b0), .resmp(1'b0), .nusiz(nusiz1[2:0]), .q(q_p1_unused),
+                         .start_main(sm_p1_unused), .start_copy(sc_p1_unused),
+                         .adv1(a1_p1), .adv2(a2_p1), .stA(sa_p1), .stB(sb_p1), .mainA(ma_p1), .mainB(mb_p1));
+    tia_objpos #(.LAND(6), .BALL(1'b0)) u_pos_m0 (.clk(clk), .rst(rst), .cc(ccstep), .motck(motck), .ec(ecl[2]), .res(res_q[2]),
+                         .lock_in(lock_p0), .resmp(resmp0), .nusiz(nusiz0[2:0]), .q(q_m0_unused),
+                         .start_main(sm_m0_unused), .start_copy(sc_m0_unused),
+                         .adv1(a1_m0), .adv2(a2_m0), .stA(sa_m0), .stB(sb_m0), .mainA(ma_m0_unused), .mainB(mb_m0_unused));
+    tia_objpos #(.LAND(6), .BALL(1'b0)) u_pos_m1 (.clk(clk), .rst(rst), .cc(ccstep), .motck(motck), .ec(ecl[3]), .res(res_q[3]),
+                         .lock_in(lock_p1), .resmp(resmp1), .nusiz(nusiz1[2:0]), .q(q_m1_unused),
+                         .start_main(sm_m1_unused), .start_copy(sc_m1_unused),
+                         .adv1(a1_m1), .adv2(a2_m1), .stA(sa_m1), .stB(sb_m1), .mainA(ma_m1_unused), .mainB(mb_m1_unused));
+    tia_objpos #(.LAND(6), .BALL(1'b1)) u_pos_bl (.clk(clk), .rst(rst), .cc(ccstep), .motck(motck), .ec(ecl[4]), .res(res_q[4]),
+                         .lock_in(1'b0), .resmp(1'b0), .nusiz(3'b000), .q(q_bl_unused),
+                         .start_main(sm_bl_unused), .start_copy(sc_bl_unused),
+                         .adv1(a1_bl), .adv2(a2_bl), .stA(sa_bl), .stB(sb_bl), .mainA(ma_bl_unused), .mainB(mb_bl_unused));
 
     wire gfx_p0, gfx_p1, gfx_m0, gfx_m1, gfx_bl;
-    tia_pgfx u_gfx_p0 (.clk(clk), .rst(rst), .step(step_p0), .start(sm_p0 | sc_p0), .nusiz(nusiz0[2:0]),
-                       .grp_new(grp0_new), .grp_old(grp0_old), .vdel(vdelp0), .refl(refp0), .gfx(gfx_p0));
-    tia_pgfx u_gfx_p1 (.clk(clk), .rst(rst), .step(step_p1), .start(sm_p1 | sc_p1), .nusiz(nusiz1[2:0]),
-                       .grp_new(grp1_new), .grp_old(grp1_old), .vdel(vdelp1), .refl(refp1), .gfx(gfx_p1));
-    tia_mbgfx u_gfx_m0 (.clk(clk), .rst(rst), .step(step_m0), .start(sm_m0 | sc_m0), .size(nusiz0[4:3]),
-                        .en(enam0 & ~resmp0), .gfx(gfx_m0));
-    tia_mbgfx u_gfx_m1 (.clk(clk), .rst(rst), .step(step_m1), .start(sm_m1 | sc_m1), .size(nusiz1[4:3]),
-                        .en(enam1 & ~resmp1), .gfx(gfx_m1));
-    tia_mbgfx u_gfx_bl (.clk(clk), .rst(rst), .step(step_bl), .start(sm_bl), .size(ctrlpf[4:3]),
-                        .en(vdelbl ? enabl_old : enabl_new), .gfx(gfx_bl));
+    tia_pgfx u_gfx_p0 (.clk(clk), .rst(rst), .cc(ccstep), .adv1(a1_p0), .adv2(a2_p0), .stA(sa_p0), .stB(sb_p0),
+                       .mainA(ma_p0), .mainB(mb_p0), .nusiz(nusiz0[2:0]),
+                       .grp_new(grp0_new), .grp_old(grp0_old), .vdel(vdelp0), .refl(refp0), .gfx(gfx_p0), .lockpt(lock_p0));
+    tia_pgfx u_gfx_p1 (.clk(clk), .rst(rst), .cc(ccstep), .adv1(a1_p1), .adv2(a2_p1), .stA(sa_p1), .stB(sb_p1),
+                       .mainA(ma_p1), .mainB(mb_p1), .nusiz(nusiz1[2:0]),
+                       .grp_new(grp1_new), .grp_old(grp1_old), .vdel(vdelp1), .refl(refp1), .gfx(gfx_p1), .lockpt(lock_p1));
+    tia_mbgfx u_gfx_m0 (.clk(clk), .rst(rst), .cc(ccstep), .adv1(a1_m0), .adv2(a2_m0), .stA(sa_m0), .stB(sb_m0),
+                        .size(nusiz0[4:3]), .en(enam0), .lock(resmp0), .gfx(gfx_m0));
+    tia_mbgfx u_gfx_m1 (.clk(clk), .rst(rst), .cc(ccstep), .adv1(a1_m1), .adv2(a2_m1), .stA(sa_m1), .stB(sb_m1),
+                        .size(nusiz1[4:3]), .en(enam1), .lock(resmp1), .gfx(gfx_m1));
+    tia_mbgfx u_gfx_bl (.clk(clk), .rst(rst), .cc(ccstep), .adv1(a1_bl), .adv2(a2_bl), .stA(sa_bl), .stB(sb_bl),
+                        .size(ctrlpf[4:3]), .en(vdelbl ? enabl_old : enabl_new), .lock(1'b0), .gfx(gfx_bl));
 
     // ---------------- playfield ----------------
     wire rhb, shs_unused, rhs_unused, rcb_unused, lrhb_unused, cnt_unused, end_unused, err_unused;
@@ -213,9 +236,11 @@ module tia (
 
     // Waiver: block outputs the chip has no use for (debug taps, decodes, test observation points).
     /* verilator lint_off UNUSEDSIGNAL */
-    wire unused_ok = &{1'b0, clkhi_unused, hsync_unused, cburst_unused, ce_unused, hmove_lat_unused, cntd_unused,
+    wire unused_ok = &{1'b0, clkhi_unused, hblank_unused, hsync_unused, cburst_unused, ce_unused, hmove_lat_unused, cntd_unused,
                        hm_cnt_unused, hm_sec_unused, q_p0_unused, q_p1_unused, q_m0_unused, q_m1_unused, q_bl_unused,
-                       sc_bl_unused, shs_unused, rhs_unused, rcb_unused, lrhb_unused, cnt_unused, end_unused, hmclr_s,
+                       sm_p0_unused, sc_p0_unused, sm_p1_unused, sc_p1_unused, sm_m0_unused, sc_m0_unused, sm_m1_unused, sc_m1_unused,
+                       sm_bl_unused, sc_bl_unused, ma_m0_unused, mb_m0_unused, ma_m1_unused, mb_m1_unused, ma_bl_unused, mb_bl_unused,
+                       shs_unused, rhs_unused, rcb_unused, lrhb_unused, cnt_unused, end_unused, hmclr_s,
                        err_unused, dbg_n0_unused, dbg_n1_unused, dbg_s0_unused, dbg_s1_unused, dbg_v0_unused, dbg_v1_unused,
                        a_l[5:4], d_l};
     /* verilator lint_on UNUSEDSIGNAL */

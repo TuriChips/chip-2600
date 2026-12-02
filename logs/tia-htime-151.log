@@ -1,0 +1,12 @@
+REPORT [check 5] first SHB rise 453 ticks (= CLK 226) after the first reset tick (reset held 2 ticks)
+REPORT [check 4.1] CNTD high in ticks 296..303 of a line = CLK 148..152 (spec table says 148-152; an HPHI2-in/HPHI1-out box would give 146-150)
+REPORT ce is high in tick 6k + 0 (Phi0 falls in tick 6k, D3: one ce per Phi2 cycle)
+REPORT [4.2] first origin after a forced start: Phi0 still high in the origin tick (falls one tick late) in 128 of 384 start states; from the second origin it is asserted to fall at 6k
+REPORT [check 6.3] WSYNC c=0: rdy first low 2 tick(s) after the window opens; released 0 tick(s) relative to SHB start (negative = before SHB; SPG p.51 note: 5 OSC prior)
+REPORT [check 6.3] WSYNC c=1: rdy first low 0 tick(s) after the window opens; released 0 tick(s) relative to SHB start (negative = before SHB; SPG p.51 note: 5 OSC prior)
+REPORT [check 6.3] WSYNC c=40: rdy first low 0 tick(s) after the window opens; released 0 tick(s) relative to SHB start (negative = before SHB; SPG p.51 note: 5 OSC prior)
+REPORT [check 6.3] WSYNC c=74: rdy first low 0 tick(s) after the window opens; released 0 tick(s) relative to SHB start (negative = before SHB; SPG p.51 note: 5 OSC prior)
+REPORT [check 4.2] RSYNC c=75: SHB rises (ticks from the old origin, expect 456 + 0 or 456 + 6 after it if the model's 231-only holds): 462 918
+REPORT [check 4.2] RSYNC c=75: Phi0 half-periods not of 3 ticks in ticks 380..1000 from the old origin: 1
+PASS 9679710 checks
+tb/tia/tb_htime.sv:352: $finish called at 17075796000 (1ps)
