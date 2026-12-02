@@ -22,6 +22,9 @@ Note: ref vs ref is 0 diffs by construction. The only independent check today is
 - Run: `heavy tests/random/run_ce_rdy.sh [RTL_DIR] [N_PROGRAMS]` (about 11 s for 4 programs). Log: `logs/ce-rdy-random.log`.
 - Self-check: mutants of `m6502_timing.v` (rdy sampled on every clock; rdy honoured on writes; t counter clocked by `ce | ~rdy`) all fail; the unmodified copy passes (`logs/ce-rdy-random.log`).
 
+## Retired harnesses (chip-2600#172)
+`run_tia_objpos.py`/`tb_tia_objpos.sv`, `run_tia_pgfx.py`/`tb_tia_pgfx.sv` and `run_tia_mbgfx.py`/`tb_tia_mbgfx.sv` are removed. They drove the old `step`/`start` ports and the forced ERR via `u_cnt`; the RTL now takes the `cc`/`motck`/`ec`/`adv` contract (see the `tia_objpos` header), so none of the three elaborated (3, 5 and 7 errors on main 772a8a1). Coverage moved to: `a2600/run_tia.py` (whole `tia` vs `ref/tia.py`, every tick, every output port), `run_tia_objclk.py`, `run_tia_pscan.py`, `run_rst_nusiz.py`, and Titus's `tests/tia` benches. The ref models `ref/tia_objpos.py`, `ref/tia_pgfx.py`, `ref/tia_mbgfx.py` stay (they feed `ref/tia.py` and `ref/tia_objclk.py`). The sections below that mention these three harnesses and their logs are historical records of the pre-rewrite blocks, not runnable commands.
+
 ## TIA write side (chip-2600#22)
 - `run_tia_regs.py`: random (`rst`, `wr`, `a`, `d`) sequences, all 64 addresses (45%+ of writes on GRP0/GRP1/ENABL/HM*/HMCLR), resets, compared every `clk` on all 48 outputs against `ref/tia_regs.py`. `--dut ref` (self-check), `--dut mutant:NAME` (8 planted bugs, all caught: `logs/tia-regs-random.log`), `--dut rtl` (compiles `tb_tia_regs.sv` + `rtl/control/tia_regs.v`, same compare).
 - `tb_tia_regs.sv`: generated from the model's port list (names and widths from #20); samples 1 ns after each posedge. First clk of every run is a reset.
