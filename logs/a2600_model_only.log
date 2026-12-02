@@ -1,0 +1,43 @@
+seed 1: model only, 9999 cycles, 33 halted
+seed 2: model only, 9999 cycles, 0 halted
+seed 3: model only, 9999 cycles, 0 halted
+seed 4: model only, 9999 cycles, 45 halted
+seed 5: model only, 9999 cycles, 0 halted
+seed 6: model only, 9999 cycles, 1472 halted
+seed 7: model only, 9999 cycles, 0 halted
+seed 8: model only, 9999 cycles, 580 halted
+seed 9: model only, 9999 cycles, 0 halted
+seed 10: model only, 9999 cycles, 1191 halted
+seed 11: model only, 9999 cycles, 0 halted
+seed 12: model only, 9999 cycles, 0 halted
+seed 13: model only, 9999 cycles, 0 halted
+seed 14: model only, 9999 cycles, 1348 halted
+seed 15: model only, 9999 cycles, 0 halted
+seed 16: model only, 9999 cycles, 973 halted
+seed 17: model only, 9999 cycles, 706 halted
+seed 18: model only, 9999 cycles, 0 halted
+Traceback (most recent call last):
+  File "/home/turichips/tasks/beru/chip-2600-149/tests/random/a2600/run_a2600.py", line 105, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/turichips/tasks/beru/chip-2600-149/tests/random/a2600/run_a2600.py", line 79, in main
+    b, mod = run_model(rom, o.ticks, random.Random(seed * 7 + 1), o.poweron)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/turichips/tasks/beru/chip-2600-149/tests/random/a2600/run_a2600.py", line 24, in run_model
+    outs = [b.step() for _ in range(ticks)]
+            ^^^^^^^^
+  File "/home/turichips/tasks/beru/chip-2600-149/ref/a2600.py", line 70, in step
+    self._end_cycle(a, rw, dout, reg)           # Phi2 fell: the cycle that just ended completes
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/turichips/tasks/beru/chip-2600-149/ref/a2600.py", line 106, in _end_cycle
+    if not halted: self.cpu.done(val)
+                   ^^^^^^^^^^^^^^^^^^
+  File "/home/turichips/tasks/beru/chip-2600-149/ref/m6507.py", line 43, in done
+    self.cur = self.gen.send(din & 0xFF)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/turichips/tasks/beru/chip-2600-149/ref/m6507.py", line 66, in _reset_seq
+    yield from self._instr()
+  File "/home/turichips/tasks/beru/chip-2600-149/ref/m6507.py", line 232, in _instr
+    kind, op, mode = self.TABLE[opc]
+                     ~~~~~~~~~~^^^^^
+KeyError: 128
