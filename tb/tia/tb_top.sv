@@ -1,9 +1,10 @@
 // Testbench T11 (TIA top level, spec 4.3 C1-C6) and the T6 visible-region pulse cases (spec 6.5 "Object clock", 8.2).  Owner: Titus.
 // DUT: module `tia` (spec 2.1 ports only).  Everything is judged from the ports; expected values come from the spec, not the RTL.
 //
-// Tick convention (spec 4.3): "input value in tick t" = the value the DUT samples at the clk edge that starts tick t (the bench drives it
-// 1 ps... 1 ns after the edge that starts tick t-1); "output value in tick t" = the value 0.5 ns after the edge that starts tick t
-// (registered outputs have updated, combinational outputs see tick t's inputs).  C1: phi2 = (t mod 6) >= 3 from the line origin.
+// Tick convention (spec 4.3, "Inputs use the same timeline", chip-2600#183): "input value in tick t" = the value held from 0.1 ns after the
+// clk edge that starts tick t until the edge that ends it (the DUT samples it at that ending edge); "output value in tick t" = the value 0.5 ns
+// after the edge that starts tick t (registered outputs have updated, combinational outputs see tick t's inputs).  So phi2 = phi0 tick for
+// tick (D3) and every write window opens at tick 6c+6.  C1: phi2 = (t mod 6) >= 3 from the line origin.
 //
 // Origin: the bench does not read any RTL state.  Spec 4.1 puts the first visible pixel (blk falls) at CLK 68 = tick 136 of a plain line,
 // so the bench measures when blk first falls after rst and calls that tick 136.  Every scene resets, skips to the second origin
@@ -111,12 +112,11 @@ module tb_top;
 
   task tick;
     begin
-      @(posedge clk); #0.5;
+      @(posedge clk); #0.1; drive(tk); #0.4;
       r_syn[tk+OFF] = syn; r_blk[tk+OFF] = blk; r_rdy[tk+OFF] = rdy; r_phi0[tk+OFF] = phi0;
       r_lum[tk+OFF] = lum; r_col[tk+OFF] = col; r_doe[tk+OFF] = d_oe; r_dout[tk+OFF] = d_out;
       i_phi2[tk+OFF] = phi2; i_rw[tk+OFF] = rw; i_cs[tk+OFF] = cs; i_a[tk+OFF] = a;
       tk = tk + 1;
-      #0.5; drive(tk);
     end
   endtask
 
@@ -140,10 +140,10 @@ module tb_top;
       #1 rst = 0; tk = 0; drive(0);
       prev = 0; found = -1;
       for (u = 0; u < 1200 && found < 0; u = u + 1) begin
-        @(posedge clk); #0.5;
+        @(posedge clk); #0.1; drive(tk); #0.4;
         if (prev == 1 && blk === 1'b0) found = u;
         prev = (blk === 1'b1);
-        tk = tk + 1; #0.5; drive(tk);
+        tk = tk + 1;
       end
       origin_u = found - 136;
       skip = (((origin_u % 456) + 456) % 456) + 456;
