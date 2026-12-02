@@ -163,8 +163,8 @@ module tia_objpos #(
                 // A visible RES: the ref loses the advance of colour clock s, this block still takes it (it sees the RES one update late), so a start that advance
                 // injected is dropped; in HBLANK the ref's advance (an HMOVE pulse) really happened before the strobe and the start stays (#214 review).
                 lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
-                dm <= dm & ~(motck ? lm : {LAND{1'b0}}); dc <= dc & ~(motck ? lc : {LAND{1'b0}});
-                if (BALL) dm <= (dm & ~(motck ? lm : {LAND{1'b0}})) | (motck ? INJ : (INJ >> 1));   // RESBL: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper
+                dm <= dm & ~((motck & off) ? lm : {LAND{1'b0}}); dc <= dc & ~((motck & off) ? lc : {LAND{1'b0}});
+                if (BALL) dm <= (dm & ~((motck & off) ? lm : {LAND{1'b0}})) | (motck ? INJ : (INJ >> 1));   // RESBL: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper
             end else begin
                 qr <= q2; ph <= p2; dm <= m2; dc <= c2; lm <= jm; lc <= jc;
                 if (hold & motck) hold <= 1'b0;
