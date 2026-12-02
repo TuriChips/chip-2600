@@ -23,15 +23,19 @@ module tb_board;
   integer errors = 0, nprog = 0, dtap = 0, verbose = 0; reg bad_prog;
   // ---------------- program builder ----------------
   integer pc, ne, codelen; reg [15:0] cbase; reg [7:0] regA, regX, regY;
-  reg [12:0] ex_a [0:2047]; reg ex_rw [0:2047]; reg [7:0] ex_d [0:2047];
+  reg [12:0] ex_a [0:2047]; reg ex_rw [0:2047]; reg [7:0] ex_d [0:2047]; reg ex_lnk [0:2047]; reg [15:0] scell = 16'h00FF;
   task begin_prog(input [15:0] base); begin pc = 0; ne = 0; cbase = base; regA = 0; regX = 0; regY = 0; end endtask
   task emit(input [7:0] b); begin rom[pc] = b; pc = pc + 1; end endtask
-  task expect_acc(input [15:0] ad, input r, input [7:0] wd); begin ex_a[ne] = ad[12:0]; ex_rw[ne] = r; ex_d[ne] = wd; ne = ne + 1; end endtask
+  task expect_acc(input [15:0] ad, input r, input [7:0] wd); begin ex_a[ne] = ad[12:0]; ex_rw[ne] = r; ex_d[ne] = wd; ex_lnk[ne] = 0; ne = ne + 1; end endtask
   task lda_i(input [7:0] v); begin emit(8'hA9); emit(v); regA = v; end endtask
   task ldx_i(input [7:0] v); begin emit(8'hA2); emit(v); regX = v; end endtask
   task ldy_i(input [7:0] v); begin emit(8'hA0); emit(v); regY = v; end endtask
   task lda_a(input [15:0] ad); begin emit(8'hAD); emit(ad[7:0]); emit(ad[15:8]); expect_acc(ad, 1, 0); end endtask
   task sta_a(input [15:0] ad); begin emit(8'h8D); emit(ad[7:0]); emit(ad[15:8]); expect_acc(ad, 0, regA); end endtask
+  // STA scell whose data must equal the value the tap logged for the preceding data read: the store proves the CPU itself received
+  // that value (the d tap and the core's input are different nets on the real top; a load whose result is never used proves nothing).
+  task sta_link; begin emit(8'h8D); emit(scell[7:0]); emit(scell[15:8]); expect_acc(scell, 0, 0); ex_lnk[ne-1] = 1; end endtask
+  task lda_as(input [15:0] ad); begin lda_a(ad); sta_link; end endtask
   task lda_ax(input [15:0] base); reg [15:0] eff; begin   // page cross: the 6502 reads {base hi, low byte of the sum} first
     emit(8'hBD); emit(base[7:0]); emit(base[15:8]); eff = base + regX;
     if (base[7:0] + regX > 255) expect_acc({base[15:8], eff[7:0]}, 1, 0);
@@ -40,6 +44,8 @@ module tb_board;
     emit(8'hB1); emit(zp); expect_acc({8'h00, zp}, 1, 0); expect_acc({8'h00, zp} + 16'd1, 1, 0);
     eff = ptr + regY; if (ptr[7:0] + regY > 255) expect_acc({ptr[15:8], eff[7:0]}, 1, 0);
     expect_acc(eff, 1, 0); end endtask
+  task lda_axs(input [15:0] base); begin lda_ax(base); sta_link; end endtask
+  task lda_indys(input [7:0] zp, input [15:0] ptr); begin lda_indy(zp, ptr); sta_link; end endtask
   task end_prog; reg [15:0] t16; begin t16 = cbase + pc; emit(8'h4C); emit(t16[7:0]); emit(t16[15:8]); end endtask   // JMP *
   // ---------------- capture ----------------
   reg capturing = 0, have_prev = 0; reg [12:0] pa; reg prw; reg [7:0] dring [0:7]; integer j;
@@ -55,9 +61,9 @@ module tb_board;
   reg [7:0] ram [0:127]; reg ram_known [0:127]; reg [7:0] tim_n; reg tim_known; integer tim_i, ii;
   task fail(input string name, input string why); begin if (!bad_prog) $display("FAIL: S1 %0s: %0s", name, why); bad_prog = 1; end endtask
   task check(input string name);
-    integer i, k, ncheck, ndata; reg started, isdata; reg [12:0] aa; reg r; reg [7:0] dd, res, eb, ck, tm, tv; reg [3:0] n;
+    integer i, k, ncheck, ndata; reg started, isdata; reg [12:0] aa; reg r; reg [7:0] dd, res, lastrd, eb, ck, tm, tv; reg [3:0] n;
     begin
-      bad_prog = 0; started = 0; k = 0; ncheck = 0; ndata = 0; tim_known = 0; res = 8'h00;
+      bad_prog = 0; started = 0; k = 0; ncheck = 0; ndata = 0; tim_known = 0; res = 8'h00; lastrd = 8'h00;
       for (i = 0; i < 128; i = i + 1) ram_known[i] = 0;
       for (i = 0; i < nlog; i = i + 1) begin
         aa = lg_a[i]; r = lg_rw[i]; dd = lg_d[i];
@@ -70,9 +76,10 @@ module tb_board;
             if (k >= ne) fail(name, $sformatf("unexpected data access a=%h rw=%b (cycle %0d)", aa, r, i));
             else begin
               if (aa !== ex_a[k] || r !== ex_rw[k]) fail(name, $sformatf("data access %0d: got a=%h rw=%b, program makes a=%h rw=%b (cycle %0d)", k, aa, r, ex_a[k], ex_rw[k], i));
-              else if (!r && dd !== ex_d[k]) fail(name, $sformatf("write at a=%h: bus d=%h, program writes %h (cycle %0d)", aa, dd, ex_d[k], i));
+              else if (!r && dd !== (ex_lnk[k] ? lastrd : ex_d[k])) fail(name, $sformatf("write at a=%h: d=%h, program writes %h%0s (cycle %0d)", aa, dd, ex_lnk[k] ? lastrd : ex_d[k], ex_lnk[k] ? " (the value the preceding read showed on the tap: the CPU received something else)" : "", i));
               k = k + 1;
             end
+            if (r) lastrd = dd;
           end
           if (r) begin
             ck = 8'hFF; eb = 8'h00;
@@ -109,7 +116,7 @@ module tb_board;
   endtask
   task run(input string name, input integer extra_clks);
     begin
-      codelen = pc; if (codelen > 1024) begin $display("FAIL: program %0s too long (%0d)", name, codelen); errors = errors + 1; end
+      codelen = pc; if (codelen > 2000) begin $display("FAIL: program %0s too long (%0d, max 2000)", name, codelen); errors = errors + 1; end
       nlog = 0; have_prev = 0; tclk = 0; vid_n = 0; vid_bad = 0; capturing = 0;
       @(negedge clk); rst = 1; repeat (40) @(negedge clk); capturing = 1; rst = 0;
       repeat ((2 * pc + 2 * ne + 60) * 6 + 120 + extra_clks) @(negedge clk);
@@ -127,15 +134,15 @@ module tb_board;
   integer mode;
   task prog_ram(input integer lo, input integer hi, input string name);
     begin
-      begin_prog(16'hF000);
+      begin_prog(16'hF000); scell = (lo == 0) ? 16'h00FF : 16'h0080;
       for (t = lo; t < hi; t = t + 1) begin lda_i(rval(t)); sta_a(ram_mir(t, t & 7)); end
-      for (t = lo; t < hi; t = t + 1) lda_a(ram_mir(t, (t + 3) & 7));
+      for (t = lo; t < hi; t = t + 1) lda_as(ram_mir(t, (t + 3) & 7));
       // RIOT register writes (timer, edge control) must not reach the RAM cell whose A0-A6 they share
       lda_i(8'hEE);
       if (lo == 0) begin sta_a(16'h0294); sta_a(16'h0295); sta_a(16'h0296); sta_a(16'h0297); sta_a(16'h0284); sta_a(16'h0285); end
       else         begin sta_a(16'h02D4); sta_a(16'h02D5); sta_a(16'h02D6); sta_a(16'h02D7); sta_a(16'h02C4); sta_a(16'h02C5); end
-      for (t = 0; t < 4; t = t + 1) lda_a(ram_mir(lo + 8'h14 + t, 5));
-      lda_a(ram_mir(lo + 4, 5)); lda_a(ram_mir(lo + 5, 5));
+      for (t = 0; t < 4; t = t + 1) lda_as(ram_mir(lo + 8'h14 + t, 5));
+      lda_as(ram_mir(lo + 4, 5)); lda_as(ram_mir(lo + 5, 5));
       end_prog; run(name, 0);
     end
   endtask
@@ -149,27 +156,27 @@ module tb_board;
   task prog_cart(input two_k, input string name);
     begin
       set_cart(two_k); begin_prog(two_k ? 16'hF800 : 16'hF000);
-      for (t = 0; t < 24; t = t + 1) begin lda_a(16'hF400 + t * 13); lda_a(16'hFC00 + t * 13); lda_a(16'hF500 + t * 7 + 16'h0200 * (t & 1)); end
-      lda_i(8'h11); sta_a(16'h0090); lda_i(8'h22); sta_a(16'h1490); sta_a(16'h1410); sta_a(16'h17D0); lda_a(16'h0090); // writes to the cartridge do nothing
-      lda_a(16'hF400); lda_a(16'hFC00);
+      for (t = 0; t < 24; t = t + 1) begin lda_as(16'hF400 + t * 13); lda_as(16'hFC00 + t * 13); lda_as(16'hF500 + t * 7 + 16'h0200 * (t & 1)); end
+      lda_i(8'h11); sta_a(16'h0090); lda_i(8'h22); sta_a(16'h1490); sta_a(16'h1410); sta_a(16'h17D0); lda_as(16'h0090); // writes to the cartridge do nothing
+      lda_as(16'hF400); lda_as(16'hFC00);
       end_prog; run(name, 0); set_cart(0);
     end
   endtask
   task prog_io(input string name);
     begin
       begin_prog(16'hF000);
-      for (t = 0; t < 12; t = t + 1) for (u = 0; u < 4; u = u + 1) lda_a(16'h0280 + u + ml[t]);
-      for (t = 0; t < 6; t = t + 1) for (u = 0; u < 9; u = u + 1) lda_a(16'h0008 + t + il[u]);     // INPT0-INPT5 and mirrors
+      for (t = 0; t < 12; t = t + 1) for (u = 0; u < 4; u = u + 1) lda_as(16'h0280 + u + ml[t]);
+      for (t = 0; t < 6; t = t + 1) for (u = 0; u < 9; u = u + 1) lda_as(16'h0008 + t + il[u]);     // INPT0-INPT5 and mirrors
       end_prog; run(name, 0);
     end
   endtask
   task prog_resid(input string name);
     begin
       begin_prog(16'hF000);
-      for (t = 32; t < 128; t = t + 1) begin ldx_i(t); lda_ax(16'hFFE0); end      // dummy read of cart byte (the residue), then a TIA read
+      for (t = 32; t < 128; t = t + 1) begin ldx_i(t); lda_axs(16'hFFE0); end      // dummy read of cart byte (the residue), then a TIA read
       for (t = 0; t < 16; t = t + 1) begin   // the residue is a RAM byte read just before the TIA read ({hi, lo} wraps to A12 = 0)
         lda_i(t + 16 * (t & 3)); sta_a(16'h0080); lda_i(hv[t & 3]); sta_a(16'h0081); ldy_i(0);
-        lda_indy(8'h80, {hv[t & 3], 8'h00} + t + 16 * (t & 3));
+        lda_indys(8'h80, {hv[t & 3], 8'h00} + t + 16 * (t & 3));
       end
       end_prog; run(name, 0);
     end
@@ -177,7 +184,7 @@ module tb_board;
   task prog_timer(input string name);
     begin
       begin_prog(16'hF000);
-      for (t = 0; t < 8; t = t + 1) for (u = 0; u < 10; u = u + 1) begin lda_i(((t * 10 + u) * 37 + 5) & 8'hFF); sta_a(wl[t]); lda_a(rl[u]); end
+      for (t = 0; t < 8; t = t + 1) for (u = 0; u < 10; u = u + 1) begin lda_i(((t * 10 + u) * 37 + 5) & 8'hFF); sta_a(wl[t]); lda_as(rl[u]); end
       end_prog; run(name, 0);
     end
   endtask
@@ -189,7 +196,7 @@ module tb_board;
     wl[0] = 16'h0297; wl[1] = 16'h029F; wl[2] = 16'h02B7; wl[3] = 16'h02D7; wl[4] = 16'h0397; wl[5] = 16'h0697; wl[6] = 16'h0A97; wl[7] = 16'h0FFF;
     rl[0] = 16'h0284; rl[1] = 16'h0286; rl[2] = 16'h028C; rl[3] = 16'h0294; rl[4] = 16'h02A4; rl[5] = 16'h02C4; rl[6] = 16'h0384; rl[7] = 16'h0684; rl[8] = 16'h0A84; rl[9] = 16'h0FFE;
     ml[0] = 16'h0000; ml[1] = 16'h0008; ml[2] = 16'h0010; ml[3] = 16'h0020; ml[4] = 16'h0040; ml[5] = 16'h0100; ml[6] = 16'h0400; ml[7] = 16'h0800;
-    ml[8] = 16'h0078; ml[9] = 16'h0F00; ml[10] = 16'h0F78; ml[11] = 16'h0510;
+    ml[8] = 16'h0078; ml[9] = 16'h0D00; ml[10] = 16'h0D78; ml[11] = 16'h0510;
     il[0] = 16'h0000; il[1] = 16'h0010; il[2] = 16'h0020; il[3] = 16'h0040; il[4] = 16'h0100; il[5] = 16'h0200; il[6] = 16'h0400; il[7] = 16'h0800; il[8] = 16'h0F70;
     for (t = 0; t < 8; t = t + 1) dring[t] = 0;
     // --- RAM and RIOT mirrors (8.1)
