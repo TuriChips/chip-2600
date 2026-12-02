@@ -20,3 +20,11 @@ rtl/control/tia_cx.v
 rtl/control/tia_inpt.v
 rtl/control/tia_rd.v
 rtl/control/tia.v
+rtl/cpu/m6502_decode.v
+rtl/cpu/m6502_plan.v
+rtl/cpu/m6502_timing.v
+rtl/cpu/m6502_alu.v
+rtl/cpu/m6502_regs.v
+rtl/cpu/m6502_control.v
+rtl/cpu/m6502.v
+rtl/top.v

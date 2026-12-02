@@ -37,6 +37,11 @@
 //   hp2_pre     out 1  1 in the tick BEFORE each HPHI2 tick (the `upd2` update tick): a register that takes this as its enable changes
 //                      in the first tick of HPHI2, i.e. in the first tick of the colour clock (spec 4.3 C6, playfield)
 //   cntd_pre    out 1  hp2_pre & the CNT sample: 1 in the tick before CNTD rises (CLK 148 start of the right playfield half)
+//   hblank_nx   out 1  HBLANK as it will be in the next colour clock, valid in the ccstep tick (the object clock's lookahead,
+//                      spec 4.3 C5/C6, tia_objpos `motck`): hblank, except in the ccstep tick before an HPHI2 update, where it is the
+//                      value the HB DL takes at that update
+//   hp1_pre     out 1  ccstep tick of the colour clock before HPHI1 (CLK 4m+1): the lookahead of hphi1 & ccstep, for the object
+//                      blocks' `ec` (L only changes in HPHI2, so L read here equals L at HPHI1)
 //
 // Models and [check]s named here:
 //  * RSYNC (4.2, 6.2): while rsyn is high the ring is held at 00 (HPHI1 high, HPHI2 low); RSYNL is set, RSYND follows it, and the
@@ -75,7 +80,9 @@ module tia_htime (
     output wire       ce,
     output wire       hmove_lat,
     output wire       hp2_pre,
-    output wire       cntd_pre
+    output wire       cntd_pre,
+    output wire       hblank_nx,
+    output wire       hp1_pre
 );
     // ---- state ----
     reg       clk_r;                 // CLK bus level (1 in the first half of a colour clock)
@@ -193,5 +200,8 @@ module tia_htime (
     assign hmove_lat = hmv;
     assign hp2_pre   = upd2;
     assign cntd_pre  = upd2 & sm_cnt;
+    // p = 3 in both ticks of CLK 4m-1: the ccstep tick of it is two ticks before the HB DL update (upd2 is its second tick)
+    assign hblank_nx = ~((clk_r & (p == 2'd3)) ? ((sm_hbs | hbn) & ~node1) : hbn);
+    assign hp1_pre   = clk_r & (p == 2'd1);
 endmodule
 `default_nettype wire
