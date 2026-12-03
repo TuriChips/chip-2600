@@ -64,6 +64,7 @@ class Tia:
         self.r.update(vblank=0, grp0_old=0, grp1_old=0, enabl_old=0)      # vblank packed {D7, D6, D1}
         self.oc = [K.ObjClock() for _ in OBJS]
         self.pend = [[] for _ in OBJS]
+        self.sage = [None] * 5
         self.ps = [S.PlayerScan(), S.PlayerScan()]
         self.mg = [MB.TiaMbgfx() for _ in range(3)]
         self.cx = RD.TiaCx(); self.inpt = RD.TiaInpt(); self.pfi = 0
@@ -182,15 +183,31 @@ class Tia:
             if i in (2, 3) and r['resmp%d' % (i - 2)] and self.lock[i - 2]:
                 oc.preadvance(2, nus[i] & 7)                # lock on bit 2's entry clock = the old 2w - 2 count plus 2 (see ObjClock.preadvance)
             ev = oc.events
+            # spec 6.5 "RES vs what is already in flight" (#220): the scan / start pipeline take the advance of the strobe's own clock s and lose the
+            # next two, s+1 and s+2.  The counter loses s, s+1 (res above) and is unchanged.
+            real = bool(s[RESN[i]])
+            age = 0 if (real and self.sage[i] is None) else (self.sage[i] + 1 if self.sage[i] is not None else None)
+            if age is not None and age > 2: age = None
+            self.sage[i] = age                                      # clocks since the strobe's first clock (0 = s, 1 = s+1, 2 = s+2)
+            fl0 = []
+            if age == 0 and not hb and oc.res_adv:
+                for _ in range(oc.res_adv):
+                    for x in self.pend[i]: x[0] -= 1
+                    done = [x for x in self.pend[i] if x[0] <= 0]
+                    self.pend[i] = [x for x in self.pend[i] if x[0] > 0]
+                    fl0.append((len(done) > 0, any(x[1] for x in done)))
+            keep = None
+            if age == 2 and ev:                                     # s+2: the new counter's advances start its own pipeline; the old pipeline and the scan lose them
+                keep = [x for x in self.pend[i] if len(x) == 2]       # the strobe's own starts (RESBL's) are not old
             if s[RESN[i]] and hb:                            # RES in HBLANK: blank arm (spec 6.5), start 2 advances before the end of blank whatever the counter did before
-                self.pend[i] = [[self.delay['p' if i < 2 else 'm'] - 2, True]]
+                self.pend[i] = [[self.delay['p' if i < 2 else 'm'] - 2, True, 'new']]
             if i == 4 and res[4]:                           # RESBL starts the ball on the same line (spec 4.3 ruling 5, 6.5): fires at the 3rd advance after the strobe
-                self.pend[4].append([self.delay['bres'], True])
+                self.pend[4].append([self.delay['bres'], True, 'new'])
             kind = 'p' if i < 2 else 'm' if i < 4 else 'b'
-            adv = len(ev)
-            fl = []
+            fl = list(fl0)
             for (m, c) in ev:                               # per advance: first pending starts that mature, then new ones
-                for x in self.pend[i]: x[0] -= 1
+                for x in self.pend[i]:
+                    if keep is None or not any(x is y for y in keep): x[0] -= 1
                 done = [x for x in self.pend[i] if x[0] <= 0]
                 self.pend[i] = [x for x in self.pend[i] if x[0] > 0]
                 fire = len(done); mainf = any(x[1] for x in done)
@@ -199,6 +216,9 @@ class Tia:
                     if dl <= 0: fire += 1; mainf = mainf or bool(m)
                     else: self.pend[i].append([dl, bool(m)])
                 fl.append((fire > 0, mainf))
+            if keep is not None:                            # s+2: the in-flight scan loses these advances; only a start of the NEW counter (a blank-arm start) reaches it
+                while fl and not fl[0][0]: fl.pop(0)
+            adv = len(fl)
             if i < 2:
                 stA = fl[0][0] if adv > 0 else False
                 stB = fl[1][0] if adv > 1 else False

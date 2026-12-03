@@ -52,6 +52,7 @@ class ObjClock:
         """-> (adv, ring, q, start_main, start_copy, adv_total): state after this colour clock."""
         a = self.advances(hblank, ec)
         self.events = []
+        self.res_adv = a        # what a strobe's clock took away from the counter (the scan keeps this one, spec 6.5 'RES vs what is already in flight')
         if rst or res:
             self.ring = 0; self.adv_total = 0
             if rst: self.skip = 0
