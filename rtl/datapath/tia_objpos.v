@@ -55,12 +55,12 @@ module tia_objpos #(
     output wire       stA,
     output wire       stB,
     output wire       mainA,
-    output wire       mainB,
-    output wire       kill
+    output wire       mainB
 );
     reg  [5:0] qr;
     reg  [1:0] ph;          // ÷4 ring phase (advances mod 4)
     reg        sk;          // previous update was the 2-advance of a merge: this visible one gets 0
+    reg        rsk;         // sk as it would be with no strobe (the raw advances feeding a running scan)
     reg        lose;        // the update after a RES: its advance is lost too (window overlap)
     reg        hold;        // RES in HBLANK: reset held (ec ignored) until blank ends
     reg        res_d;
@@ -150,21 +150,24 @@ module tia_objpos #(
             p2 = hz ? p1 : p1 + 2'd1;
         end
     end
-    assign adv1  = (nadv >= 1);
-    assign adv2  = (nadv == 2);
+    // The scanners step a lit run on the raw advances, as with no strobe (spec 6.5 no-hold reading, #252); starts (stA/stB) come only from the
+    // updates that take advances (nadv), so a RES update and the one after it start nothing.
+    wire [1:0] radv = ~motck ? {1'b0, ec} : rsk ? 2'd0 : ec ? 2'd2 : 2'd1;
+    assign adv1  = (radv >= 1);
+    assign adv2  = (radv == 2);
     assign stA   = fm1 | fc1;
     assign stB   = fm2 | fc2;
     assign mainA = fm1;
     assign mainB = fm2;
-    assign kill  = real_rs & mcur;   // a visible RES: a run lit at s ends at s (spec 6.5, #242); the scanners clear their run in this update
 
     always @(posedge clk) begin
         if (rst) begin res_d <= 1'b0; mcur <= 1'b0; end
         else if (cc) begin res_d <= res; mcur <= motck; end   // edge seen at cc ticks only: the level rises on a non-cc tick
         if (rst) begin
-            qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; hold <= 1'b1; lose <= 1'b0; off <= 1'b0; lkd <= 1'b0;   // rst leaves the object as a RES in HBLANK (spec 5)
+            qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; rsk <= 1'b0; hold <= 1'b1; lose <= 1'b0; off <= 1'b0; lkd <= 1'b0;   // rst leaves the object as a RES in HBLANK (spec 5)
             dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}}; lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
         end else if (cc) begin
+            rsk <= motck & (radv == 2'd2) & ~hold;
             if (rs) begin
                 qr <= 6'd0; ph <= real_rs ? 2'd0 : 2'd2; sk <= 1'b0;
                 hold <= ~mcur; lose <= mcur; off <= mcur; lkd <= ~real_rs;
