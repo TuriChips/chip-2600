@@ -18,7 +18,7 @@
 //                                 missile first pixel = player first pixel + 4 / 6 / 10). It is the scan event idx 1 -> 2, not a count. Feed it to that missile's tia_objpos lock_in.
 // Merge rule (spec 6.5, MVT merge-delivery): an update with 2 advances steps the scan twice, except that a second advance that
 // would carry the scan off bit 0 in the same update that started it is consumed: bit 0 is never skipped.
-// A 2x/4x scan already counting takes the second advance only in the first clock of its 2nd, 4th, ... bit (idx odd, sub 0, state before the update).
+// A 1x scan already counting takes it only at p = 3. A 2x/4x scan takes it only at sub = 0, with p = 1 or p >= 3 and even (p = idx, sub: state before the update; spec 6.5 merge rule, #262).
 // A start in the same update (stretched: pend) takes the second advance as its delayed start.
 // A second advance the scan does not take is taken in n + 1 instead (spec 6.5, #136): 1 advance in n, 1 in n + 1. GRP and size read live.
 // NUSIZ is read live (spec 6.5 "NUSIZ D2-D0 written during a player scan", #210): the advances of colour clock m (offered by tia_objpos one
@@ -71,7 +71,7 @@ module tia_pgfx (
                 else begin n_act = 1'b1; n_idx = 3'd0; n_sub = 2'd0; began = 1'b1; n_main = mn; end
                 if (strch) n_main = mn;
             end else if (n_act) begin
-                if (second && (strch ? ~(sub == 2'd0 & idx[0]) : (wasbegan && n_idx == 3'd0 && n_sub >= last))) n_dfr = 1'b1;   // not taken (1x: consumed; 2x/4x: refused off the bit-stepping phase, state before this update): taken in n + 1 (spec 6.5, #136)
+                if (second && (strch ? ~(sub == 2'd0 & (idx == 3'd1 | (idx >= 3'd3 & ~idx[0]))) : ((wasbegan && n_idx == 3'd0) | (idx != 3'd0 && idx != 3'd3)))) n_dfr = 1'b1;   // not taken (1x: consumed; 2x/4x: refused off the bit-stepping phase, state before this update): taken in n + 1 (spec 6.5, #136)
                 else begin
                     if (n_sub >= last) begin
                         n_sub = 2'd0;
