@@ -15,7 +15,10 @@
 //                                 ticks only, spec 4.3 C6). 1 while the 8-step window is open, k < width(size now), en = 1, lock = 0.
 // k is the object's ring step, not a colour-clock count (spec 6.5): it steps once per advance, so an HMOVE pulse in HBLANK
 // moves it with no pixel and the visible merge draws one state twice (2 advances, then 0).
-module tia_mbgfx (
+//   parameter MISSILE  1: width-2 term also lit on the step a double advance passes (spec 6.5 Missiles, #261); 0 for the ball.
+module tia_mbgfx #(
+    parameter MISSILE = 0
+) (
     input  wire       clk,
     input  wire       rst,
     input  wire       cc,
@@ -34,6 +37,7 @@ module tia_mbgfx (
     wire [3:0] width = 4'd1 << size;   // 1, 2, 4, 8
 
     reg       a1, a2; reg [2:0] c1, c2;
+    reg       pass;  // this colour clock's double advance passed k = 0 or 1 (missile width-2 term)
     always @* begin
         a1 = active; c1 = cnt;
         if (adv1) begin
@@ -49,11 +53,12 @@ module tia_mbgfx (
 
     always @(posedge clk) begin
         if (rst) begin
-            active <= 1'b0; cnt <= 3'd0; gfx <= 1'b0;
+            active <= 1'b0; cnt <= 3'd0; gfx <= 1'b0; pass <= 1'b0;
         end else if (cc) begin
             active <= a2; cnt <= c2;
+            pass   <= (MISSILE != 0) & adv2 & a1 & (c1 < 3'd2);
         end else begin
-            gfx <= active & ({1'b0, cnt} < width) & en & ~lock;
+            gfx <= active & (({1'b0, cnt} < width) | (pass & (size == 2'd1))) & en & ~lock;
         end
     end
 endmodule
