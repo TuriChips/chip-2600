@@ -44,8 +44,7 @@ class PlayerScan:
         return (g >> self.idx) & 1 if refp else (g >> (7 - self.idx)) & 1
 
     def _tick(self):
-        last = width(self.nusiz) - 1
-        if self.sub == last:
+        if self.sub + 1 >= width(self.nusiz):   # spec 6.5 live-NUSIZ rule (#210): a shrink can leave sub past the new last
             self.sub = 0
             if self.idx == 7: self.active = 0
             else: self.idx += 1
