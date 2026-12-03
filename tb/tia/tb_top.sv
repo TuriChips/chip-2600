@@ -394,11 +394,12 @@ module tb_top;
       run_scene(5 * 456);
       for (ln = 0; ln < 5; ln = ln + 1) begin
         clear_sets;
-        if (ln >= 1) st[3 * cc - 61 + 8] = 1;                 // M0 (line 0: the main copy waits for the wrap)
+        // M0: on line 0 the start due at pixel 2 after rst (spec 5) is still in flight only if s < 2 (s = 3cc-65, so cc = 22);
+        // RESM0 then re-phases it to s+4 (spec 6.5 per #242). For later cc it was drawn at 2 before the RES and no start follows.
+        if (ln >= 1 || 3 * cc - 65 < 2) st[3 * cc - 61 + 8] = 1;
         st[3 * (cc + 1) - 61 + 8] = 1;                         // BL, RESBL one cycle later (same line from s+4)
-        if (ln == 0) begin st[3 * cc - 61 + 8] = 0; end
-        // line 0: the object counters free-run from rst (spec 5), so a main copy may light before the first RESM0 takes
-        // effect; compare only from the missile's RES landing point on.
+        // line 0: the start due at pixel 2 after rst may still light before RESM0 takes effect; compare only from the
+        // missile's RES landing point on (it is re-phased to s+4 there).
         skip_lt = (ln == 0) ? 3 * cc - 61 : 0;
         // pixels: M0 at s+4, BL at s'+4; both lit in lum 7 (COLUP0 = COLUPF = 0E)
         check_row(ln, -1, "PER missile+ball", cc, ln);
