@@ -13,8 +13,13 @@ mbgfx: PASS (426 checks)
 INFO 2073 checks
 PASS: 2073 checks
 prio: PASS: 2073 checks
-PASS tb_objpos (1472 checks)
-objpos: PASS tb_objpos (1472 checks)
+FAIL H after rst: 5 HBLANK pulses, q=0: q=000001 sm=0 sc=0 expected q=000000 sm=0 sc=0
+FAIL H after rst: first visible update, no advance: q=000001 sm=0 sc=0 expected q=000000 sm=0 sc=0
+FAIL H after rst: 3 more visible, still 0: q=000011 sm=0 sc=0 expected q=000000 sm=0 sc=0
+FAIL H after rst: 4th visible after release = count 1: q=000011 sm=0 sc=0 expected q=000001 sm=0 sc=0
+FAIL G RES in HBLANK: pulses ignored while held: q=000001 sm=0 sc=0 expected q=000000 sm=0 sc=0
+FAIL: 5 of 1472 checks
+objpos: FAIL: 5 of 1472 checks
 PASS 6553 checks
 hmove: PASS 6553 checks
 REPORT [check 5] first SHB rise 453 ticks (= CLK 226) after the first reset tick (reset held 2 ticks)
@@ -72,4 +77,4 @@ T6R scenes: 30  fails=0 checks=1413
 checks: 1413  failures: 0
 PASS
 top: PASS
-tia: ALL PASS
+tia: FAILURES
