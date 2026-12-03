@@ -1,0 +1,10 @@
+pre=13: 286 cases, 0 failures
+pre=76: 286 cases, 0 failures
+0 failures total
+vis: 264 cases, 0 failures
+stress bare seed 3: 228781 ticks, 200 bursts, 0 diffs
+stress bare seed 4: 223795 ticks, 200 bursts, 0 diffs
+TOTAL PASS, 0 diffs
+PASS BL nusiz=7/7 
+PASS P0+M0+P1+M1+BL nusiz=7/0 
+48 cases, 0 failures; lit pixels expected on line 0 summed over cases: 252 (non-vacuous if > 0)

@@ -164,7 +164,10 @@ module tia_objpos #(
                 // injected is dropped; in HBLANK the ref's advance (an HMOVE pulse) really happened before the strobe and the start stays (#214 review).
                 lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
                 dm <= dm & ~((motck & off) ? lm : {LAND{1'b0}}); dc <= dc & ~((motck & off) ? lc : {LAND{1'b0}});
-                if (BALL) dm <= (dm & ~((motck & off) ? lm : {LAND{1'b0}})) | (motck ? INJ : (INJ >> 1));   // RESBL: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper
+                // RES in HBLANK (blank arm, spec 6.5 unconditional, #225): whatever was in flight is replaced by one main start that reaches the scan at the
+                // 3rd (M/BL) / 4th (P) visible-clock advance, i.e. first pixel 2 / 3, as the ref does (pend[i] = [[delay - 2]]).
+                if (~motck) begin dm <= INJ >> 1; dc <= {LAND{1'b0}}; end
+                if (BALL & motck) dm <= (dm & ~((motck & off) ? lm : {LAND{1'b0}})) | INJ;   // RESBL: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper
             end else begin
                 qr <= q2; ph <= p2; dm <= m2; dc <= c2; lm <= jm; lc <= jc;
                 if (hold & motck) hold <= 1'b0;
