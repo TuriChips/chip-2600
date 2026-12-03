@@ -65,6 +65,7 @@ class Tia:
         self.oc = [K.ObjClock() for _ in OBJS]
         self.pend = [[] for _ in OBJS]
         self.sage = [None] * 5
+        self.fixed = [[] for _ in OBJS]            # re-phased starts [clocks to L, main] (#244)
         self.ps = [S.PlayerScan(), S.PlayerScan()]
         self.mg = [MB.TiaMbgfx() for _ in range(3)]
         self.cx = RD.TiaCx(); self.inpt = RD.TiaInpt(); self.pfi = 0
@@ -183,12 +184,22 @@ class Tia:
             if i in (2, 3) and r['resmp%d' % (i - 2)] and self.lock[i - 2]:
                 oc.preadvance(2, nus[i] & 7)                # lock on bit 2's entry clock = the old 2w - 2 count plus 2 (see ObjClock.preadvance)
             ev = oc.events
-            # spec 6.5 "RES vs what is already in flight" (#220): the scan / start pipeline take the advance of the strobe's own clock s and lose the
-            # next two, s+1 and s+2.  The counter loses s, s+1 (res above) and is unchanged.
+            # spec 6.5 "RES vs what is already in flight" (#242, #244).  A lit run / running scan takes its advances as with no strobe (no hold: the scan
+            # keeps the advances of s, s+1, s+2 even though the counter loses s and s+1).  A start in flight due at p, s < p <= L, draws at L instead
+            # (L = s+4 M/BL, s+5 P); one due at p > L is dropped.  Players and wider runs are [check] in the spec; the model applies the same reading.
             real = bool(s[RESN[i]])
             age = 0 if (real and self.sage[i] is None) else (self.sage[i] + 1 if self.sage[i] is not None else None)
             if age is not None and age > 2: age = None
             self.sage[i] = age                                      # clocks since the strobe's first clock (0 = s, 1 = s+1, 2 = s+2)
+            Loff = 5 if i < 2 else 4
+            if age == 0 and not hb:
+                keepp = []
+                for x in self.pend[i]:
+                    rem = x[0]                                        # fires on the r-th advance from s: due pixel p = s + r - 1 (1 advance per clock)
+                    if rem <= 1: keepp.append(x)                      # due at <= s: draws as with no strobe
+                    elif rem - 1 <= Loff: self.fixed[i].append([Loff + 1, x[1]])   # re-phased to L
+                    # else dropped
+                self.pend[i] = keepp
             fl0 = []
             if age == 0 and not hb and oc.res_adv:
                 for _ in range(oc.res_adv):
@@ -196,18 +207,18 @@ class Tia:
                     done = [x for x in self.pend[i] if x[0] <= 0]
                     self.pend[i] = [x for x in self.pend[i] if x[0] > 0]
                     fl0.append((len(done) > 0, any(x[1] for x in done)))
-            keep = None
-            if age == 2 and ev:                                     # s+2: the new counter's advances start its own pipeline; the old pipeline and the scan lose them
-                keep = [x for x in self.pend[i] if len(x) == 2]       # the strobe's own starts (RESBL's) are not old
+            elif age == 1 and not hb:
+                fl0 = [(False, False)] * oc.res_adv                 # the counter lost this clock; the scan did not
             if s[RESN[i]] and hb:                            # RES in HBLANK: blank arm (spec 6.5), start 2 advances before the end of blank whatever the counter did before
                 self.pend[i] = [[self.delay['p' if i < 2 else 'm'] - 2, True, 'new']]
+                self.fixed[i] = []
             if i == 4 and res[4]:                           # RESBL starts the ball on the same line (spec 4.3 ruling 5, 6.5): fires at the 3rd advance after the strobe
                 self.pend[4].append([self.delay['bres'], True, 'new'])
             kind = 'p' if i < 2 else 'm' if i < 4 else 'b'
             fl = list(fl0)
             for (m, c) in ev:                               # per advance: first pending starts that mature, then new ones
                 for x in self.pend[i]:
-                    if keep is None or not any(x is y for y in keep): x[0] -= 1
+                    x[0] -= 1
                 done = [x for x in self.pend[i] if x[0] <= 0]
                 self.pend[i] = [x for x in self.pend[i] if x[0] > 0]
                 fire = len(done); mainf = any(x[1] for x in done)
@@ -216,8 +227,13 @@ class Tia:
                     if dl <= 0: fire += 1; mainf = mainf or bool(m)
                     else: self.pend[i].append([dl, bool(m)])
                 fl.append((fire > 0, mainf))
-            if keep is not None:                            # s+2: the in-flight scan loses these advances; only a start of the NEW counter (a blank-arm start) reaches it
-                while fl and not fl[0][0]: fl.pop(0)
+            for x in self.fixed[i]: x[0] -= 1
+            lit = [x for x in self.fixed[i] if x[0] <= 0]
+            self.fixed[i] = [x for x in self.fixed[i] if x[0] > 0]
+            if lit:                                         # re-phased start draws at L
+                mm = any(x[1] for x in lit)
+                if fl: fl[0] = (True, fl[0][1] or mm)
+                else: fl.append((True, mm))
             adv = len(fl)
             if i < 2:
                 stA = fl[0][0] if adv > 0 else False
