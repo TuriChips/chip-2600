@@ -73,6 +73,7 @@ class Tia:
         self.wr_prev = 0; self.phi2 = 1
         self.lock = [0, 0]              # per missile: the lock's reset event of the previous clock (it spans two clocks like a strobe)
         self.mark_main = [False, False]; self.was_active = [False, False]
+        self.lastidx = [0, 0]
         self.elapsed = [None, None]     # player main-copy scan: clocks since its first clock (None = not a main scan)
         self.pix = dict(lum=0, col=0)
         self.out = None
@@ -178,6 +179,8 @@ class Tia:
             if i in (2, 3) and r['resmp%d' % (i - 2)] and (newlock[i - 2] or self.lock[i - 2]):
                 res[i] = 1                                  # RESMP lock: a RESMx-like reset in this and the next clock
             oc.step(0, res[i], hb, (ec >> i) & 1, nus[i] & 7)
+            if i in (2, 3) and r['resmp%d' % (i - 2)] and self.lock[i - 2]:
+                oc.preadvance(2, nus[i] & 7)                # lock on bit 2's entry clock = the old 2w - 2 count plus 2 (see ObjClock.preadvance)
             ev = oc.events
             if s[RESN[i]] and hb:                            # RES in HBLANK: blank arm (spec 6.5), start 2 advances before the end of blank whatever the counter did before
                 self.pend[i] = [[self.delay['p' if i < 2 else 'm'] - 2, True]]
@@ -192,8 +195,9 @@ class Tia:
                 self.pend[i] = [x for x in self.pend[i] if x[0] > 0]
                 fire = len(done); mainf = any(x[1] for x in done)
                 if m or c:
-                    if self.delay[kind] <= 0: fire += 1; mainf = mainf or bool(m)
-                    else: self.pend[i].append([self.delay[kind], bool(m)])
+                    dl = self.delay[kind]
+                    if dl <= 0: fire += 1; mainf = mainf or bool(m)
+                    else: self.pend[i].append([dl, bool(m)])
                 fl.append((fire > 0, mainf))
             if i < 2:
                 stA = fl[0][0] if adv > 0 else False
@@ -209,11 +213,13 @@ class Tia:
                 self.was_active[i] = sc.active
                 if began:
                     self.elapsed[i] = 0 if self.mark_main[i] else None
+                    self.lastidx[i] = 0
                 elif self.elapsed[i] is not None:
-                    self.elapsed[i] += 1
                     if not sc.active: self.elapsed[i] = None
-                if self.elapsed[i] is not None and self.elapsed[i] == 2 * w - 2:
-                    newlock[i] = 1
+                    else:
+                        if self.lastidx[i] == 1 and sc.idx == 2:       # spec 6.5 RESMP lock: a scan EVENT (bit 1 -> 2), whatever w was along the way (#210)
+                            newlock[i] = 1
+                        self.lastidx[i] = sc.idx
             else:
                 size = (r['nusiz%d' % (i - 2)] >> 4) & 3 if i < 4 else (r['ctrlpf'] >> 4) & 3
                 en = (r['enam%d' % (i - 2)] and not r['resmp%d' % (i - 2)]) if i < 4 else (r['enabl_old'] if r['vdelbl'] else r['enabl'])

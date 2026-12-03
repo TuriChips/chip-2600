@@ -68,3 +68,14 @@ class ObjClock:
         if q is None:
             q, m, c = self.pos.outputs(nusiz)
         return a, self.ring, q, m, c, self.adv_total
+
+    def preadvance(self, n, nusiz=0):
+        """n plain advances right after a reset, appended to `events` (the RESMP lock: spec 6.5 fires it on a scan event, bit 2's entry clock, whose
+        reset lands as if it had been taken n clocks earlier: the +4/+6/+10 contract). ref/tia.py calls it once, on the lock's first clock."""
+        for _ in range(n):
+            _, pm, pc = self.pos.outputs(nusiz)
+            self.ring = (self.ring + 1) % 4
+            self.adv_total += 1
+            stepped = int(self.ring == RING_ENTER_STEP)
+            self.pos.step(0, stepped, 0, nusiz)
+            self.events.append((int(pm and stepped), int(pc and stepped)))
