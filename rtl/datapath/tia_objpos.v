@@ -82,7 +82,9 @@ module tia_objpos #(
     wire en15 = (nusiz == 3'b100) | (nusiz == 3'b110);
     assign start_copy = (c3 & en3) | (c7 & en7) | (c15 & en15);
 
-    wire rs = (res & ~res_d) | (resmp & lock_in);
+    wire real_rs = res & ~res_d;   // a real strobe (the blank arm is only for these)
+    wire lk = resmp & lock_in;     // RESMP lock at bit 2's entry: reset as if taken 2 advances earlier (ring phase 2)
+    wire rs = real_rs | lk;
 
     // advance count of this update
     // Reset wins: an advance in any colour clock that overlaps the strobe window (s, and the first tick of s + 1) is lost.
@@ -158,7 +160,7 @@ module tia_objpos #(
             dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}}; lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
         end else if (cc) begin
             if (rs) begin
-                qr <= 6'd0; ph <= 2'd0; sk <= 1'b0;
+                qr <= 6'd0; ph <= real_rs ? 2'd0 : 2'd2; sk <= 1'b0;
                 hold <= ~motck; lose <= motck; off <= motck;
                 // A visible RES: the ref loses the advance of colour clock s, this block still takes it (it sees the RES one update late), so a start that advance
                 // injected is dropped; in HBLANK the ref's advance (an HMOVE pulse) really happened before the strobe and the start stays (#214 review).
@@ -166,7 +168,7 @@ module tia_objpos #(
                 dm <= dm & ~((motck & off) ? lm : {LAND{1'b0}}); dc <= dc & ~((motck & off) ? lc : {LAND{1'b0}});
                 // RES in HBLANK (blank arm, spec 6.5 unconditional, #225): whatever was in flight is replaced by one main start that reaches the scan at the
                 // 3rd (M/BL) / 4th (P) visible-clock advance, i.e. first pixel 2 / 3, as the ref does (pend[i] = [[delay - 2]]).
-                if (~motck) begin dm <= INJ >> 1; dc <= {LAND{1'b0}}; end
+                if (~motck & real_rs) begin dm <= INJ >> 1; dc <= {LAND{1'b0}}; end
                 if (BALL & motck) dm <= (dm & ~((motck & off) ? lm : {LAND{1'b0}})) | INJ;   // RESBL: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper
             end else begin
                 qr <= q2; ph <= p2; dm <= m2; dc <= c2; lm <= jm; lc <= jc;
