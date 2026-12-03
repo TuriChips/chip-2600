@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""tests/random/a2600/run_inflight_res.py (Beru, chip-2600#229, from the #228 review): TIA-level, rtl `tia` vs ref/tia.py, two sweeps.
+Same harness as run_res_landing.py (CPU cycle n -> write; COLUP0=$0E, COLUBK=0, CTRLPF=0, Phi2 = Phi0).
+
+  A  (--part a): spec 6.5 "RES vs what is already in flight": a RESP0 in the visible region while the post-rst blank-arm start of P0 (1x: pixel 3,
+     stretched 101/111: pixel 4) is in the pipeline.  Strobe at line 1, c = 20..30, NUSIZ0 = 0, 5, 7, GRP0 = $FF.  The scan takes the advance of the strobe's own
+     colour clock s and loses s+1 and s+2, so no pixel at a column <= s changes (a stretched start at 4 with s = 4 stays drawn).  Compared per pixel of line 1.
+  B  (--part b): RESMP0 released while P0's scan wraps the line edge.  NUSIZ0 = $30 (8-px missile), GRP0 = $FF or 0, ENAM0 = 2, RESMP0 = 2 (cycle 7), RESP0 at
+     cycle 150 (P0's first pixel 159), RESMP0 = 0 at cycle 228 + c2, c2 = -6..70.  Compared per pixel on lines 2..7.
+     Spec 6.5: the lock fires when the main scan enters bit 2 (2 clocks after the first pixel for 1x), release = first pixel + 4 counted in advances (HBLANK stops
+     them), so M0 = pixel 3 from line 4 when the release comes after the lock (c2 >= 24), and a release before the lock fires leaves the earlier reset
+     (7, from the post-rst P0 at pixel 3) alone.  RTL (main 265e2f9..#228): lock fired at the first pixel and taken on the blank arm when that clock is the last
+     visible one: M0 = 2 for c2 = 0..70 (chip-2600 issue for Ada).
+  python3 tests/random/a2600/run_inflight_res.py [--part a|b] [--rtl-dir DIR] [--model-only]
+"""
+import sys, os, argparse
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "ref")); sys.path.insert(0, HERE)
+import tia as T, run_tia as R
+
+
+def run(w, lines):
+    t = T.Tia(); stim = []; outs = []; prev = 0; n = 0; op = None
+    for k in range(456 * lines):
+        phi = outs[-1][0] if outs else 0
+        if phi == 1 and prev == 0:
+            n += 1; op = (1, 0) + w[n] if n in w else None
+        prev = phi
+        sel, rw, a, d = (op[0], op[1], op[2], op[3]) if (phi and op) else (0, 1, 0x3F, 0xFF)
+        o = t.step(int(k == 0), sel, rw, a, d, 0x3F)
+        stim.append((int(k == 0), sel, rw, a, d, 0x3F)); outs.append((o['phi0'], o['blk'], o['lum']))
+    return stim, outs
+
+
+def line_start(mod, L):
+    return [k for k in range(L * 456, (L + 1) * 456) if mod[k - 1][1] == 1 and mod[k][1] == 0][0]
+
+
+def px(rows, F, rtl):
+    return [int(bool(rows[F + 2 * x][6 if rtl else 2])) for x in range(160)]
+
+
+def part_a(vvp):
+    bad = n = 0
+    for nz in (0, 5, 7):
+        for c in range(20, 31):
+            w = {1: (0x06, 0x0E), 2: (0x09, 0), 3: (0x04, nz), 4: (0x0A, 0), 5: (0x1B, 0xFF), 76 + c: (0x10, 0)}
+            stim, mod = run(w, 3)
+            F = line_start(mod, 1); m = px(mod, F, 0); n += 1
+            if vvp:
+                r = px(R.sim(vvp, stim, "ia"), F, 1)
+                if r != m:
+                    bad += 1; f = lambda v: "".join(".#"[b] for b in v[:48])
+                    print("A DIFF nusiz=%d c=%d\n  model %s\n  rtl   %s" % (nz, c, f(m), f(r)))
+    print("part A: %d cases, %d differences" % (n, bad)); return bad
+
+
+def part_b(vvp):
+    bad = n = 0
+    for grp in (0xFF, 0):
+        for c2 in list(range(-6, 71)):
+            w = {1: (0x06, 0x0E), 2: (0x09, 0), 3: (0x04, 0x30), 4: (0x0A, 0), 5: (0x1B, grp), 6: (0x1D, 0x02), 7: (0x28, 0x02), 150: (0x10, 0), 228 + c2: (0x28, 0)}
+            stim, mod = run(w, 8); n += 1
+            if vvp:
+                rtl = R.sim(vvp, stim, "ib")
+                for L in range(2, 8):
+                    F = line_start(mod, L)
+                    if px(mod, F, 0) != px(rtl, F, 1):
+                        bad += 1; print("B DIFF grp=%02x release=228%+d line %d" % (grp, c2, L)); break
+    print("part B: %d cases, %d with a difference" % (n, bad)); return bad
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="ab"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
+    o = ap.parse_args()
+    vvp = None if o.model_only else R.build(o.rtl_dir)
+    f = 0
+    if "a" in o.part: f += part_a(vvp)
+    if "b" in o.part: f += part_b(vvp)
+    sys.exit(1 if f else 0)
