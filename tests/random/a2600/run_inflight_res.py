@@ -16,8 +16,11 @@ Same harness as run_res_landing.py (CPU cycle n -> write; COLUP0=$0E, COLUBK=0, 
      C2: RESP0 n = 147..151 x HMP0 0..F x HMOVE at c = 73,74,75 (line 1) and 0,1 (line 2) (lock reached through HMOVE pulses in HBLANK: main wrong, #233 right).
   D  (--part d, #237): NUSIZ0 written around the RESMP lock (lock = scan event idx 1->2, spec 6.5 line 310).  P0 at the post-rst position, GRP0 = 0, RESMP0 on from cycle 7,
      NUSIZ0 nf (cycle 3) then nt (line 2, c = 20..35), nf > nt, nf in {0,3,5,6,7}, nt in {0,1,3,5,6,7}; RESMP0 off at line 2 c = 45; M0 pixels compared on lines 3..7.
+  E  (--part e, #239): the RESMP lock when a visible HMOVE merge carries the scan through bit 1 in one clock (0->2 or 1->3; the lock clock contains the 1->2 step).  NUSIZ0 in {0,5,7}, ENAM0 = 2, RESMP0 on from cycle 7,
+     HMP0 = 0..F, HMM0 = $80, RESP0 at n = 40, HMOVE at line 2 c = 36..49, RESMP0 off at line 2 c = 70; M0 compared on lines 3..7.
+  Old ref (lastidx == 1 and idx == 2): E 56/672 differ; fixed ref (lastidx < 2 <= idx): 0/672 (logs/a2600_inflight_res_e_239.log).
   Result on main d8a6d22 (RTL vs ref), GRP0 = 0: C 504 cases, 56 differences (C1: 8 = the lock-in-HBLANK rows nusiz 00,01,03,30 @150, 05,35 @149, 07,37 @147; C2: 48, resp0 @150,151 -- the HMOVE-lock bug fixed by #233).  With GRP0 = $FF P0 hides M0 and C2 shows nothing.
-  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d] [--rtl-dir DIR] [--model-only]
+  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e] [--rtl-dir DIR] [--model-only]
 """
 import sys, os, argparse
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -117,8 +120,25 @@ def part_d(vvp):
     print("part D: %d cases, %d with a difference" % (n, bad)); return bad
 
 
+def part_e(vvp):
+    bad = n = 0
+    for nz in (0, 5, 7):
+        for hp in range(16):
+            for hc in range(36, 50):
+                w = {1: (0x06, 0x0E), 2: (0x09, 0), 3: (0x04, nz), 4: (0x0A, 0), 5: (0x1B, 0), 6: (0x1D, 0x02), 7: (0x28, 0x02),
+                     20: (0x20, hp << 4), 21: (0x22, 0x80), 40: (0x10, 0), 152 + hc: (0x2A, 0), 152 + 70: (0x28, 0)}
+                stim, mod = run(w, 8); n += 1
+                if vvp:
+                    rtl = R.sim(vvp, stim, "ie")
+                    for L in range(3, 8):
+                        F = line_start(mod, L)
+                        if px(mod, F, 0) != px(rtl, F, 1):
+                            bad += 1; print("E DIFF nusiz %d hmp0=%X hmove@line2 c=%d line %d" % (nz, hp, hc, L)); break
+    print("part E: %d cases, %d with a difference" % (n, bad)); return bad
+
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcd"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcde"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
     o = ap.parse_args()
     vvp = None if o.model_only else R.build(o.rtl_dir)
     f = 0
@@ -126,4 +146,5 @@ if __name__ == "__main__":
     if "b" in o.part: f += part_b(vvp)
     if "c" in o.part: f += part_c(vvp)
     if "d" in o.part: f += part_d(vvp)
+    if "e" in o.part: f += part_e(vvp)
     sys.exit(1 if f else 0)

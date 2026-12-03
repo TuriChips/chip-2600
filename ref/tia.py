@@ -237,7 +237,7 @@ class Tia:
                 elif self.elapsed[i] is not None:
                     if not sc.active: self.elapsed[i] = None
                     else:
-                        if self.lastidx[i] == 1 and sc.idx == 2:       # spec 6.5 RESMP lock: a scan EVENT (bit 1 -> 2), whatever w was along the way (#210)
+                        if self.lastidx[i] < 2 <= sc.idx:       # spec 6.5 RESMP lock: a scan EVENT (bit 1 -> 2), whatever w was along the way (#210)
                             newlock[i] = 1
                         self.lastidx[i] = sc.idx
             else:
