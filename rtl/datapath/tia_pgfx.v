@@ -35,6 +35,7 @@ module tia_pgfx (
     input  wire       adv2,
     input  wire       stA,
     input  wire       stB,
+    input  wire       kill,
     input  wire       mainA,
     input  wire       mainB,
     input  wire [2:0] nusiz,
@@ -45,7 +46,7 @@ module tia_pgfx (
     output reg        gfx,
     output reg        lockpt
 );
-    reg       l_adv1, l_adv2, l_stA, l_stB, l_mA, l_mB;   // tia_objpos's outputs of the previous update: the advances of this one
+    reg       l_adv1, l_adv2, l_stA, l_stB, l_mA, l_mB, l_kill;   // tia_objpos's outputs of the previous update: the advances of this one
     reg       active, pend, ismain, dfr;   // dfr: a second advance the scan did not take is owed in the next update
     reg [2:0] idx;
     reg [1:0] sub;
@@ -90,6 +91,7 @@ module tia_pgfx (
         if (dfr) adv(1'b0, 1'b0, 1'b0);       // the owed advance, a plain tick (n + 1 has adv1 = adv2 = 0)
         if (l_adv1) adv(l_stA, l_mA, 1'b0);
         if (l_adv2) adv(l_stB, l_mB, 1'b1);
+        if (l_kill) begin n_act = 1'b0; n_pend = 1'b0; n_dfr = 1'b0; hit = 1'b0; end   // a visible RES: the scan lit at s ends at s (spec 6.5, #242)
     end
     wire       o_act = cc ? n_act : active;
     wire [2:0] o_idx = cc ? n_idx : idx;
@@ -97,10 +99,10 @@ module tia_pgfx (
     always @(posedge clk) begin
         if (rst) begin
             active <= 1'b0; pend <= 1'b0; ismain <= 1'b0; dfr <= 1'b0; idx <= 3'd0; sub <= 2'd0;
-            l_adv1 <= 1'b0; l_adv2 <= 1'b0; l_stA <= 1'b0; l_stB <= 1'b0; l_mA <= 1'b0; l_mB <= 1'b0; gq <= 8'd0; rq <= 1'b0;
+            l_adv1 <= 1'b0; l_adv2 <= 1'b0; l_stA <= 1'b0; l_stB <= 1'b0; l_mA <= 1'b0; l_mB <= 1'b0; l_kill <= 1'b0; gq <= 8'd0; rq <= 1'b0;
         end else if (cc) begin
             active <= n_act; pend <= n_pend; ismain <= n_main; dfr <= n_dfr; idx <= n_idx; sub <= n_sub;
-            l_adv1 <= adv1; l_adv2 <= adv2; l_stA <= stA; l_stB <= stB; l_mA <= mainA; l_mB <= mainB;
+            l_adv1 <= adv1; l_adv2 <= adv2; l_stA <= stA; l_stB <= stB; l_mA <= mainA; l_mB <= mainB; l_kill <= kill;
         end else begin
             gq <= gsel; rq <= refl;
         end

@@ -55,7 +55,8 @@ module tia_objpos #(
     output wire       stA,
     output wire       stB,
     output wire       mainA,
-    output wire       mainB
+    output wire       mainB,
+    output wire       kill
 );
     reg  [5:0] qr;
     reg  [1:0] ph;          // ÷4 ring phase (advances mod 4)
@@ -112,6 +113,8 @@ module tia_objpos #(
         end
     endfunction
     reg stp;
+    wire [LAND-1:0] dm_k = dm & ~((motck & off) ? lm : {LAND{1'b0}});   // pipelines minus the starts the late-seen RES's own update injected
+    wire [LAND-1:0] dc_k = dc & ~((motck & off) ? lc : {LAND{1'b0}});
     reg [LAND-1:0] jm, jc, lm, lc;   // start bits injected by the last update only (positions in dm/dc after it); a visible RES drops them (below)
     wire [1:0] smp = off ? 2'd0 : 2'd1;
     wire [2:0] sd  = off ? 3'd1 : 3'd2;   // injection depth: same landing either way   // ph at which the ref's ring is at its stepping state
@@ -152,6 +155,7 @@ module tia_objpos #(
     assign stB   = fm2 | fc2;
     assign mainA = fm1;
     assign mainB = fm2;
+    assign kill  = real_rs & motck;   // a visible RES: a run lit at s ends at s (spec 6.5, #242); the scanners clear their run in this update
 
     always @(posedge clk) begin
         if (rst) res_d <= 1'b0;
@@ -166,11 +170,14 @@ module tia_objpos #(
                 // A visible RES: the ref loses the advance of colour clock s, this block still takes it (it sees the RES one update late), so a start that advance
                 // injected is dropped; in HBLANK the ref's advance (an HMOVE pulse) really happened before the strobe and the start stays (#214 review).
                 lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
-                dm <= dm & ~((motck & off) ? lm : {LAND{1'b0}}); dc <= dc & ~((motck & off) ? lc : {LAND{1'b0}});
+                // A start already in flight (spec 6.5 "RES vs what is already in flight", #242): one due at s < p <= L (pipeline index >= 2) draws at L (INJ);
+                // one due after L (index 0, 1) is dropped. Only a real visible strobe: the lock reset and the blank arm keep their own rules.
+                dm <= (real_rs & motck) ? ((|dm_k[LAND-1:2]) ? INJ : {LAND{1'b0}}) : dm_k;
+                dc <= (real_rs & motck) ? ((|dc_k[LAND-1:2]) ? INJ : {LAND{1'b0}}) : dc_k;
                 // RES in HBLANK (blank arm, spec 6.5 unconditional, #225): whatever was in flight is replaced by one main start that reaches the scan at the
                 // 3rd (M/BL) / 4th (P) visible-clock advance, i.e. first pixel 2 / 3, as the ref does (pend[i] = [[delay - 2]]).
                 if (~motck & real_rs) begin dm <= INJ >> 1; dc <= {LAND{1'b0}}; end
-                if (BALL & motck) dm <= (dm & ~((motck & off) ? lm : {LAND{1'b0}})) | INJ;   // RESBL: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper
+                if (BALL & motck) dm <= ((real_rs ? ((|dm_k[LAND-1:2]) ? INJ : {LAND{1'b0}}) : dm_k)) | INJ;   // RESBL: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper
             end else begin
                 qr <= q2; ph <= p2; dm <= m2; dc <= c2; lm <= jm; lc <= jc;
                 if (hold & motck) hold <= 1'b0;
