@@ -184,8 +184,8 @@ module tia_objpos #(
                 // one due after L (index 0, 1) is dropped. Only a real visible strobe: the lock reset and the blank arm keep their own rules.
                 dm <= (real_rs & mcur) ? {LAND{1'b0}} : dm_k;
                 dc <= (real_rs & mcur) ? {LAND{1'b0}} : dc_k;
-                if (real_rs & mcur & (|dm_k[LAND-1:2])) fxm <= FXD;
-                if (real_rs & mcur & (|dc_k[LAND-1:2])) fxc <= FXD;
+                if (real_rs & mcur & ((|dm_k[LAND-1:2]) | (fxm != 3'd0))) fxm <= FXD;
+                if (real_rs & mcur & ((|dc_k[LAND-1:2]) | (fxc != 3'd0))) fxc <= FXD;
                 // RES in HBLANK (blank arm, spec 6.5 unconditional, #225): whatever was in flight is replaced by one main start that reaches the scan at the
                 // 3rd (M/BL) / 4th (P) visible-clock advance, i.e. first pixel 2 / 3, as the ref does (pend[i] = [[delay - 2]]).
                 if (~mcur & real_rs) begin dm <= INJ >> 1; dc <= {LAND{1'b0}}; fxm <= 3'd0; fxc <= 3'd0; end
