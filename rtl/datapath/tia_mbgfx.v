@@ -5,6 +5,7 @@
 //   cc               input        1 in the tick whose next edge is the colour-clock update (as tia_objpos)
 //   adv1, adv2       input        tia_objpos: the object takes a first / second advance in this update (k steps per advance)
 //   stA, stB         input        tia_objpos: the start fires at the first / second advance (k = 0 after that advance)
+//   kill             input        tia_objpos: a visible RES strobe in this update; the run ends (the pixel at s was already drawn)
 //   size[1:0]        input        00 -> 1, 01 -> 2, 10 -> 4, 11 -> 8 colour clocks wide
 //                                 (missile: NUSIZx D5..D4; ball: CTRLPF D5..D4)
 //   en               input        object enabled. The caller builds it, outside this block:
@@ -23,6 +24,7 @@ module tia_mbgfx (
     input  wire       adv2,
     input  wire       stA,
     input  wire       stB,
+    input  wire       kill,
     input  wire [1:0] size,
     input  wire       en,
     input  wire       lock,
@@ -45,6 +47,7 @@ module tia_mbgfx (
             if (stB) begin a2 = 1'b1; c2 = 3'd0; end
             else if (a1) begin if (c1 == 3'd7) a2 = 1'b0; c2 = c1 + 3'd1; end
         end
+        if (kill) a2 = 1'b0;   // a visible RES: the run lit at s ends at s (spec 6.5, #242)
     end
 
     always @(posedge clk) begin
