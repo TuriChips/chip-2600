@@ -1,0 +1,14 @@
+D DIFF nusiz 5->0 @line2 c=25 line 3
+D DIFF nusiz 5->1 @line2 c=25 line 3
+D DIFF nusiz 5->3 @line2 c=25 line 3
+D DIFF nusiz 7->0 @line2 c=25 line 3
+D DIFF nusiz 7->0 @line2 c=26 line 3
+D DIFF nusiz 7->1 @line2 c=25 line 3
+D DIFF nusiz 7->1 @line2 c=26 line 3
+D DIFF nusiz 7->3 @line2 c=25 line 3
+D DIFF nusiz 7->3 @line2 c=26 line 3
+D DIFF nusiz 7->5 @line2 c=25 line 3
+D DIFF nusiz 7->5 @line2 c=26 line 3
+D DIFF nusiz 7->6 @line2 c=25 line 3
+D DIFF nusiz 7->6 @line2 c=26 line 3
+part D: 224 cases, 13 with a difference
