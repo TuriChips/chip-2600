@@ -148,15 +148,15 @@ module tia (
     wire a1_m0, a2_m0, sa_m0, sb_m0, ma_m0_unused, mb_m0_unused, a1_m1, a2_m1, sa_m1, sb_m1, ma_m1_unused, mb_m1_unused;
     wire a1_bl, a2_bl, sa_bl, sb_bl, ma_bl_unused, mb_bl_unused;
     wire lock_p0, lock_p1;
-    wire k_p0, k_p1, k_m0, k_m1, k_bl;
+    wire k_p0_unused, k_p1_unused, k_m0, k_m1, k_bl;
     tia_objpos #(.LAND(7), .BALL(1'b0)) u_pos_p0 (.clk(clk), .rst(rst), .cc(ccstep), .motck(motck), .ec(ecl[0]), .res(res_q[0]),
                          .lock_in(1'b0), .resmp(1'b0), .nusiz(nusiz0[2:0]), .q(q_p0_unused),
                          .start_main(sm_p0_unused), .start_copy(sc_p0_unused),
-                         .adv1(a1_p0), .adv2(a2_p0), .stA(sa_p0), .stB(sb_p0), .mainA(ma_p0), .mainB(mb_p0), .kill(k_p0));
+                         .adv1(a1_p0), .adv2(a2_p0), .stA(sa_p0), .stB(sb_p0), .mainA(ma_p0), .mainB(mb_p0), .kill(k_p0_unused));
     tia_objpos #(.LAND(7), .BALL(1'b0)) u_pos_p1 (.clk(clk), .rst(rst), .cc(ccstep), .motck(motck), .ec(ecl[1]), .res(res_q[1]),
                          .lock_in(1'b0), .resmp(1'b0), .nusiz(nusiz1[2:0]), .q(q_p1_unused),
                          .start_main(sm_p1_unused), .start_copy(sc_p1_unused),
-                         .adv1(a1_p1), .adv2(a2_p1), .stA(sa_p1), .stB(sb_p1), .mainA(ma_p1), .mainB(mb_p1), .kill(k_p1));
+                         .adv1(a1_p1), .adv2(a2_p1), .stA(sa_p1), .stB(sb_p1), .mainA(ma_p1), .mainB(mb_p1), .kill(k_p1_unused));
     tia_objpos #(.LAND(6), .BALL(1'b0)) u_pos_m0 (.clk(clk), .rst(rst), .cc(ccstep), .motck(motck), .ec(ecl[2]), .res(res_q[2]),
                          .lock_in(lock_p0), .resmp(resmp0), .nusiz(nusiz0[2:0]), .q(q_m0_unused),
                          .start_main(sm_m0_unused), .start_copy(sc_m0_unused),
@@ -171,10 +171,10 @@ module tia (
                          .adv1(a1_bl), .adv2(a2_bl), .stA(sa_bl), .stB(sb_bl), .mainA(ma_bl_unused), .mainB(mb_bl_unused), .kill(k_bl));
 
     wire gfx_p0, gfx_p1, gfx_m0, gfx_m1, gfx_bl;
-    tia_pgfx u_gfx_p0 (.clk(clk), .rst(rst), .cc(ccstep), .adv1(a1_p0), .adv2(a2_p0), .stA(sa_p0), .stB(sb_p0), .kill(k_p0),
+    tia_pgfx u_gfx_p0 (.clk(clk), .rst(rst), .cc(ccstep), .adv1(a1_p0), .adv2(a2_p0), .stA(sa_p0), .stB(sb_p0),
                        .mainA(ma_p0), .mainB(mb_p0), .nusiz(nusiz0[2:0]),
                        .grp_new(grp0_new), .grp_old(grp0_old), .vdel(vdelp0), .refl(refp0), .gfx(gfx_p0), .lockpt(lock_p0));
-    tia_pgfx u_gfx_p1 (.clk(clk), .rst(rst), .cc(ccstep), .adv1(a1_p1), .adv2(a2_p1), .stA(sa_p1), .stB(sb_p1), .kill(k_p1),
+    tia_pgfx u_gfx_p1 (.clk(clk), .rst(rst), .cc(ccstep), .adv1(a1_p1), .adv2(a2_p1), .stA(sa_p1), .stB(sb_p1),
                        .mainA(ma_p1), .mainB(mb_p1), .nusiz(nusiz1[2:0]),
                        .grp_new(grp1_new), .grp_old(grp1_old), .vdel(vdelp1), .refl(refp1), .gfx(gfx_p1), .lockpt(lock_p1));
     tia_mbgfx u_gfx_m0 (.clk(clk), .rst(rst), .cc(ccstep), .adv1(a1_m0), .adv2(a2_m0), .stA(sa_m0), .stB(sb_m0), .kill(k_m0),
