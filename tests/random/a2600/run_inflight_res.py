@@ -4,22 +4,8 @@ Same harness as run_res_landing.py (CPU cycle n -> write; COLUP0=$0E, COLUBK=0, 
 
   A  (--part a): spec 6.5 "RES vs what is already in flight": a RESP0 in the visible region while the post-rst blank-arm start of P0 (1x: pixel 3,
      stretched 101/111: pixel 4) is in the pipeline.  Strobe at line 1, c = 20..30, NUSIZ0 = 0, 5, 7, GRP0 = $FF.  The scan takes the advance of the strobe's own
-     colour clock s and loses s+1 and s+2, so no pixel at a column <= s changes (a stretched start at 4 with s = 4 stays drawn).  Compared per pixel of line 1.
-  B  (--part b): RESMP0 released while P0's scan wraps the line edge.  NUSIZ0 = $30 (8-px missile), GRP0 = $FF or 0, ENAM0 = 2, RESMP0 = 2 (cycle 7), RESP0 at
-     cycle 150 (P0's first pixel 159), RESMP0 = 0 at cycle 228 + c2, c2 = -6..70.  Compared per pixel on lines 2..7.
-     Spec 6.5: the lock fires when the main scan enters bit 2 (2 clocks after the first pixel for 1x), release = first pixel + 4 counted in advances (HBLANK stops
-     them), so M0 = pixel 3 from line 4 when the release comes after the lock (c2 >= 24), and a release before the lock fires leaves the earlier reset
-     (7, from the post-rst P0 at pixel 3) alone.  RTL (main 265e2f9..#228): lock fired at the first pixel and taken on the blank arm when that clock is the last
-     visible one: M0 = 2 for c2 = 0..70 (chip-2600 issue for Ada).
-  C  (--part c, #234, from the #233 review): RESMP lock window at the line edge.  GRP0 = 0 (so the missile is not hidden by P0), ENAM0 = 2, RESMP0 = 2 from cycle 7, RESMP0 = 0 at line 3 c = 40,
-     compared per pixel on lines 2..7.  C1: NUSIZ0 in {00,01,03,05,07,30,35,37} x RESP0 at n = 134..152 (lock entering bit 2 at pixel 158: main right, #233 gives 159).
-     C2: RESP0 n = 147..151 x HMP0 0..F x HMOVE at c = 73,74,75 (line 1) and 0,1 (line 2) (lock reached through HMOVE pulses in HBLANK: main wrong, #233 right).
-  D  (--part d, #237): NUSIZ0 written around the RESMP lock (lock = scan event idx 1->2, spec 6.5 line 310).  P0 at the post-rst position, GRP0 = 0, RESMP0 on from cycle 7,
-     NUSIZ0 nf (cycle 3) then nt (line 2, c = 20..35), nf > nt, nf in {0,3,5,6,7}, nt in {0,1,3,5,6,7}; RESMP0 off at line 2 c = 45; M0 pixels compared on lines 3..7.
-  E  (--part e, #239): the RESMP lock when a visible HMOVE merge carries the scan through bit 1 in one clock (0->2 or 1->3; the lock clock contains the 1->2 step).  NUSIZ0 in {0,5,7}, ENAM0 = 2, RESMP0 on from cycle 7,
-     HMP0 = 0..F, HMM0 = $80, RESP0 at n = 40, HMOVE at line 2 c = 36..49, RESMP0 off at line 2 c = 70; M0 compared on lines 3..7.
-  Old ref (lastidx == 1 and idx == 2): E 56/672 differ; fixed ref (lastidx < 2 <= idx): 0/672 (logs/a2600_inflight_res_e_239.log).
-  Result on main d8a6d22 (RTL vs ref), GRP0 = 0: C 504 cases, 56 differences (C1: 8 = the lock-in-HBLANK rows nusiz 00,01,03,30 @150, 05,35 @149, 07,37 @147; C2: 48, resp0 @150,151 -- the HMOVE-lock bug fixed by #233).  With GRP0 = $FF P0 hides M0 and C2 shows nothing.
+     colour clock s, s+1 and s+2 (no hold, spec 6.5 per #242/#244); a start due at p with s < p <= L draws at L = s+5 (post-rst start at 3: c = 23 -> 6), later is dropped;
+     no pixel at a column <= s changes.  Compared per pixel of line 1.  (#244: the old rule lost s+1/s+2; RTL until #252 still holds a running player 2 clocks: A 16/33 differ.)
   python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e] [--rtl-dir DIR] [--model-only]
 """
 import sys, os, argparse
