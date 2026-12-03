@@ -15,11 +15,12 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 sys.path.insert(0, os.path.join(ROOT, "ref")); sys.path.insert(0, HERE)
 import tia as T, run_tia as R
 OBJ = {"P0": (0x10, [(0x1B, 0xFF)]), "M0": (0x12, [(0x1D, 0x02)]), "BL": (0x14, [(0x1F, 0x02)])}
-def stim_for(obj, nz, resn, PRE):
+def stim_for(obj, nz, resn, PRE, pre_n=None):
     w = {1: (0x06, 0x0E), 2: (0x09, 0x00), 3: (0x04, nz), 4: (0x0A, 0), 7: (0x08, 0x4E)}
     for i, x in enumerate(OBJ[obj][1]): w[5 + i] = x
     w[resn] = (OBJ[obj][0], 0)
     if PRE: w[resn - (456 // 6 if PRE == 76 else PRE)] = (OBJ[obj][0], 0)
+    if pre_n: w[pre_n] = (OBJ[obj][0], 0)
     t = T.Tia(); stim = []; outs = []; prev = 0; n = 0; op = None; wt = None
     for k in range(456 * 6):
         phi = outs[-1][0] if outs else 0
@@ -62,10 +63,29 @@ def sweep(vvp, PRE):
     print("pre=%d: %d cases, %d failures" % (PRE, n, fails))
     return fails
 
+def sweep_vis(vvp, c1s=(23, 30, 40, 50, 60, 70)):
+    """#223: a RES at column c1 of line L (visible, moves the object), then a RES in HBLANK (c2 = 0..21) on L+1.  Spec 6.5: the blank arm puts P at 3 / M at 2
+    on L+1 itself and on every line after, whatever the counter did before.  Oracle by hand, no model code."""
+    fails = 0; n = 0
+    for obj in ("P0", "M0"):
+        for c1 in c1s:
+            for c2 in range(22):
+                resn = 152 + c2; stim, mod, wt = stim_for(obj, 0, resn, 0, pre_n=76 + c1)
+                blk = [r[5] for r in mod]; falls = [k for k in range(1, len(mod)) if blk[k - 1] == 1 and blk[k] == 0]
+                Fn = min(f for f in falls if f > wt)
+                if blk[wt] != 1: continue
+                chk = [Fn, falls[falls.index(Fn) + 1]]; x = (3 if obj == "P0" else 2,) * 2
+                res = {"model": tuple(first_px(mod, F) for F in chk)}
+                if vvp: rtl = R.sim(vvp, stim, "rv"); res["rtl"] = tuple(first_px(rtl, F) for F in chk)
+                n += 1; bad = {k: v for k, v in res.items() if v != x}
+                if bad: fails += 1; print("FAIL vis %s c1=%d c2=%d: want %s got %s" % (obj, c1, c2, x, res))
+    print("vis: %d cases, %d failures" % (n, fails)); return fails
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
-    ap.add_argument("--pre", type=int, nargs="*", default=[0, 1, 2, 5, 13, 76]); o = ap.parse_args()
+    ap.add_argument("--pre", type=int, nargs="*", default=[0, 1, 2, 5, 13, 76]); ap.add_argument("--vis", action="store_true", help="only the visible-RES -> next-line HBLANK-RES sweep (#223)"); o = ap.parse_args()
     vvp = None if o.model_only else R.build(o.rtl_dir)
+    if o.vis: return 1 if sweep_vis(vvp) else 0
     f = sum(sweep(vvp, p) for p in o.pre)
     print("%d failures total%s" % (f, " (model only)" if o.model_only else ""))
     return 1 if f else 0
