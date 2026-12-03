@@ -65,6 +65,7 @@ class Tia:
         self.oc = [K.ObjClock() for _ in OBJS]
         self.pend = [[] for _ in OBJS]
         self.sage = [None] * 5
+        self.sprev = [0] * 5                      # strobe level of the previous colour clock (a new strobe = rising edge; RMW writes are 3 clocks apart)
         self.fixed = [[] for _ in OBJS]            # re-phased starts [clocks to L, main] (#244)
         self.ps = [S.PlayerScan(), S.PlayerScan()]
         self.mg = [MB.TiaMbgfx() for _ in range(3)]
@@ -188,7 +189,9 @@ class Tia:
             # keeps the advances of s, s+1, s+2 even though the counter loses s and s+1).  A start in flight due at p, s < p <= L, draws at L instead
             # (L = s+4 M/BL, s+5 P); one due at p > L is dropped.  Players and wider runs are [check] in the spec; the model applies the same reading.
             real = bool(s[RESN[i]])
-            age = 0 if (real and self.sage[i] is None) else (self.sage[i] + 1 if self.sage[i] is not None else None)
+            edge = real and not self.sprev[i]; self.sprev[i] = int(real)
+            # a strobe's age counts from its own first clock: a 2nd strobe 3 clocks after the 1st (RMW double write, INC RESP0) is a new age 0 (#257 review)
+            age = 0 if edge else (self.sage[i] + 1 if self.sage[i] is not None else None)
             if age is not None and age > 2: age = None
             self.sage[i] = age                                      # clocks since the strobe's first clock (0 = s, 1 = s+1, 2 = s+2)
             Loff = 5 if i < 2 else 4
@@ -200,6 +203,8 @@ class Tia:
                     elif rem - 1 <= Loff: self.fixed[i].append([Loff + 1, x[1]])   # re-phased to L
                     # else dropped
                 self.pend[i] = keepp
+                # a start an earlier strobe already re-phased (`fixed`, due at s + x[0] - 1) is in flight for this strobe too: same rule (spec 6.5)
+                self.fixed[i] = [x if x[0] <= 1 else [Loff + 1, x[1]] for x in self.fixed[i] if x[0] - 1 <= Loff]
             fl0 = []
             if age == 0 and not hb and oc.res_adv:
                 for _ in range(oc.res_adv):

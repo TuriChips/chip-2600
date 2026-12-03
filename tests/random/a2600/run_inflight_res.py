@@ -6,7 +6,10 @@ Same harness as run_res_landing.py (CPU cycle n -> write; COLUP0=$0E, COLUBK=0, 
      stretched 101/111: pixel 4) is in the pipeline.  Strobe at line 1, c = 20..30, NUSIZ0 = 0, 5, 7, GRP0 = $FF.  The scan takes the advance of the strobe's own
      colour clock s, s+1 and s+2 (no hold, spec 6.5 per #242/#244); a start due at p with s < p <= L draws at L = s+5 (post-rst start at 3: c = 23 -> 6), later is dropped;
      no pixel at a column <= s changes.  Compared per pixel of line 1.  (#244: the old rule lost s+1/s+2; RTL until #252 still holds a running player 2 clocks: A 16/33 differ.)
-  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e] [--rtl-dir DIR] [--model-only]
+  F  (--part f, #257 review): a read-modify-write on RESxx (INC RESP0: two writes in consecutive CPU cycles, strobes at s and s + 3) while a start is
+     in flight.  The second strobe is a strobe of its own: a start the first one re-phased to L1 is still in flight for it (s + 3 < L1 <= L2), so it draws at
+     L2 = (s + 3) + 5 (P) / + 4 (M, BL), the same pixels as the second strobe alone.  P0/M0 NUSIZ 0 and 1, BL; RES on line 1 at c0, pair on line 2 at c1, c1 + 1.
+  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f] [--rtl-dir DIR] [--model-only]
 """
 import sys, os, argparse
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -123,8 +126,28 @@ def part_e(vvp):
     print("part E: %d cases, %d with a difference" % (n, bad)); return bad
 
 
+def part_f(vvp):
+    bad = n = 0
+    objs = (("P0", 0x10, (0x1B, 0xFF), 0x04), ("M0", 0x12, (0x1D, 0x02), 0x04), ("BL", 0x14, (0x1F, 0x02), None))
+    for name, ra, en, nza in objs:
+        for nz in ((0, 1) if nza else (0,)):
+            for c0 in (30, 45, 60):
+                for c1 in range(c0 - 3, c0 + 4):
+                    w = {1: (0x06, 0x0E), 2: (0x08, 0x0E), 3: (0x09, 0), 4: (0x0A, 0), 5: en, 76 + c0: (ra, 0), 152 + c1: (ra, 0), 152 + c1 + 1: (ra, 0)}
+                    if nza: w[6] = (nza, nz)
+                    stim, mod = run(w, 4); n += 1
+                    if vvp:
+                        rtl = R.sim(vvp, stim, "if")
+                        for L in (2, 3):
+                            F = line_start(mod, L); a, b = px(mod, F, 0), px(rtl, F, 1)
+                            if a != b:
+                                bad += 1; g = lambda v: [x for x in range(160) if v[x]][:16]
+                                print("F DIFF %s nusiz %d c0=%d c1=%d line %d model %s rtl %s" % (name, nz, c0, c1, L, g(a), g(b))); break
+    print("part F: %d cases, %d with a difference" % (n, bad)); return bad
+
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcde"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdef"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
     o = ap.parse_args()
     vvp = None if o.model_only else R.build(o.rtl_dir)
     f = 0
@@ -133,4 +156,5 @@ if __name__ == "__main__":
     if "c" in o.part: f += part_c(vvp)
     if "d" in o.part: f += part_d(vvp)
     if "e" in o.part: f += part_e(vvp)
+    if "f" in o.part: f += part_f(vvp)
     sys.exit(1 if f else 0)
