@@ -11,10 +11,10 @@ Same harness as run_res_landing.py (CPU cycle n -> write; COLUP0=$0E, COLUBK=0, 
      them), so M0 = pixel 3 from line 4 when the release comes after the lock (c2 >= 24), and a release before the lock fires leaves the earlier reset
      (7, from the post-rst P0 at pixel 3) alone.  RTL (main 265e2f9..#228): lock fired at the first pixel and taken on the blank arm when that clock is the last
      visible one: M0 = 2 for c2 = 0..70 (chip-2600 issue for Ada).
-  C  (--part c, #234, from the #233 review): RESMP lock window at the line edge.  GRP0 = $FF, ENAM0 = 2, RESMP0 = 2 from cycle 7, RESMP0 = 0 at line 3 c = 40,
+  C  (--part c, #234, from the #233 review): RESMP lock window at the line edge.  GRP0 = 0 (so the missile is not hidden by P0), ENAM0 = 2, RESMP0 = 2 from cycle 7, RESMP0 = 0 at line 3 c = 40,
      compared per pixel on lines 2..7.  C1: NUSIZ0 in {00,01,03,05,07,30,35,37} x RESP0 at n = 134..152 (lock entering bit 2 at pixel 158: main right, #233 gives 159).
      C2: RESP0 n = 147..151 x HMP0 0..F x HMOVE at c = 73,74,75 (line 1) and 0,1 (line 2) (lock reached through HMOVE pulses in HBLANK: main wrong, #233 right).
-  Result on main d8a6d22 (RTL vs ref): C 504 cases, 1 difference (C1 nusiz=30 resp0@150, line 4); C2 (HBLANK/HMOVE lock) 0 differences on this stimulus.
+  Result on main d8a6d22 (RTL vs ref), GRP0 = 0: C 504 cases, 56 differences (C1: 8 = the lock-in-HBLANK rows nusiz 00,01,03,30 @150, 05,35 @149, 07,37 @147; C2: 48, resp0 @150,151 -- the HMOVE-lock bug fixed by #233).  With GRP0 = $FF P0 hides M0 and C2 shows nothing.
   python3 tests/random/a2600/run_inflight_res.py [--part a|b|c] [--rtl-dir DIR] [--model-only]
 """
 import sys, os, argparse
@@ -85,7 +85,7 @@ def part_c(vvp):
                 F = line_start(mod, L)
                 if px(mod, F, 0) != px(rtl, F, 1):
                     bad += 1; print("C DIFF %s line %d" % (tag, L)); break
-    base = {1: (0x06, 0x0E), 2: (0x09, 0), 4: (0x0A, 0), 5: (0x1B, 0xFF), 6: (0x1D, 0x02), 7: (0x28, 0x02), 228 + 40: (0x28, 0)}
+    base = {1: (0x06, 0x0E), 2: (0x09, 0), 4: (0x0A, 0), 5: (0x1B, 0), 6: (0x1D, 0x02), 7: (0x28, 0x02), 228 + 40: (0x28, 0)}
     for nz in (0x00, 0x01, 0x03, 0x05, 0x07, 0x30, 0x35, 0x37):
         for rn in range(134, 153):
             case("C1 nusiz=%02x resp0@%d" % (nz, rn), {**base, 3: (0x04, nz), rn: (0x10, 0)})
