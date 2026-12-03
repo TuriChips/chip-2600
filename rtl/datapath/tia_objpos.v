@@ -63,6 +63,7 @@ module tia_objpos #(
     reg        lose;        // the update after a RES: its advance is lost too (window overlap)
     reg        hold;        // RES in HBLANK: reset held (ec ignored) until blank ends
     reg        res_d;
+    reg        lkd;         // the last update was a lock reset
     reg        off;         // last RES was visible: the ring runs one advance behind the ref's (ref resets at s, s+1; this at s+1, s+2)
     reg [LAND-1:0] dm, dc;  // start-delay pipelines (main / copy), index m = advances since the counter event, minus 1
     assign q = qr;
@@ -156,12 +157,12 @@ module tia_objpos #(
         if (rst) res_d <= 1'b0;
         else if (cc) res_d <= res;   // edge seen at cc ticks only: the level rises on a non-cc tick
         if (rst) begin
-            qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; hold <= 1'b1; lose <= 1'b0; off <= 1'b0;   // rst leaves the object as a RES in HBLANK (spec 5)
+            qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; hold <= 1'b1; lose <= 1'b0; off <= 1'b0; lkd <= 1'b0;   // rst leaves the object as a RES in HBLANK (spec 5)
             dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}}; lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
         end else if (cc) begin
             if (rs) begin
                 qr <= 6'd0; ph <= real_rs ? 2'd0 : 2'd2; sk <= 1'b0;
-                hold <= ~motck; lose <= motck; off <= motck;
+                hold <= ~motck; lose <= motck; off <= motck; lkd <= ~real_rs;
                 // A visible RES: the ref loses the advance of colour clock s, this block still takes it (it sees the RES one update late), so a start that advance
                 // injected is dropped; in HBLANK the ref's advance (an HMOVE pulse) really happened before the strobe and the start stays (#214 review).
                 lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
@@ -173,7 +174,10 @@ module tia_objpos #(
             end else begin
                 qr <= q2; ph <= p2; dm <= m2; dc <= c2; lm <= jm; lc <= jc;
                 if (hold & motck) hold <= 1'b0;
-                lose <= 1'b0;
+                lose <= 1'b0; lkd <= 1'b0;
+                // A lock whose first update was the last visible clock but one: the lost advance of its 2nd clock (the ref's s+1 reset) falls in HBLANK, where the
+                // ref has no advance to lose, so the ring is one advance further behind than the ph = 2 it was reset to (#233 review, lock at pixel 158).
+                if (lose & lkd & ~motck) ph <= 2'd1;
                 if (motck) sk <= (nadv == 2'd2) & ~hold;
                 else sk <= 1'b0;
             end
