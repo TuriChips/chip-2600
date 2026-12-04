@@ -1,0 +1,6 @@
+seed 1: 40000 ticks, 414 differing (tick, port) pairs; first at tick 990; per port: {'d_out': (22, 990), 'lum': (178, 1400), 'col': (214, 1400)}
+seed 2: 40000 ticks, 390 differing (tick, port) pairs; first at tick 2076; per port: {'d_out': (36, 24486), 'lum': (170, 2076), 'col': (184, 2076)}
+seed 3: 40000 ticks, 380 differing (tick, port) pairs; first at tick 1362; per port: {'d_out': (16, 1362), 'lum': (180, 3568), 'col': (184, 3568)}
+seed 4: 40000 ticks, 438 differing (tick, port) pairs; first at tick 604; per port: {'d_out': (28, 2088), 'lum': (162, 604), 'col': (248, 604)}
+seed 5: 40000 ticks, 288 differing (tick, port) pairs; first at tick 2884; per port: {'d_out': (8, 16830), 'lum': (116, 2884), 'col': (164, 3786)}
+seed 6: 40000 ticks, 532 differing (tick, port) pairs; first at tick 4620; per port: {'d_out': (38, 4872), 'lum': (242, 4620), 'col': (252, 4620)}

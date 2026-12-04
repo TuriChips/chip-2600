@@ -4,6 +4,7 @@
 
   A  RES in HBLANK after an earlier RES (plain lines):  RESP0 at L1 c = a, RESP0 again in HBLANK of L2 (c = 0..20).   -> chip-2600#279 (spec 6.5 "No start of its own, in HBLANK too")
   B  RES in the new HBLANK after an RSYNC at c >= 20:   RSYNC at L2 c = a, RESP0 at c = a+2 .. a+22.                  -> same rule, HBLANK reached by RSYNC (#279)
+  D  HMOVE written in two consecutive cycles (M1, HMM1 = $8C): differs for c = 1 mod 4 (chip-2600#315, Igris: spec 6.6 [check])
   C  WSYNC at c = 5: rdy falls one tick later on the RTL than the model (spec 4.3 C3: strobe is a level from tick 6c+6). -> chip-2600 issue for Zura
 
   python3 tests/random/a2600/triage_299.py
@@ -40,6 +41,11 @@ def main():
     for c in range(5, 75, 7):
         bad = run([(456 + 6 * c, 0x02, 0)], 456 * 2 + 100, ports=(3,))
         print("  c = %2d: rdy differs in ticks %s" % (c, bad[:3])); fails += bool(bad)
+    print("D: M1 (HMM1 = $8C), HMOVE at L3 c and c+1, c = 0..74 (single HMOVE as control)")
+    d = [(6 * 2, 0x1E, 2), (6 * 3, 0x08, 0x1E), (6 * 4, 0x09, 2), (6 * 5, 0x23, 0x8C), (6 * 6, 0x05, 0x29)]
+    row = "".join("X" if run(d + [(456 * 3 + 6 * c, 0x2A, 0), (456 * 3 + 6 * c + 6, 0x2A, 0)], 456 * 6) else "." for c in range(75))
+    ctl = "".join("X" if run(d + [(456 * 3 + 6 * c, 0x2A, 0)], 456 * 6) else "." for c in range(75))
+    print("  double: %s\n  single: %s" % (row, ctl)); fails += row.count("X") + ctl.count("X")
     print("%d failing cases" % fails)
     return 1 if fails else 0
 
