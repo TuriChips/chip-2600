@@ -103,11 +103,13 @@ module tia (
     // `wr` (from the phi2 input = Phi0 as registered) is one tick later.  For RSYNC the ring must see the strobe in that first tick, so that
     // a write in the next cycle pre-empts this write's origin (only the last of consecutive writes makes one).  The bus is valid and
     // Phi2 is still high in that tick.
+    // WSYNC gets the same early start (#308): the level is high in all 3 ticks of W(c), so rdy falls in the first one (spec 4.3 C3, 6.3).
+    wire wsync_e = wsync_s | (phi0_fall_nx & sel & ~rw & (a == 6'h02) & ~rst);
     wire rsyn_e = rsync_s | (phi0_fall_nx & sel & ~rw & (a == 6'h03) & ~rst);
 
 
     tia_htime u_htime (
-        .clk(clk), .rst(rst), .rsyn(rsyn_e), .rsync_wr(sel & ~rw & (a == 6'h03) & ~rst), .wsync_s(wsync_s), .hmove_s(hmove_s),
+        .clk(clk), .rst(rst), .rsyn(rsyn_e), .rsync_wr(sel & ~rw & (a == 6'h03) & ~rst), .wsync_s(wsync_e), .hmove_s(hmove_s),
         .vsync(vsync), .vblank(vblank[0]),
         .hphi1(hphi1), .hphi2(hphi2), .ccstep(ccstep), .clkhi(clkhi_unused), .q(hq),
         .shb(shb), .hblank(hblank_unused), .hsync(hsync_unused), .cburst(cburst_unused),

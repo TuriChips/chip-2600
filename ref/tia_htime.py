@@ -65,6 +65,8 @@ for _c, _s in ((4, SHS), (8, RHS), (12, RCB), (16, RHB), (18, LRHB), (36, CNT), 
 class TiaHtime:
     SEC_WINS = True            # blank latch tie SEC & SHB: set (spec 6.6, MVT hmove-line-end); False only for the harness self-check
     SYN_MODE = 'or'            # [check] spec 6.2: 'or' | 'xor' | 'and'
+    VBL_DELAY = 0              # 2: VBLANK D1 reaches blk 2 ticks late (spec 6.2, #183), for a caller that passes the raw D1 (run_tia_htime.py).
+                               # 0: the caller already delays it (ref/tia.py passes vb_d).
 
     def __init__(self, ring0=(0, 0), div0=(0, 0, 0, 0)):
         self.ring0, self.div0 = ring0, div0
@@ -80,6 +82,7 @@ class TiaHtime:
         self.s_hb = self.s_hs = self.s_cb = self.s_rhs = self.s_a1 = self.s_a2 = self.s_cn = 0
         self.vis = self.hs = self.cb = self.d1rhs = self.a1 = self.a2 = self.cntd = 0
         self.hml = self.wl = 0
+        self.vd1 = self.vd2 = 0                 # VBLANK D1 delay line (VBL_DELAY = 2), cleared by reset like the RTL's vbl_d1/2
         self.hsl = self.hd1 = self.sec = 0      # HMOVE strobe latch, its D1 master (HPHI1) and SEC (HPHI2 output), spec 6.6
         self.was_h2 = 0
         self.res = 0           # 1 in the halves where RESPHI0 fires (internal, not an output)
@@ -114,6 +117,7 @@ class TiaHtime:
         if rst:
             self.reset()
             return self.outputs(vsync, vblank)
+        self.vd2, self.vd1 = self.vd1, int(bool(vblank))
         h = self.h
         self.h += 1
         if h % 2 == 0:
@@ -169,6 +173,7 @@ class TiaHtime:
         return self.outputs(vsync, vblank)
 
     def outputs(self, vsync, vblank):
+        if self.VBL_DELAY == 2: vblank = self.vd2
         vis = self.vis and not self.shb
         hblank = int(not vis)
         hsync = self.hs and not self.d1rhs

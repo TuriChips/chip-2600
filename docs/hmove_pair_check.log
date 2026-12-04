@@ -1,0 +1,5 @@
+model: pair (c, c+1) == single write at c for c = 0..74 x HM 0..F: 1200/1200, exceptions 0
+D1 = latch OR strobe reading (RTL before #315), pair (c, c+1) differs from the single write at c = [1, 5, 9, 13, 17, 21, 25, 29, 33, 37, 41, 45, 49, 53, 57, 61, 65, 69, 73]
+  (SEC gets a second step there) HM nibbles whose extra pulses change, per c: [(8,)]
+  c = 1: single SEC halves [16].., extra pulses for HM = 8: single 0, D1-or-strobe 15
+  c = 5: single SEC halves [40].., extra pulses for HM = 8: single 0, D1-or-strobe 15
