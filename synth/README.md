@@ -44,11 +44,11 @@ Flow as chip-z80 (Yosys map, OpenROAD floorplan, place, CTS, global and detail r
 | Quantity | Value | Source |
 |----------|-------|--------|
 | Die | 611 x 611 µm, core utilisation target 25 %, 33 % reached | `logs/layout.openroad.log` (== die/core, == design area) |
-| Design area after layout (incl. tap cells, clock tree, buffers) | 119267 µm² | same |
+| Design area after layout (incl. tap cells, clock tree, buffers) | 130808 µm² (128860 before hold repair, +1948 µm² for 128 hold buffers; the earlier 119267 was a run on older RTL, without repair) | same |
 | Detail route DRC violations | 0 | `logs/layout.route_drc.rpt`, DRT-0199 |
-| Worst setup slack (propagated clock, post-route parasitics, 139.7 ns) | +122.712 ns (worst path: flop to output `d[5]`, 16.99 ns arrival) | `== worst setup slack` |
-| Worst register-to-register path | 17.455 ns arrival, slack +123.319 ns | `== register-to-register worst path` |
-| **Worst hold slack** | **-0.860 ns (FAILS)** | `== worst hold slack` |
-| Clock skew | 0.07 ns | `== clock skew` |
+| Worst setup slack (propagated clock, post-route parasitics, 139.7 ns) | +123.650 ns (worst path: flop to output `d[7]`, 16.05 ns arrival) | `== worst setup slack` |
+| Worst register-to-register path | 16.363 ns arrival, slack +124.488 ns (endpoint `_21464_/D`) | `== register-to-register worst path` |
+| **Worst hold slack** | **+0.147 ns (MET)**; −0.949 ns before repair, +0.103 ns after repair (placement parasitics) | `== worst hold slack` |
+| Clock skew | 0.06 ns | `== clock skew` |
 
-**Result: setup closes with a very large margin at the spec's clock, but hold fails by 0.860 ns, so no speed is claimed**, as for the Z80 (hold -0.672 ns). No hold-fixing step (`repair_timing -hold`) is in the flow. Setup numbers are at a 139.7 ns period, not a measured fmax. The 17 ns layout path against 54.8 ns in the synthesis-only run is because the two runs use different ABC targets (100 vs 139.7 ns) and the resizer upsizes cells; neither is a speed result.
+**Result: setup and hold both close at the spec's clock (139.7 ns), 0 route DRC violations.** `flow.tcl` now runs `repair_timing -hold -slack_margin 0.1 -max_buffer_percent 100` after CTS (the pinned OpenROAD build, 2022, has no `-hold_margin`): 331 endpoints violated hold (worst −0.949 ns), 128 hold buffers were inserted (+1948 µm², +1.5 % area), and hold slack after route is +0.147 ns. Log: `logs/layout.openroad.log` (`== hold before repair`, `== hold after repair`, `== worst hold slack`). Speed: the worst path is 16.05 ns flop-to-output at this run, so the implied limit is about 62 MHz (period ≈ 16 ns). That is indicative only: it was not re-run at a tighter period, where the resizer and hold repair would change the numbers. The spec needs 7.16 MHz (139.7 ns), which closes with +123.650 ns of setup slack. The 16 ns layout path against 54.8 ns in the synthesis-only run is because the runs use different ABC targets (100 vs 139.7 ns) and the resizer upsizes cells.

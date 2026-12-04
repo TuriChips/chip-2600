@@ -1,90 +1,88 @@
 
-47. Printing statistics.
+48. Printing statistics.
 
 === a2600 ===
 
-   Number of wires:              11795
-   Number of wire bits:          13224
-   Number of public wires:         355
-   Number of public wire bits:    1784
+   Number of wires:              12730
+   Number of wire bits:          14268
+   Number of public wires:         403
+   Number of public wire bits:    1941
    Number of memories:               0
    Number of memory bits:            0
    Number of processes:              0
-   Number of cells:              13177
+   Number of cells:              14203
      sky130_fd_sc_hd__a2111o_1       1
      sky130_fd_sc_hd__a2111oi_0     14
-     sky130_fd_sc_hd__a211o_1        6
-     sky130_fd_sc_hd__a211oi_1      37
-     sky130_fd_sc_hd__a21bo_1        1
-     sky130_fd_sc_hd__a21boi_0       9
-     sky130_fd_sc_hd__a21o_1        31
-     sky130_fd_sc_hd__a21oi_1      598
-     sky130_fd_sc_hd__a221o_1        7
-     sky130_fd_sc_hd__a221oi_1      27
-     sky130_fd_sc_hd__a222oi_1      11
-     sky130_fd_sc_hd__a22o_1        62
-     sky130_fd_sc_hd__a22oi_1      275
+     sky130_fd_sc_hd__a211o_1        9
+     sky130_fd_sc_hd__a211oi_1      51
+     sky130_fd_sc_hd__a21bo_1        2
+     sky130_fd_sc_hd__a21boi_0      15
+     sky130_fd_sc_hd__a21o_1        27
+     sky130_fd_sc_hd__a21oi_1      772
+     sky130_fd_sc_hd__a221o_1        9
+     sky130_fd_sc_hd__a221oi_1      22
+     sky130_fd_sc_hd__a222oi_1       9
+     sky130_fd_sc_hd__a22o_1        67
+     sky130_fd_sc_hd__a22oi_1      280
      sky130_fd_sc_hd__a2bb2oi_1      4
-     sky130_fd_sc_hd__a311o_1        2
-     sky130_fd_sc_hd__a311oi_1       4
-     sky130_fd_sc_hd__a31o_1        12
-     sky130_fd_sc_hd__a31oi_1       55
-     sky130_fd_sc_hd__a32o_1         6
-     sky130_fd_sc_hd__a32oi_1       37
-     sky130_fd_sc_hd__a41oi_1      113
-     sky130_fd_sc_hd__and2_0        70
-     sky130_fd_sc_hd__and3_1        50
-     sky130_fd_sc_hd__and3b_1        1
+     sky130_fd_sc_hd__a311o_1        3
+     sky130_fd_sc_hd__a311oi_1       9
+     sky130_fd_sc_hd__a31o_1        10
+     sky130_fd_sc_hd__a31oi_1       84
+     sky130_fd_sc_hd__a32o_1         8
+     sky130_fd_sc_hd__a32oi_1       38
+     sky130_fd_sc_hd__a41o_1         9
+     sky130_fd_sc_hd__a41oi_1       85
+     sky130_fd_sc_hd__and2_0        63
+     sky130_fd_sc_hd__and3_1        60
+     sky130_fd_sc_hd__and3b_1        8
      sky130_fd_sc_hd__and4_1        14
-     sky130_fd_sc_hd__buf_1       3442
-     sky130_fd_sc_hd__clkinv_1     105
-     sky130_fd_sc_hd__dfxtp_1     1676
-     sky130_fd_sc_hd__maj3_1        30
-     sky130_fd_sc_hd__mux2_1        41
-     sky130_fd_sc_hd__mux2i_1      326
-     sky130_fd_sc_hd__mux4_2        23
-     sky130_fd_sc_hd__nand2_1     1847
-     sky130_fd_sc_hd__nand2b_1      82
-     sky130_fd_sc_hd__nand3_1      770
-     sky130_fd_sc_hd__nand3b_1      11
-     sky130_fd_sc_hd__nand4_1       87
-     sky130_fd_sc_hd__nand4b_1       4
-     sky130_fd_sc_hd__nand4bb_1      2
-     sky130_fd_sc_hd__nor2_1       882
-     sky130_fd_sc_hd__nor2b_1       45
-     sky130_fd_sc_hd__nor3_1       127
-     sky130_fd_sc_hd__nor3b_1       15
-     sky130_fd_sc_hd__nor4_1        77
-     sky130_fd_sc_hd__nor4b_1        8
-     sky130_fd_sc_hd__nor4bb_1       1
-     sky130_fd_sc_hd__o2111a_1       1
-     sky130_fd_sc_hd__o2111ai_1      7
+     sky130_fd_sc_hd__and4b_1        1
+     sky130_fd_sc_hd__buf_1       3720
+     sky130_fd_sc_hd__clkinv_1     121
+     sky130_fd_sc_hd__dfxtp_1     1815
+     sky130_fd_sc_hd__maj3_1        31
+     sky130_fd_sc_hd__mux2_1        36
+     sky130_fd_sc_hd__mux2i_1      332
+     sky130_fd_sc_hd__mux4_2        32
+     sky130_fd_sc_hd__nand2_1     1976
+     sky130_fd_sc_hd__nand2b_1      90
+     sky130_fd_sc_hd__nand3_1      734
+     sky130_fd_sc_hd__nand3b_1      14
+     sky130_fd_sc_hd__nand4_1       89
+     sky130_fd_sc_hd__nand4b_1      16
+     sky130_fd_sc_hd__nand4bb_1      3
+     sky130_fd_sc_hd__nor2_1      1006
+     sky130_fd_sc_hd__nor2b_1       83
+     sky130_fd_sc_hd__nor3_1       166
+     sky130_fd_sc_hd__nor3b_1       17
+     sky130_fd_sc_hd__nor4_1        60
+     sky130_fd_sc_hd__nor4b_1       11
+     sky130_fd_sc_hd__nor4bb_1       3
+     sky130_fd_sc_hd__o2111a_1       4
+     sky130_fd_sc_hd__o2111ai_1     11
      sky130_fd_sc_hd__o211a_1        5
-     sky130_fd_sc_hd__o211ai_1      47
-     sky130_fd_sc_hd__o21a_1        37
-     sky130_fd_sc_hd__o21ai_0     1530
-     sky130_fd_sc_hd__o21ba_1        2
-     sky130_fd_sc_hd__o21bai_1       5
+     sky130_fd_sc_hd__o211ai_1      34
+     sky130_fd_sc_hd__o21a_1        30
+     sky130_fd_sc_hd__o21ai_0     1559
+     sky130_fd_sc_hd__o21bai_1       7
      sky130_fd_sc_hd__o221a_1        2
-     sky130_fd_sc_hd__o221ai_1      17
-     sky130_fd_sc_hd__o22a_1         8
-     sky130_fd_sc_hd__o22ai_1       61
-     sky130_fd_sc_hd__o2bb2ai_1      3
-     sky130_fd_sc_hd__o311a_1        1
-     sky130_fd_sc_hd__o311ai_0       6
-     sky130_fd_sc_hd__o31a_1        10
-     sky130_fd_sc_hd__o31ai_1       53
-     sky130_fd_sc_hd__o32a_1         4
-     sky130_fd_sc_hd__o32ai_1        5
-     sky130_fd_sc_hd__o41a_1         2
-     sky130_fd_sc_hd__o41ai_1        7
-     sky130_fd_sc_hd__or2_0         37
-     sky130_fd_sc_hd__or3_1         27
-     sky130_fd_sc_hd__or3b_1         3
-     sky130_fd_sc_hd__or4_1         18
+     sky130_fd_sc_hd__o221ai_1      13
+     sky130_fd_sc_hd__o22a_1         7
+     sky130_fd_sc_hd__o22ai_1       75
+     sky130_fd_sc_hd__o2bb2ai_1      5
+     sky130_fd_sc_hd__o311ai_0       7
+     sky130_fd_sc_hd__o31a_1        13
+     sky130_fd_sc_hd__o31ai_1       59
+     sky130_fd_sc_hd__o32a_1         1
+     sky130_fd_sc_hd__o32ai_1       13
+     sky130_fd_sc_hd__o41ai_1        5
+     sky130_fd_sc_hd__or2_0         35
+     sky130_fd_sc_hd__or3_1         42
+     sky130_fd_sc_hd__or4_1         22
      sky130_fd_sc_hd__or4b_1         2
-     sky130_fd_sc_hd__xnor2_1      143
-     sky130_fd_sc_hd__xor2_1        86
+     sky130_fd_sc_hd__xnor2_1      135
+     sky130_fd_sc_hd__xor2_1        88
 
-   Chip area for module '\a2600': 90302.857600
+   Chip area for module '\a2600': 97233.254400
 

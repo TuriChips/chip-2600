@@ -46,7 +46,7 @@ estimate_parasitics -placement
 report_worst_slack -min -digits 3
 report_design_area
 puts "== repair_timing -hold (hold buffers after CTS)"
-repair_timing -hold -hold_margin 0.1 -setup_margin 0 -repair_tns 100 -verbose
+repair_timing -hold -slack_margin 0.1 -max_buffer_percent 100
 detailed_placement
 check_placement -verbose
 puts "== hold after repair (placement parasitics)"
