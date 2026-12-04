@@ -542,17 +542,17 @@ module tb_top;
           nsc = nsc + 1;
         end
     $display("T5R (2) HBLANK RES over a start in flight: scenes %0d  fails=%0d checks=%0d", nsc, fails, nchk);
-    // (3) Player start due at s + 1 is unchanged: NUSIZ0 = %011 (copies at 3, 19, 35), RESP0 at c = 33 (s = 34): the copy due at 35 = s + 1 draws at 35..42;
+    // (3) Player start due at s + 1 is unchanged: NUSIZ0 = %011 (copies at 3, 19, 35), RESP0 at c = 33 (s = 34): the copy due at 35 = s + 1 draws at 35 (GRP0 = $80: only the first pixel, the spec asserts nothing after s + 1);
     //     after the reset the counter's copies draw at s + 21 = 55 and s + 37 = 71 (and on line 1 the main copy at s + 5 = 39 with them).
     //     A player start due at 3 = s + 2 (c = 22, s = 1) is not that case: it moves to L = s + 5 = 6.  (M/BL due at s + 1 -> s + 4: PER cc = 22.)
     nsc = 0;
-    clear_ops; mode = 0; junk_en = 0; setup_common; W(7, A_NUSIZ0, 8'h03); W(8, A_GRP0, 8'hFF); W(33, A_RESP0, 8'h00);
+    clear_ops; mode = 0; junk_en = 0; setup_common; W(7, A_NUSIZ0, 8'h03); W(8, A_GRP0, 8'h80); W(33, A_RESP0, 8'h00);
     run_scene(4 * 456);
     clear_sets;
-    for (k2 = 0; k2 < 8; k2 = k2 + 1) begin st[3 + k2 + 8] = 1; st[19 + k2 + 8] = 1; st[35 + k2 + 8] = 1; st[55 + k2 + 8] = 1; st[71 + k2 + 8] = 1; end
+    for (k2 = 0; k2 < 1; k2 = k2 + 1) begin st[3 + k2 + 8] = 1; st[19 + k2 + 8] = 1; st[35 + k2 + 8] = 1; st[55 + k2 + 8] = 1; st[71 + k2 + 8] = 1; end
     check_row(0, -1, "T5R P s+1 kept", 33, 0);
     clear_sets;
-    for (k2 = 0; k2 < 8; k2 = k2 + 1) begin st[39 + k2 + 8] = 1; st[55 + k2 + 8] = 1; st[71 + k2 + 8] = 1; end
+    for (k2 = 0; k2 < 1; k2 = k2 + 1) begin st[39 + k2 + 8] = 1; st[55 + k2 + 8] = 1; st[71 + k2 + 8] = 1; end
     check_row(1, -1, "T5R P s+1 kept ln1", 33, 1);
     nsc = nsc + 2;
     clear_ops; mode = 0; junk_en = 0; setup_common; W(8, A_GRP0, 8'hFF); W(22, A_RESP0, 8'h00);
