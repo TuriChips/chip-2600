@@ -1,7 +1,11 @@
-1x random: lines=2000 differences_vs_oracle=0 (lines where reading A would differ from this rule: 559 [check], not failing)
+1x random: lines=2000 differences_vs_oracle=0 (lines where reading A would differ from this rule: 1064 [check], not failing)
 example: {181: [6, 8, 9, 11, 13], 129: [6, 13]} want {181: [6, 8, 9, 11, 13], 129: [6, 13]} ; reading A gives {181: [6, 7, 9, 10, 12, 14], 129: [6, 7, 14]}
 cells (1x/2x/4x, every pulse position): 0 errors
+merge-rule cells (#262, 1x p=0/3, 2x/4x p=1/4/6): 0 errors
+[check] restart over a running 2x/4x scan (first advance fires a pending start), (nusiz, stale p, T/R): [(5, (1, 0), 'T'), (5, (4, 0), 'T'), (5, (3, 0), 'R'), (5, (6, 0), 'T'), (7, (1, 0), 'T'), (7, (4, 0), 'T'), (7, (3, 0), 'R'), (7, (6, 0), 'T')] (unruled, #267, not failing)
 mutant reading_A: caught
 mutant defer_taken_too: caught
 mutant consumed_taken: caught
+mutant old_1x_always: caught
+mutant old_2x_odd: caught
 PASS
