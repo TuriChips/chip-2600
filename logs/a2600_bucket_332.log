@@ -1,0 +1,125 @@
+seed 162: first diff tick 6993 (line 15 c 25); minimal writes (3):
+    line 8 c 36  ENAM0   data 4b
+    line 15 c  9  COLUP0  data eb
+    line 15 c 24  NUSIZ0  data 3c
+seed 16: first diff tick 2721 (line 5 c 73); minimal writes (5):
+    line 0 c 34  COLUP1  data d1
+    line 1 c 13  ENAM1   data 72
+    line 1 c 70  RESM1   data 9e
+    line 5 c  8  NUSIZ1  data e0
+    line 5 c 72  ENAM1   data 00
+seed 19: first diff tick 16165 (line 35 c 34); minimal writes (5):
+    line 0 c 34  COLUP1  data 37
+    line 1 c 13  ENAM1   data 67
+    line 34 c 26  RESM1   data d8
+    line 35 c 30  NUSIZ1  data c1
+    line 35 c 31  NUSIZ1  data 82
+seed 35: first diff tick 5427 (line 11 c 68); minimal writes (5):
+    line 0 c 27  COLUP0  data 81
+    line 0 c 42  NUSIZ0  data bb
+    line 1 c  6  ENAM0   data 0e
+    line 1 c 65  RESM0   data 54
+    line 11 c 67  RESMP0  data 5b
+seed 37: first diff tick 15747 (line 34 c 40); minimal writes (5):
+    line 27 c 26  RESM0   data 73
+    line 28 c 54  NUSIZ0  data d6
+    line 32 c 21  ENAM0   data 9f
+    line 32 c 68  COLUBK  data cd
+    line 34 c 39  NUSIZ0  data e3
+seed 44: first diff tick 49609 (line 108 c 60); minimal writes (5):
+    line 0 c 29  COLUP0  data 73
+    line 0 c 44  NUSIZ0  data 33
+    line 1 c  8  ENAM0   data af
+    line 20 c 55  RESM0   data 11
+    line 108 c 57  NUSIZ0  data 51
+seed 52: first diff tick 4877 (line 10 c 52); minimal writes (5):
+    line 8 c 74  COLUP1  data 47
+    line 9 c 43  GRP1    data e0
+    line 10 c 28  RESP1   data d4
+    line 10 c 48  NUSIZ1  data c6
+    line 10 c 49  NUSIZ1  data c5
+seed 58: first diff tick 1351 (line 2 c 73); minimal writes (6):
+    line 0 c 34  COLUP1  data 93
+    line 0 c 49  NUSIZ1  data d6
+    line 1 c 13  ENAM1   data e7
+    line 1 c 38  HMM1    data 44
+    line 1 c 70  RESM1   data 96
+    line 2 c 58  HMOVE   data d5
+seed 60: first diff tick 35439 (line 77 c 54); minimal writes (7):
+    line 66 c 58  RESMP0  data 7f
+    line 69 c  7  COLUP0  data aa
+    line 69 c 22  NUSIZ0  data 5e
+    line 69 c 62  ENAM0   data 42
+    line 70 c 39  RESP0   data 7b
+    line 72 c 73  RESMP0  data 14
+    line 77 c 53  RESMP0  data 26
+seed 73: first diff tick 3801 (line 8 c 25); minimal writes (5):
+    line 1 c  6  ENAM0   data b6
+    line 1 c 65  RESM0   data b2
+    line 7 c 48  NUSIZ0  data 8a
+    line 8 c  9  COLUP0  data 25
+    line 8 c 24  NUSIZ0  data 67
+seed 77: first diff tick 32973 (line 72 c 23); minimal writes (5):
+    line 65 c 63  NUSIZ0  data 9e
+    line 66 c  9  ENAM0   data 7f
+    line 67 c 10  COLUP0  data 73
+    line 70 c 52  RESM0   data 0e
+    line 72 c 22  NUSIZ0  data 62
+seed 82: first diff tick 2421 (line 5 c 23); minimal writes (5):
+    line 0 c 47  NUSIZ1  data f1
+    line 1 c 68  RESM1   data 9b
+    line 3 c  1  ENAM1   data fa
+    line 3 c 22  COLUBK  data 13
+    line 5 c 22  ENAM1   data 91
+seed 98: first diff tick 1807 (line 3 c 73); minimal writes (6):
+    line 0 c 34  COLUP1  data fe
+    line 0 c 49  NUSIZ1  data 11
+    line 1 c 13  ENAM1   data fa
+    line 1 c 70  RESM1   data 64
+    line 2 c 72  HMM1    data 31
+    line 3 c 57  HMOVE   data 5c
+seed 121: first diff tick 6815 (line 14 c 71); minimal writes (7):
+    line 0 c 42  NUSIZ0  data d8
+    line 1 c  6  ENAM0   data e6
+    line 1 c 31  HMM0    data dc
+    line 1 c 65  RESM0   data fa
+    line 2 c  0  COLUP0  data a5
+    line 14 c  1  HMOVE   data 00
+    line 14 c 65  HMOVE   data 00
+seed 145: first diff tick 2231 (line 4 c 67); minimal writes (7):
+    line 0 c 34  COLUP1  data 39
+    line 0 c 44  NUSIZ0  data 5f
+    line 1 c  8  ENAM0   data ce
+    line 1 c 13  ENAM1   data 5f
+    line 1 c 61  RESP0   data e0
+    line 3 c 66  RESMP0  data ef
+    line 4 c 12  RESMP0  data 90
+seed 150: first diff tick 1815 (line 3 c 74); minimal writes (4):
+    line 0 c 34  COLUP1  data d7
+    line 1 c 13  ENAM1   data bf
+    line 1 c 70  RESM1   data 48
+    line 3 c 73  NUSIZ1  data 38
+seed 157: first diff tick 36023 (line 78 c 75); minimal writes (5):
+    line 0 c 49  NUSIZ1  data 5b
+    line 1 c 13  ENAM1   data 9a
+    line 1 c 70  RESM1   data be
+    line 3 c 16  COLUP1  data f1
+    line 51 c 20  HMOVE   data 00
+seed 161: first diff tick 2277 (line 4 c 75); minimal writes (5):
+    line 0 c 52  CTRLPF  data f4
+    line 1 c 16  ENABL   data f2
+    line 1 c 71  RESBL   data 18
+    line 4 c 39  COLUBK  data 40
+    line 4 c 74  VDELBL  data c7
+seed 185: no TIA-level difference on the captured stimulus
+seed 190: first diff tick 6089 (line 13 c 26); minimal writes (5):
+    line 4 c  6  GRP1    data a8
+    line 4 c 51  COLUBK  data 44
+    line 8 c 52  RSYNC   data 40
+    line 12 c 61  HMOVE   data 7f
+    line 12 c 67  RSYNC   data ce
+seed 192: first diff tick 4851 (line 10 c 48); minimal writes (4):
+    line 0 c 29  COLUP0  data da
+    line 0 c 44  NUSIZ0  data be
+    line 3 c 33  RESM0   data c7
+    line 10 c 47  ENAM0   data 67
