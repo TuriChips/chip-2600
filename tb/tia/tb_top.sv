@@ -21,7 +21,7 @@
 //   C6   syn, blk, lum, col constant over both ticks of every colour clock, in busy random scenes
 //   PER  object counter period = 160 advances: P0, M0 and BL sit at the same pixel on every line (RESxx at 7 cycles each)
 //   T6M  one HMOVE pulse (HM = 9) and 15 pulses (HM = 7) in the visible region: a 1-px missile is swallowed, widened or clean
-//   T6P  one pulse on a player (GRP0 = 0xB5 and 0x81): state at x_e lost, state at x_e + 1 drawn twice, first bit never skipped
+//   T6P  one pulse on a player (GRP0 = 0xB5 and 0x81), 1x: taken at the start decode and at bit 3 (state at x_e lost, state at x_e + 1 drawn twice), refused elsewhere (plain ticks)
 //   T6R  RESM0 on an advance: the reset wins, the missile lands at s + 4 whatever pulse falls in the window
 //   T5R  RES over a start in flight (6.5, #266): HBLANK RES with none in flight (no main copy on its line), over the blank-arm start (3 / 2), player due at s + 1 unchanged
 `timescale 1ns/1ps
@@ -464,7 +464,12 @@ module tb_top;
           clear_ops; mode = 0; junk_en = 0; setup_common;
           W(8, A_GRP0, cur); W(9, A_HMP0, 8'h90); W(cres, A_RESP0, 8'h00); W(76 + cmv, A_HMOVE, 8'h00);
           run_scene(3 * 456);
-          clear_sets; for (k2 = 0; k2 < 8; k2 = k2 + 1) st[x0 + k2 + 8] = cur[7 - k2]; pl[xe0 + 8] = 1;
+          clear_sets; for (k2 = 0; k2 < 8; k2 = k2 + 1) st[x0 + k2 + 8] = cur[7 - k2];
+          // spec 6.5 Players (#262/#267), 1x.  p = scan bit index before the clock's advances = x_e - x0 - 1 (bit drawn at pixel x_e - 1).
+          // Second advance taken: at the start decode (x_e = x0 - 1: first bit a clock early and wider), at p = 0 (bit 0 already drawn, x_e = x0 + 1,
+          // merge-delivery leg 2) and at p = 3 (x_e = x0 + 4).  Refused at p = 1, 2, 4..7 (taken in n + 1: plain ticks, draws as with no pulse);
+          // x_e = x0 (the start clock itself) is not asserted below; x_e >= x0 + 9 is past the scan.
+          if (xe0 == x0 - 1 || xe0 == x0 + 1 || xe0 == x0 + 4) pl[xe0 + 8] = 1;
           // x_e == x0 (pulse on the first pixel) is not asserted: spec 6.5 "0 in n+1" vs "consumed" is open, chip-2600#136
           if (xe0 != x0) check_row(1, -1, "T6P player line 1", cmv, x0);
           clear_sets; for (k2 = 0; k2 < 8; k2 = k2 + 1) st[x0 + k2 + 8] = cur[7 - k2];
