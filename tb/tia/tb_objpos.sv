@@ -118,11 +118,12 @@ module tb_objpos;
     @(negedge clk); dut.qr = 6'b111111; #1; upd(1, 0, 0, 1); chk("ERR rst", 6'b0, 0, 0);
     @(negedge clk); dut.qr = 6'b111111; #1; upd(1, 0, 1, 0); chk("ERR motck+res", 6'b0, 0, 0);
 
-    // H: rst holds the object clock like a RES in HBLANK (spec 5): HBLANK pulses ignored, first visible update's advance lost
-    nusiz = 0; upd(0, 0, 0, 1); repeat (5) upd(0, 1, 0, 0); chk("H after rst: 5 HBLANK pulses, q=0", 6'b0, 0, 0);
-    upd(1, 0, 0, 0); chk("H after rst: first visible update, no advance", 6'b0, 0, 0);
-    repeat (3) upd(1, 0, 0, 0); chk("H after rst: 3 more visible, still 0", 6'b0, 0, 0);
-    upd(1, 0, 0, 0); chk("H after rst: 4th visible after release = count 1", seq[1], 0, 0);
+    // H: after rst the object clock is as after a RES in HBLANK (spec 5, #164): counter 0, ring 0, no hold. HBLANK extra pulses are advances
+    //    (spec 6.5 Object clock: n in HBLANK = 1 if an extra pulse falls in n; #266 "those pulses count"), 4 advances per count.
+    nusiz = 0; upd(0, 0, 0, 1); repeat (5) upd(0, 1, 0, 0); chk("H after rst: 5 HBLANK pulses = 5 advances, count 1", seq[1], 0, 0);
+    upd(1, 0, 0, 0); chk("H after rst: first visible update, 6 advances, count 1", seq[1], 0, 0);
+    repeat (3) upd(1, 0, 0, 0); chk("H after rst: 3 more visible, 9 advances, count 2", seq[2], 0, 0);
+    upd(1, 0, 0, 0); chk("H after rst: 10 advances, count 2", seq[2], 0, 0);
 
     // G: advance counting (spec 6.5 Object clock): HBLANK without pulse = 0 advances, HBLANK pulse = 1, visible = 1, visible pulse = 2 then 0
     nusiz = 0; clear();
@@ -143,8 +144,9 @@ module tb_objpos;
     // hold mid-phase: 2 advances, 5 idle updates, 2 more
     clear(); repeat (2) upd(1, 0, 0, 0); repeat (5) upd(0, 0, 0, 0); chk("G idle updates hold the ring phase", 6'b0, 0, 0);
     upd(1, 0, 0, 0); chk("G ring phase kept: 3 advances", 6'b0, 0, 0); upd(1, 0, 0, 0); chk("G ring phase kept: 4th steps", seq[1], 0, 0);
-    // a RES in HBLANK holds the reset until blank ends (spec 6.5 landing): pulses in HBLANK do not count
-    clear(); repeat (7) upd(1, 0, 0, 0); upd(0, 0, 1, 0); repeat (6) upd(0, 1, 0, 0); chk("G RES in HBLANK: pulses ignored while held", 6'b0, 0, 0);
+    // a RES in HBLANK resets the counter; HBLANK extra pulses after the window count as advances (spec 6.5 #266 "those pulses count").  6 pulses,
+    // of which at most the 2 belonging to the window (s, s + 1) are lost: 4..6 advances = count 1 either way
+    clear(); repeat (7) upd(1, 0, 0, 0); upd(0, 0, 1, 0); repeat (6) upd(0, 1, 0, 0); chk("G RES in HBLANK: later pulses count, 4-6 advances = count 1", seq[1], 0, 0);
 
     if (errs == 0) $display("PASS tb_objpos (%0d checks)", nchk); else $display("FAIL: %0d of %0d checks", errs, nchk);
     $finish;
