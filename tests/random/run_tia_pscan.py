@@ -37,23 +37,26 @@ def drive(grp, nusiz, n0, ecs, n=228, hb_end=68, mode_a=False, refp=0, cls=S.Pla
 
 
 def oracle_1x(grp, n0, ecs, n=228, hb_end=68):
-    """closed form: advances to the scan per clock, 1x. start at n0 (bit 0 shows at n0). Pulse p (visible): 2 in p, 0 in p+1,
-    except p == n0 (consumed: bit 0 is not skipped; the second advance is a plain tick in p+1, so the copy draws as with no pulse)."""
+    """closed form, 1x. start at n0 (bit 0 shows at n0). A visible pulse p gives the ring 2 in p, 0 in p+1 (a pulse in the 0 clock is lost).
+    The scan takes the second advance only when its bit index before the clock is 0 (first bit already drawn) or 3 (spec 6.5 Players, #262:
+    counting takes only at p = 3); at p == n0 it is consumed; else refused. Not taken = deferred to p+1 = exactly the plain ticks (the copy draws
+    as with no pulse); taken = 2 in p, 0 in p+1 (state(x_e) never drawn)."""
     adv = [0] * n
     for c in range(hb_end, n): adv[c] = 1
-    last = -9
+    last = -9; pulses = set()
     for p in sorted(ecs):
         if p == last + 1: last = -9; continue    # n+1 after a visible pulse delivers 0 whatever pulse falls there (ObjClock); the skip clears
         if p < hb_end or p + 1 >= n: continue
         last = p
-        if p < n0: continue                  # scan idle: the ring takes it, the scan ignores it
-        if p == n0: continue                 # consumed -> deferred -> exactly one tick each in p, p+1: plain
-        if adv[p] == 0: continue             # p is itself the 0 after an earlier pulse
-        adv[p] = 2; adv[p + 1] = 0
-    idx = -1; out = []
+        pulses.add(p)
+    idx = -1; out = []; zero_next = False
     for c in range(n):
+        a = 0 if zero_next else adv[c]; zero_next = False
         if c == n0: idx = 0
-        elif idx >= 0 and c > n0: idx += adv[c]
+        elif idx >= 0 and c > n0:
+            if c in pulses and a == 1 and idx in (0, 3):
+                a = 2; zero_next = True
+            idx += a
         out.append((grp >> (7 - idx)) & 1 if 0 <= idx <= 7 else 0)
     return out
 
@@ -111,7 +114,44 @@ def cells():
     return errs
 
 
-MUTANTS = ["reading_A", "defer_taken_too", "consumed_taken"]
+def rule_cells(cls=S.PlayerScan):
+    """spec 6.5 Players merge rule (#262), a table written here: a lone pulse at every clock of the scan; p, sub = the scan's state before that
+    clock (read off a no-pulse run). 1x: taken at p = 0 (bit 0 already drawn) and p = 3 only (p = 7 ends either way: skipped). 2x/4x: sub = 0 only,
+    taken at p = 1, then even p >= 3 (4, 6)."""
+    errs = []
+    for nus, w in ((0, 1), (5, 2), (7, 4)):
+        sc = S.PlayerScan(); pres = {}
+        for c in range(68, 228):
+            sc.step(0, 1, int(c == 100), 0, nus, 0xAA, 0xAA, 0, 0) if True else None
+            pres[c + 1] = (sc.idx, sc.sub) if sc.active else None
+        for c in range(102, 100 + 8 * w + 3):
+            pre = pres.get(c)
+            if pre is None or pre[0] == 7: continue
+            p, sub = pre
+            out, log = drive(0xAA, nus, 100, {c}, cls=cls)
+            if w == 1: want = p == 0 or p == 3
+            else: want = sub == 0 and (p == 1 or (p >= 3 and p % 2 == 0))
+            if (log[c - 68] == 'T') != want: errs.append((nus, c, pre, log[c - 68], 'want taken' if want else 'want refused'))
+    return errs
+
+
+def restart_probe():
+    """[check, #268 note] 2x/4x where the clock's FIRST advance fires a pending delayed start over a scan still running at (4,0) or (1,0):
+    _second_taken then reads the previous scan's p. Reports what the model does; the spec has no ruling yet (#267), so never failing."""
+    rows = []
+    for nus in (5, 7):
+        for tgt in ((1, 0), (4, 0), (3, 0), (6, 0)):
+            sc = S.PlayerScan(); sc.step(0, 1, 1, 0, nus, 0xFF, 0xFF, 0, 0)
+            for _ in range(60):
+                if (sc.idx, sc.sub) == tgt and sc.active: break
+                sc.step(0, 1, 0, 0, nus, 0xFF, 0xFF, 0, 0)
+            sc.pend = 1
+            sc.step(0, 2, 0, 0, nus, 0xFF, 0xFF, 0, 0)
+            rows.append((nus, tgt, sc.taken_log[-1]))
+    return rows
+
+
+MUTANTS = ["reading_A", "defer_taken_too", "consumed_taken", "old_1x_always", "old_2x_odd"]
 
 
 def mutant_run(kind):
@@ -119,6 +159,8 @@ def mutant_run(kind):
     class M(S.PlayerScan):
         def _second_taken(self, began):
             if kind == "consumed_taken": return True
+            if kind == "old_1x_always" and S.width(self.nusiz) == 1: return not (began and self.idx == 0)
+            if kind == "old_2x_odd" and S.width(self.nusiz) > 1: return self.pre[1] == 0 and self.pre[0] % 2 == 1
             return S.PlayerScan._second_taken(self, began)
         def step(self, *a, **k):
             r = S.PlayerScan.step(self, *a, **k)
@@ -130,6 +172,8 @@ def mutant_run(kind):
     if kind == "reading_A":
         if example(mode_a=True) == {0xB5: [6, 8, 9, 11, 13], 0x81: [6, 13]}: pass
         else: ok = True
+    elif kind == "old_2x_odd":
+        ok = bool(rule_cells(M))
     else:
         for sd in range(200):
             r = random.Random(sd); n0 = r.randrange(70, 200); grp = r.randrange(256); ecs = {n0 + r.randrange(-1, 8)}
@@ -195,6 +239,9 @@ def main():
     print(f"example: {ex} want {want} ; reading A gives {exa}"); fail += int(ex != want)
     e = cells()
     print(f"cells (1x/2x/4x, every pulse position): {len(e)} errors"); [print("  ", x) for x in e[:5]]; fail += len(e)
+    e = rule_cells()
+    print(f"merge-rule cells (#262, 1x p=0/3, 2x/4x p=1/4/6): {len(e)} errors"); [print("  ", x) for x in e[:5]]; fail += len(e)
+    print(f"[check] restart over a running 2x/4x scan (first advance fires a pending start), (nusiz, stale p, T/R): {restart_probe()} (unruled, #267, not failing)")
     if a.mutants:
         for k in MUTANTS:
             c = mutant_run(k); print(f"mutant {k}: {'caught' if c else 'MISSED'}"); fail += int(not c)
