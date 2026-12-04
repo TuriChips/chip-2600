@@ -122,15 +122,15 @@ mutq "prio lum from D4-D2" 's/assign {col, lum} = blk ? 7\x27d0 : c;/assign {col
 mutq "prio BK colour from COLUPF" 's/ob ? pfc : colubk)/ob ? pfc : colupf)/'
 mutz() { n=$1; sed "$2" $D/objpos.v > $M/objpos.v; cmp -s $D/objpos.v $M/objpos.v && { echo "mutant $n: SED NO-OP" | tee -a $L; rc=1; return; }
   r=$(one objpos $M/objpos.v); echo "mutant $n: $r" | tee -a $L; case "$r" in FAIL:*) ;; *) rc=1;; esac; }
-mutz "objpos feedback XOR" 's/~(q\[4\]^q\[5\])/(q[4]^q[5])/'
-mutz "objpos feedback taps Q4,Q6" 's/~(q\[4\]^q\[5\])/~(q[3]^q[5])/'
+mutz "objpos feedback XOR" 's/~(qr\[4\]^qr\[5\])/(qr[4]^qr[5])/'
+mutz "objpos feedback taps Q4,Q6" 's/~(qr\[4\]^qr\[5\])/~(qr[3]^qr[5])/'
 mutz "objpos wrap does not clear" 's/(step&(w|e))/(step\&e)/'
 mutz "objpos ERR does not clear" 's/(step&(w|e))/(step\&w)/'
 mutz "objpos wrap at 38" "s/w = r==6'b101101/w = r==6'b100110/"
 mutz "objpos ERR clears without step" 's/(step&(w|e))/((step\&w)|e)/'
-mutz "objpos res ignored" 's/rst|res|/rst|/;'
-mutz "objpos rst ignored" 's/clr(rst|res|/clr(res|/'
-mutz "objpos step ignored" 's/else if (step) q/else q/'
+mutz "objpos res ignored" 's/if (rst|res) begin/if (rst) begin/'
+mutz "objpos rst ignored" 's/if (rst|res) begin/if (res) begin/'
+mutz "objpos step ignored" 's/else if (step) qr/else qr/'
 mutz "objpos start_main off" 's/assign start_main = w/assign start_main = 1\x27b0/'
 mutz "objpos start_main on c3" 's/assign start_main = w/assign start_main = w|a3/'
 mutz "objpos c3 decode wrong" "s/a3 = r==6'b111000/a3 = r==6'b111100/"
@@ -146,4 +146,12 @@ mutz "objpos 101 copies (+16)" 's/(nusiz==1|nusiz==3)/(nusiz==1|nusiz==3|nusiz==
 mutz "objpos 111 copies (+64)" 's/(nusiz==4|nusiz==6)/(nusiz==4|nusiz==6|nusiz==7)/'
 mutz "objpos 000 copies (+32)" 's/(nusiz==2|nusiz==3|nusiz==6)/(nusiz==0|nusiz==2|nusiz==3|nusiz==6)/'
 mutz "objpos ERR has start_copy" 's/assign start_copy = /assign start_copy = (e\&nusiz==3) | /'
+mutz "objpos counter steps every advance (ring /1)" 's/wire step = sum\[2\];/wire step = |adv;/'
+mutz "objpos pulse+MOTCK carries 1 advance" "s/(motck\&ec) ? 2'd2/(motck\&ec) ? 2'd1/"
+mutz "objpos no 0 in the update after a pulse" 's/skip <= motck&ec&!skip;/skip <= 1\x27b0;/'
+mutz "objpos HBLANK pulse ignored" "s/(motck|ec) ? 2'd1/motck ? 2'd1/"
+mutz "objpos HBLANK counts without pulse" "s/: 2'd0;\$/: 2'd0;/; s/(motck|ec) ? 2'd1 : 2'd0/1'b1 ? 2'd1 : 2'd0/"
+mutz "objpos reset does not clear ring" 's/qr<=0; ring<=0; skip<=0; hold<=1;/qr<=0; skip<=0; hold<=1;/'
+mutz "objpos RES advance not lost (no hold)" 's/skip<=0; hold<=1; end/skip<=0; hold<=0; end/'
+mutz "objpos hold released by HBLANK pulse" 's/if (motck) hold<=0;/if (motck|ec) hold<=0;/'
 rm -rf $M; exit $rc

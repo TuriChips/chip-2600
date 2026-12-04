@@ -2,16 +2,47 @@ unmutated poly model: PASS (1032 checks)
 unmutated cx model: PASS (657 checks)
 unmutated pf model: PASS (5778 checks)
 unmutated regs model: PASS (116947 checks)
-unmutated mbgfx model: PASS (414 checks)
-unmutated prio model: PASS: 2073 checks
-unmutated objpos model: PASS tb_objpos (1369 checks)
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_mbgfx.sv:15: error: port ``cc'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stA'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stB'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``lock'' is not a port of dut.
 6 error(s) during elaboration.
+unmutated mbgfx model: 
+unmutated prio model: PASS: 2073 checks
+unmutated objpos model: PASS tb_objpos (1484 checks)
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 unmutated pgfx model: 
 mutant GRP0 write also copies ENABL new to old: FAIL: 389 of 116947 checks
 mutant GRP1 write forgets GRP0 old: FAIL: 3019 of 116947 checks
@@ -52,239 +83,974 @@ mutant pf start ignored: FAIL: 2033 of 5778 checks
 mutant pf rst ignored: FAIL: 1 of 5778 checks
 mutant pf advances without step: FAIL: 1 of 5778 checks
 mutant pf advances every 2 steps: FAIL: 1906 of 5778 checks
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx ignores vdel (always new): 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx vdel inverted: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx always old: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx refp ignored (D7 first): 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx refp ignored (D0 first): 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx refp inverted: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx 101 is 1 clk: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx 101 is 4 clk: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx 111 is 2 clk: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx 111 is 1 clk: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx 110 is 2 clk: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx 100 is 2 clk: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx 001 is 2 clk: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx 011 is 4 clk: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx 010 is 2 clk: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx draws without start: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx scan loops after bit 7: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx stops after bit 6: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx start ignored while drawing: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx restart keeps the bit index: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx restart keeps the clock count: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx rst ignored: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx advances without step: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx output not gated by act: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx e2e: GRP0 write forgets P1 old: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx e2e: GRP1 write forgets P0 old: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx e2e: GRP0 write copies P0 new to old: 
-tb/tia/tb_pgfx.sv:15: error: port ``refl'' is not a port of dut.
-tb/tia/tb_pgfx.sv:15: error: port ``gfx'' is not a port of dut.
-tb/tia/tb_pgfx.sv:27: error: port ``refl'' is not a port of p0.
-tb/tia/tb_pgfx.sv:27: error: port ``gfx'' is not a port of p0.
-tb/tia/tb_pgfx.sv:28: error: port ``refl'' is not a port of p1.
-tb/tia/tb_pgfx.sv:28: error: port ``gfx'' is not a port of p1.
-6 error(s) during elaboration.
+tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``stB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainA'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``mainB'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``refl'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``gfx'' is not a port of dut.
+tb/tia/tb_pgfx.sv:20: error: port ``lockpt'' is not a port of dut.
+tb/tia/tb_pgfx.sv:32: error: port ``cc'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv1'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``adv2'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``stB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainA'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``mainB'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``refl'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``gfx'' is not a port of p0.
+tb/tia/tb_pgfx.sv:32: error: port ``lockpt'' is not a port of p0.
+tb/tia/tb_pgfx.sv:33: error: port ``cc'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv1'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``adv2'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``stB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainA'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``mainB'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``refl'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``gfx'' is not a port of p1.
+tb/tia/tb_pgfx.sv:33: error: port ``lockpt'' is not a port of p1.
+30 error(s) during elaboration.
 mutant pgfx e2e: NUSIZ stores D5-D4 in the width bits: 
-mutant mbgfx width 1,1,2,4: FAIL: 81 of 414 checks
-mutant mbgfx restart keeps the step count: FAIL: 64 of 414 checks
-mutant mbgfx en ignored: FAIL: 26 of 414 checks
-mutant mbgfx step wins over start: FAIL: 6 of 414 checks
-mutant mbgfx counts clocks, not steps: FAIL: 90 of 414 checks
-mutant mbgfx 8-wide loses first clock: FAIL: 22 of 414 checks
-mutant mbgfx rst ignored: FAIL: 4 of 414 checks
-mutant mbgfx width latched at start: FAIL: 2 of 414 checks
-mutant mbgfx en latched at start: FAIL: 16 of 414 checks
+tb/tia/tb_mbgfx.sv:15: error: port ``cc'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stA'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stB'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``lock'' is not a port of dut.
+6 error(s) during elaboration.
+mutant mbgfx width 1,1,2,4: 
+tb/tia/tb_mbgfx.sv:15: error: port ``cc'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stA'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stB'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``lock'' is not a port of dut.
+6 error(s) during elaboration.
+mutant mbgfx restart keeps the step count: 
+tb/tia/tb_mbgfx.sv:15: error: port ``cc'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stA'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stB'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``lock'' is not a port of dut.
+6 error(s) during elaboration.
+mutant mbgfx en ignored: 
+tb/tia/tb_mbgfx.sv:15: error: port ``cc'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stA'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stB'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``lock'' is not a port of dut.
+6 error(s) during elaboration.
+mutant mbgfx step wins over start: 
+tb/tia/tb_mbgfx.sv:15: error: port ``cc'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stA'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stB'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``lock'' is not a port of dut.
+6 error(s) during elaboration.
+mutant mbgfx counts clocks, not steps: 
+tb/tia/tb_mbgfx.sv:15: error: port ``cc'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stA'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stB'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``lock'' is not a port of dut.
+6 error(s) during elaboration.
+mutant mbgfx 8-wide loses first clock: 
+tb/tia/tb_mbgfx.sv:15: error: port ``cc'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stA'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stB'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``lock'' is not a port of dut.
+6 error(s) during elaboration.
+mutant mbgfx rst ignored: 
+tb/tia/tb_mbgfx.sv:15: error: port ``cc'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stA'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stB'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``lock'' is not a port of dut.
+6 error(s) during elaboration.
+mutant mbgfx width latched at start: 
+tb/tia/tb_mbgfx.sv:15: error: port ``cc'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv1'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``adv2'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stA'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``stB'' is not a port of dut.
+tb/tia/tb_mbgfx.sv:15: error: port ``lock'' is not a port of dut.
+6 error(s) during elaboration.
+mutant mbgfx en latched at start: 
 mutant prio P1 above P0: FAIL: 384 of 2073 checks
 mutant prio PF above players when PFP = 0: FAIL: 368 of 2073 checks
 mutant prio PFP ignored: FAIL: 368 of 2073 checks
@@ -306,27 +1072,35 @@ mutant prio blk shows BK instead of 0: FAIL: 1027 of 2073 checks
 mutant prio lum and col swapped: FAIL: 1045 of 2073 checks
 mutant prio lum from D4-D2: FAIL: 1039 of 2073 checks
 mutant prio BK colour from COLUPF: FAIL: 31 of 2073 checks
-mutant objpos feedback XOR: FAIL: 1144 of 1369 checks
-mutant objpos feedback taps Q4,Q6: FAIL: 1039 of 1369 checks
-mutant objpos wrap does not clear: FAIL: 649 of 1369 checks
-mutant objpos ERR does not clear: FAIL: 16 of 1369 checks
-mutant objpos wrap at 38: FAIL: 661 of 1369 checks
-mutant objpos ERR clears without step: FAIL: 24 of 1369 checks
-mutant objpos res ignored: FAIL: 118 of 1369 checks
-mutant objpos rst ignored: FAIL: 1175 of 1369 checks
-mutant objpos step ignored: FAIL: 120 of 1369 checks
-mutant objpos start_main off: FAIL: 28 of 1369 checks
-mutant objpos start_main on c3: FAIL: 28 of 1369 checks
-mutant objpos c3 decode wrong: FAIL: 16 of 1369 checks
-mutant objpos c7 decode wrong: FAIL: 19 of 1369 checks
-mutant objpos c15 decode wrong: FAIL: 13 of 1369 checks
-mutant objpos 001 copy missing: FAIL: 3 of 1369 checks
-mutant objpos 010 enables +16: FAIL: 3 of 1369 checks
-mutant objpos 011 lacks +32: FAIL: 4 of 1369 checks
-mutant objpos 100 lacks +64: FAIL: 3 of 1369 checks
-mutant objpos 110 lacks +64: FAIL: 4 of 1369 checks
-mutant objpos 110 lacks +32: FAIL: 3 of 1369 checks
-mutant objpos 101 copies (+16): FAIL: 3 of 1369 checks
-mutant objpos 111 copies (+64): FAIL: 6 of 1369 checks
-mutant objpos 000 copies (+32): FAIL: 3 of 1369 checks
-mutant objpos ERR has start_copy: FAIL: 2 of 1369 checks
+mutant objpos feedback XOR: FAIL: 1160 of 1484 checks
+mutant objpos feedback taps Q4,Q6: FAIL: 1039 of 1484 checks
+mutant objpos wrap does not clear: FAIL: 649 of 1484 checks
+mutant objpos ERR does not clear: FAIL: 16 of 1484 checks
+mutant objpos wrap at 38: FAIL: 661 of 1484 checks
+mutant objpos ERR clears without step: FAIL: 24 of 1484 checks
+mutant objpos res ignored: FAIL: 46 of 1484 checks
+mutant objpos rst ignored: FAIL: 288 of 1484 checks
+mutant objpos step ignored: FAIL: 1180 of 1484 checks
+mutant objpos start_main off: FAIL: 28 of 1484 checks
+mutant objpos start_main on c3: FAIL: 28 of 1484 checks
+mutant objpos c3 decode wrong: FAIL: 16 of 1484 checks
+mutant objpos c7 decode wrong: FAIL: 19 of 1484 checks
+mutant objpos c15 decode wrong: FAIL: 13 of 1484 checks
+mutant objpos 001 copy missing: FAIL: 3 of 1484 checks
+mutant objpos 010 enables +16: FAIL: 3 of 1484 checks
+mutant objpos 011 lacks +32: FAIL: 4 of 1484 checks
+mutant objpos 100 lacks +64: FAIL: 3 of 1484 checks
+mutant objpos 110 lacks +64: FAIL: 4 of 1484 checks
+mutant objpos 110 lacks +32: FAIL: 3 of 1484 checks
+mutant objpos 101 copies (+16): FAIL: 3 of 1484 checks
+mutant objpos 111 copies (+64): FAIL: 6 of 1484 checks
+mutant objpos 000 copies (+32): FAIL: 3 of 1484 checks
+mutant objpos ERR has start_copy: FAIL: 2 of 1484 checks
+mutant objpos counter steps every advance (ring /1): FAIL: 1187 of 1484 checks
+mutant objpos pulse+MOTCK carries 1 advance: FAIL: 5 of 1484 checks
+mutant objpos no 0 in the update after a pulse: FAIL: 3 of 1484 checks
+mutant objpos HBLANK pulse ignored: FAIL: 1 of 1484 checks
+mutant objpos HBLANK counts without pulse: FAIL: 7 of 1484 checks
+mutant objpos reset does not clear ring: FAIL: 4 of 1484 checks
+mutant objpos RES advance not lost (no hold): FAIL: 57 of 1484 checks
+mutant objpos hold released by HBLANK pulse: FAIL: 5 of 1484 checks

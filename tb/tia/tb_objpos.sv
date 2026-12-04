@@ -148,6 +148,16 @@ module tb_objpos;
     // of which at most the 2 belonging to the window (s, s + 1) are lost: 4..6 advances = count 1 either way
     clear(); repeat (7) upd(1, 0, 0, 0); upd(0, 0, 1, 0); repeat (6) upd(0, 1, 0, 0); chk("G RES in HBLANK: later pulses count, 4-6 advances = count 1", seq[1], 0, 0);
 
+    // I: RES and rst clear the ÷4 ring too (spec 6.5 landing: the first step after a RES is 4 advances away whatever the ring held before)
+    for (int ph = 1; ph < 4; ph++) begin
+      clear(); repeat (ph) upd(1, 0, 0, 0);                        // ring dirty: ph advances since the last count
+      upd(1, 0, 1, 0); after_res(); repeat (3) upd(1, 0, 0, 0); chk($sformatf("I RES after %0d advances: 3 advances after the lost one, still 0", ph), 6'b0, 0, 0);
+      upd(1, 0, 0, 0); chk($sformatf("I RES after %0d advances: 4th steps", ph), seq[1], 0, 0);
+      clear(); repeat (ph) upd(1, 0, 0, 0);
+      upd(0, 0, 0, 1); upd(1, 0, 0, 0); repeat (3) upd(1, 0, 0, 0); chk($sformatf("I rst after %0d advances: 3 advances after the lost one, still 0", ph), 6'b0, 0, 0);
+      upd(1, 0, 0, 0); chk($sformatf("I rst after %0d advances: 4th steps", ph), seq[1], 0, 0);
+    end
+
     if (errs == 0) $display("PASS tb_objpos (%0d checks)", nchk); else $display("FAIL: %0d of %0d checks", errs, nchk);
     $finish;
   end
