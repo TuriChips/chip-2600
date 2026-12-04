@@ -29,14 +29,17 @@ B: RSYNC on L2 at c = a, RESP0 at c = a+2, a+4 .. a+74
   a = 70: XXXXXXXXXXX..........................
   a = 74: .....................................
 C: WSYNC write at L1 c = 5..74 step 7: first tick rdy differs
-  c =  5: rdy differs in ticks [488]
-  c = 12: rdy differs in ticks [530]
-  c = 19: rdy differs in ticks [572]
-  c = 26: rdy differs in ticks [614]
-  c = 33: rdy differs in ticks [656]
-  c = 40: rdy differs in ticks [698]
-  c = 47: rdy differs in ticks [740]
-  c = 54: rdy differs in ticks [782]
-  c = 61: rdy differs in ticks [824]
-  c = 68: rdy differs in ticks [866]
-252 failing cases
+  c =  5: rdy differs in ticks []
+  c = 12: rdy differs in ticks []
+  c = 19: rdy differs in ticks []
+  c = 26: rdy differs in ticks []
+  c = 33: rdy differs in ticks []
+  c = 40: rdy differs in ticks []
+  c = 47: rdy differs in ticks []
+  c = 54: rdy differs in ticks []
+  c = 61: rdy differs in ticks []
+  c = 68: rdy differs in ticks []
+D: M1 (HMM1 = $8C), HMOVE at L3 c and c+1, c = 0..74 (single HMOVE as control)
+  double: .X...X...X...X...X...................................X...X...X...X...X...X.
+  single: ...........................................................................
+253 failing cases
