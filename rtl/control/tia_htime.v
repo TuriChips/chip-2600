@@ -182,7 +182,7 @@ module tia_htime (
             hbn <= hbn_n; hs <= hs_n; cb <= cb_n; d1rhs <= d1_n;
             if (upd2) begin ap1 <= sm_a1; ap2 <= sm_a2; cd <= sm_cnt; end
             hmv <= hmv_n; wsl <= wsl_n; hsl <= hsl_n; sec <= sec_n;
-            if (t_phi1) hd1 <= hsl | hmove_s;
+            if (t_phi1) hd1 <= (hsl | hmove_s) & ~sec_n;   // no second strobe into D1 while SEC is set (spec 6.6, #315, #321)
             l1t <= l1t_n; q1b <= q1b_n; m2 <= m2_n; q2 <= q2_n;
             phi0_d <= phi0;
         end
