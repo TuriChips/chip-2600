@@ -65,8 +65,15 @@ if [ $check = 1 ]; then # dry run, stub only; no MVT ROM needed beyond a 4 KB im
   exit 0
 fi
 
+# chip-2600#326: heavy's flock leaves the lock fd open in everything it runs; if we hold it already, a second heavy would wait on ourselves forever.
+holds_heavy_lock() {
+  local lock="${TURICHIPS_HEAVY_LOCK:-/tmp/turichips-heavy.lock}" f
+  for f in /proc/self/fd/*; do [ "$(readlink "$f" 2>/dev/null)" = "$lock" ] && return 0; done
+  return 1
+}
+
 if [ $all = 1 ]; then
-  if [ -z "${MVT_UNDER_HEAVY:-}" ]; then exec env MVT_UNDER_HEAVY=1 heavy "$0" "$@"; fi
+  if [ -z "${MVT_UNDER_HEAVY:-}" ] && ! holds_heavy_lock; then exec env MVT_UNDER_HEAVY=1 heavy "$0" "$@"; fi
   ns=0; ps=0; nt=0; pt=0
   while read -r _ f; do
     id=${f%_ntsc.a26}; run_one "$id"
