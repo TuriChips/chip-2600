@@ -1,0 +1,159 @@
+# chip-2600#266: RES over a start in flight (spec 6.5), evidence for the spec PR
+# ref model on main cfccc40 (base) vs the same model patched with the #266 rules (A; patch diff below), all 81 MVT ROMs, NTSC, run 2026-12-04
+## diff base A (only differing line)
+8c8
+< collision/merge-delivery-replant merge-delivery-replant_ntsc.a26 FAIL code=$03 obs=$79 exp=$4D
+---
+> collision/merge-delivery-replant merge-delivery-replant_ntsc.a26 PASS code=$00 obs=$00 exp=$00
+## self-test PASS count: base 51, A 52; screenshot lines identical
+## merge-delivery-replant reset rows, patched model (pixel runs of P0; M1 probe column = S-1)
+leg  1 reset p0 [2-6 11-18 23-26] m1 [2] p1 [2] bl [7]
+leg  2 reset p0 [4-7 12-19 24-27] m1 [2] p1 [2] bl [7]
+leg  3 reset p0 [2-6 11-18 23-26] m1 [2] p1 [2] bl [7]
+leg  4 reset p0 [2-6 11-18 23-26] m1 [2] p1 [2] bl [7]
+leg  5 reset p0 [] m1 [6] p1 [6] bl [11]
+leg  6 reset p0 [] m1 [6] p1 [6] bl [11]
+leg  7 reset p0 [6-10 15-22 27-30] m1 [6] p1 [6] bl [11]
+leg  8 reset p0 [10-13 18-25 30-33] m1 [6] p1 [6] bl [11]
+leg  9 reset p0 [] m1 [10] p1 [10] bl [15]
+leg 10 reset p0 [] m1 [10] p1 [10] bl [15]
+leg 11 reset p0 [] m1 [10] p1 [10] bl [15]
+leg 12 reset p0 [] m1 [10] p1 [10] bl [15]
+leg 13 reset p0 [4-7 12-19 24-27] m1 [4] p1 [4] bl [9]
+## base model
+leg  1 reset p0 [2-6 11-18 23-26] m1 [2] p1 [2] bl [7]
+leg  2 reset p0 [4-7 12-19 24-27] m1 [2] p1 [2] bl [7]
+leg  3 reset p0 [6-10 15-22 27-30] m1 [2] p1 [2] bl [7]
+leg  4 reset p0 [2-6 11-18 23-26] m1 [2] p1 [2] bl [7]
+leg  5 reset p0 [2-6 11-18 23-26] m1 [6] p1 [6] bl [11]
+leg  6 reset p0 [4-7 12-19 24-27] m1 [6] p1 [6] bl [11]
+leg  7 reset p0 [6-10 15-22 27-30] m1 [6] p1 [6] bl [11]
+leg  8 reset p0 [10-13 18-25 30-33] m1 [6] p1 [6] bl [11]
+leg  9 reset p0 [2-6 11-18 23-26] m1 [10] p1 [10] bl [15]
+leg 10 reset p0 [4-7 12-19 24-27] m1 [10] p1 [10] bl [15]
+leg 11 reset p0 [] m1 [10] p1 [10] bl [15]
+leg 12 reset p0 [] m1 [10] p1 [10] bl [15]
+leg 13 reset p0 [4-7 12-19 24-27] m1 [4] p1 [4] bl [9]
+## run_res_landing.py --model-only on A
+pre=0: 286 cases, 0 failures
+pre=1: 286 cases, 3 failures
+pre=2: 286 cases, 6 failures
+pre=5: 286 cases, 15 failures
+pre=13: 286 cases, 39 failures
+pre=76: 286 cases, 0 failures
+63 failures total (model only)
+(all 63 failures are own-line checks after an HBLANK RES with no start in flight: want 3/4/2, got None on the strobe's line, next line correct)
+## patch (ref/tia.py, hypothesis A)
+--- /home/turichips/tasks/igris/chip-2600-266/ref/tia.py	2026-12-03 23:50:54.756704118 +0000
++++ refA/tia.py	2026-12-04 00:05:23.364435783 +0000
+@@ -48,6 +48,22 @@
+ RESN = ('resp0', 'resp1', 'resm0', 'resm1', 'resbl')
+ 
+ 
++def _cand_adv(cands, ow, THR, NL):
++    f = False; mm = False
++    for c in cands:
++        if c.get('dead') or c.get('fired'): continue
++        if (not c['own']) or ow is not None:
++            c['rem'] -= 1
++            if c['rem'] <= 0 and not c['passed']:
++                if ow is not None and ow <= THR: c['fired'] = True; f = True; mm = mm or c['main']; continue
++                c['passed'] = True
++        if ow is not None and ow >= 2:
++            c['k'] += 1
++            if c['k'] >= NL:
++                if c['passed']: c['fired'] = True; f = True; mm = mm or c['main']
++                else: c['dead'] = True
++    return f, mm
++
+ class Tia:
+     # start delay in the object's own advances after the counter leaves a decode state; set by calibrate() (see check_landing)
+     START_DELAY = {'p': 6, 'm': 5, 'b': 5, 'bres': 3}
+@@ -67,6 +83,7 @@
+         self.sage = [None] * 5
+         self.sprev = [0] * 5                      # strobe level of the previous colour clock (a new strobe = rising edge; RMW writes are 3 clocks apart)
+         self.fixed = [[] for _ in OBJS]            # re-phased starts [clocks to L, main] (#244)
++        self.cand = [[] for _ in OBJS]; self.rel = [None] * 5
+         self.ps = [S.PlayerScan(), S.PlayerScan()]
+         self.mg = [MB.TiaMbgfx() for _ in range(3)]
+         self.cx = RD.TiaCx(); self.inpt = RD.TiaInpt(); self.pfi = 0
+@@ -194,34 +211,36 @@
+             age = 0 if edge else (self.sage[i] + 1 if self.sage[i] is not None else None)
+             if age is not None and age > 2: age = None
+             self.sage[i] = age                                      # clocks since the strobe's first clock (0 = s, 1 = s+1, 2 = s+2)
+-            Loff = 5 if i < 2 else 4
+-            if age == 0 and not hb:
+-                keepp = []
+-                for x in self.pend[i]:
+-                    rem = x[0]                                        # fires on the r-th advance from s: due pixel p = s + r - 1 (1 advance per clock)
+-                    if rem <= 1: keepp.append(x)                      # due at <= s: draws as with no strobe
+-                    elif rem - 1 <= Loff: self.fixed[i].append([Loff + 1, x[1]])   # re-phased to L
+-                    # else dropped
+-                self.pend[i] = keepp
+-                # a start an earlier strobe already re-phased (`fixed`, due at s + x[0] - 1) is in flight for this strobe too: same rule (spec 6.5)
+-                self.fixed[i] = [x if x[0] <= 1 else [Loff + 1, x[1]] for x in self.fixed[i] if x[0] - 1 <= Loff]
++            # ---- hypothesis A (chip-2600#266): in-flight starts under a RES, HBLANK and visible alike
++            #  owned advance: the MOTCK of clock n is owned by n even when a merge delivers it in n-1; an HBLANK pulse is owned by its clock.
++            #  window = owners s, s+1.  Unchanged: the start fires on an advance owned by <= s+THR (THR 1 for P, 0 for M/BL).
++            #  Else re-phased to L = the N-th owned advance after the window (N 4 for P, 3 for M/BL) if its no-strobe fire is at or before L, else dropped.
++            #  No same-line start from RESPx/RESMx in HBLANK (only RESBL has one).
++            THR = 1 if i < 2 else 0; NL = 4 if i < 2 else 3
++            if edge:
++                nc = []
++                for x in self.pend[i]: nc.append(dict(rem=x[0], own=False, main=x[1], k=0, passed=False))
++                for c in self.cand[i]:
++                    if c.get('dead'): continue
++                    nc.append(dict(rem=NL - c['k'], own=True, main=c['main'], k=0, passed=False, old=c))
++                self.pend[i] = []; self.cand[i] = nc; self.rel[i] = 0; self.fixed[i] = []
++            elif self.rel[i] is not None:
++                self.rel[i] += 1
++            rr = self.rel[i]
++            a = oc.res_adv if age in (0, 1) else len(ev)
++            if rr is not None:
++                if a == 2 and not hb: owners = [rr, rr + 1]
++                elif a == 1: owners = [rr]
++                else: owners = [None] * a
+             fl0 = []
+-            if age == 0 and not hb and oc.res_adv:
+-                for _ in range(oc.res_adv):
+-                    for x in self.pend[i]: x[0] -= 1
+-                    done = [x for x in self.pend[i] if x[0] <= 0]
+-                    self.pend[i] = [x for x in self.pend[i] if x[0] > 0]
+-                    fl0.append((len(done) > 0, any(x[1] for x in done)))
+-            elif age == 1 and not hb:
+-                fl0 = [(False, False)] * oc.res_adv                 # the counter lost this clock; the scan did not
+-            if s[RESN[i]] and hb:                            # RES in HBLANK: blank arm (spec 6.5), start 2 advances before the end of blank whatever the counter did before
+-                self.pend[i] = [[self.delay['p' if i < 2 else 'm'] - 2, True, 'new']]
+-                self.fixed[i] = []
++            if age in (0, 1):
++                for j in range(oc.res_adv):
++                    fl0.append(_cand_adv(self.cand[i], owners[j] if rr is not None else None, THR, NL) if rr is not None else (False, False))
+             if i == 4 and res[4]:                           # RESBL starts the ball on the same line (spec 4.3 ruling 5, 6.5): fires at the 3rd advance after the strobe
+                 self.pend[4].append([self.delay['bres'], True, 'new'])
+             kind = 'p' if i < 2 else 'm' if i < 4 else 'b'
+             fl = list(fl0)
+-            for (m, c) in ev:                               # per advance: first pending starts that mature, then new ones
++            for jj, (m, c) in enumerate(ev):                # per advance: first pending starts that mature, then new ones
+                 for x in self.pend[i]:
+                     x[0] -= 1
+                 done = [x for x in self.pend[i] if x[0] <= 0]
+@@ -231,14 +250,12 @@
+                     dl = self.delay[kind]
+                     if dl <= 0: fire += 1; mainf = mainf or bool(m)
+                     else: self.pend[i].append([dl, bool(m)])
++                if rr is not None and age not in (0, 1):
++                    f2, m2 = _cand_adv(self.cand[i], owners[jj], THR, NL)
++                    if f2: fire += 1; mainf = mainf or m2
+                 fl.append((fire > 0, mainf))
+-            for x in self.fixed[i]: x[0] -= 1
+-            lit = [x for x in self.fixed[i] if x[0] <= 0]
+-            self.fixed[i] = [x for x in self.fixed[i] if x[0] > 0]
+-            if lit:                                         # re-phased start draws at L
+-                mm = any(x[1] for x in lit)
+-                if fl: fl[0] = (True, fl[0][1] or mm)
+-                else: fl.append((True, mm))
++            if rr is not None and all(c.get('dead') or c.get('fired') for c in self.cand[i]):
++                self.cand[i] = []; self.rel[i] = None
+             adv = len(fl)
+             if i < 2:
+                 stA = fl[0][0] if adv > 0 else False
