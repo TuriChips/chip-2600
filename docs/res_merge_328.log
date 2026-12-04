@@ -1,0 +1,59 @@
+# chip-2600#328: ref/tia_objclk.py keeps the s+2 advance of a pair merged in s+1 (spec 6.5 'RES vs an advance', #312/#314)
+# run 2026-12-04 on main 6bbb66f + this patch. RTL = tia built from this tree (tests/random/a2600/run_tia.build).
+## #312 sweep (late HMOVE line 27 cycle h=60..75 x RES d=1..10 later, per-tick compare lines 27-30); before: P0 18-20 / M0 20-21 of 160
+/home/turichips/tasks/beru/chip-2600-328/ref res=10: 160 cases, differ 0
+[]
+/home/turichips/tasks/beru/chip-2600-328/ref res=12: 160 cases, differ 0
+[]
+## run_res_landing
+pre=13: 286 cases, 0 failures
+pre=76: 286 cases, 0 failures
+0 failures total
+## run_inflight_res
+part A: 33 cases, 0 differences
+part B: 154 cases, 0 with a difference
+part C: 504 cases, 0 with a difference
+part D: 224 cases, 0 with a difference
+part E: 672 cases, 0 with a difference
+part F: 105 cases, 0 with a difference
+## run_tia_objclk / run_tia_resmerge (oracles updated to the #312 reading: a visible merged pair in the 2nd window clock keeps its 2nd advance)
+model random OK
+model system OK
+model pixel OK
+model period OK
+hmove_late_check pulse list vs half-clock model: OK, 0 differences over c=0..75 x HM 0..15
+rule=all cases=5760 (HMOVE c in 0,2,6,10,14,19 x HM x RES c 10..69) with a pulse in W: 401
+oracle/model failures: 0 []
+rules differ in 159 cases, only for RES c mod 4 = [2] (the unsettled [check] cases, spec 6.5)
+examples (HMOVE c, HM, RES c, adv_total 'first', 'all'): [(0, 0, 10, 155, 154), (0, 1, 10, 156, 155), (0, 1, 14, 153, 152)]
+c = 5 reference case (MVT hmove-reset-merge): pulse lost under both rules = True
+mutant pulse_beats_res  caught
+mutant res_3c3_only     caught
+## MVT on the model (run_mvt_model.py, 27 ROMs; every result identical to unpatched main)
+harness/calibration: lines ours=259 ref=259 mismatches=0 
+tia-render/colors: lines ours=259 ref=259 mismatches=0 
+tia-render/draw-delay: lines ours=259 ref=259 mismatches=0 
+tia-render/object-priority: lines ours=259 ref=259 mismatches=0 
+tia-render/pf-priority: lines ours=259 ref=259 mismatches=0 
+tia-render/score-mode: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-comb: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-late: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-line-end: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-live-reach: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-live-seam: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-rewrite-race: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-strobe-line: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-stuck-grid: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-stuck-latch: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-stuck-player: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-stuck-release: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-stuck-straddle: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-stuck-stretch: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-stuck-widths: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-values: lines ours=259 ref=259 mismatches=0 
+tia-timing/midline-color: lines ours=259 ref=259 mismatches=0 
+tia-timing/midline-grp: lines ours=259 ref=259 mismatches=0 
+tia-timing/midline-pf: lines ours=259 ref=259 mismatches=0 
+tia-timing/midline-resp: lines ours=260 ref=260 mismatches=0 
+tia-timing/midline-vblank: lines ours=259 ref=259 mismatches=0 
+tia-timing/nusiz-draw: lines ours=259 ref=259 mismatches=0 

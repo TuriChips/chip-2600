@@ -39,7 +39,9 @@ def run(Cls, c_h, hm, c_r, rule, mut=None):
 def oracle(c_h, hm, c_r, rule):
     hb, ec = R.line(c_h, hm); a = R.oracle_adv(hb[:228], ec[:228])
     last = max(res_clocks(c_r, rule))
-    return sum(a[last + 1:]) if last < 227 else 0
+    # #312/#314: rule 'all' = a two-clock window; a visible pair merged in its 2nd clock keeps its 2nd advance (it belongs to s+2)
+    keep = 1 if (rule == "all" and a[last] == 2 and not hb[last]) else 0
+    return keep + (sum(a[last + 1:]) if last < 227 else 0)
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--rule", default="all", choices=("all", "first"))
