@@ -11,6 +11,7 @@ Random 6507 programs run on `a2600` (rtl/top.v) and on the board model `ref/a260
 | `gen.py` | random program generator (legal control flow, TIA/RIOT-biased accesses, a visible picture from the start) |
 | `run_cpu.py` + `tb_cpu.sv` | CPU-level check: `rtl/cpu/m6502.v` vs `ref/m6507.py`, bus trace per cycle, random RDY |
 | `check_tia_model.py` | self-checks of `ref/tia.py` against the spec contracts it is built to meet (landing rule, RESMP lock) |
+| `check_pf_vblank.py` | #265, spec 6.4 PF cell sampled at tick 2n-3 (first new cell n >= 3c+5) and 6.2 VBLANK D1 gates blk from colour clock 3c+4 (model only, 12 cases) |
 | `check_grp_latency.py` | #289, spec 6.5 "Player graphics read latency": mid-copy REFP0 / VDELP0 writes at c = 24 vs the spec pixel sets (model only; fails 0/2 on the old model) |
 | `check_nusiz_live.py` | spec 6.5 "NUSIZ written during a player scan" worked examples + #212 shrink cases + RESMP lock after a shrink (model only) |
 | `run_tia.py` + `tb_tia_cmp.sv` | TIA-level compare, rtl `tia` vs `ref/tia.py` per tick (same machinery, no CPU) |
