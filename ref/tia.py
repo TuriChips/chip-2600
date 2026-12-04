@@ -61,6 +61,7 @@ class Tia:
         self.ht = H.TiaHtime()
         self.hm = HM.TiaHmove()
         self.r = {n: 0 for n, _ in FIELDS.values()}
+        self.gl = [(0, 0), (0, 0)]
         self.r.update(vblank=0, grp0_old=0, grp1_old=0, enabl_old=0)      # vblank packed {D7, D6, D1}
         self.oc = [K.ObjClock() for _ in OBJS]
         self.pend = [[] for _ in OBJS]
@@ -74,6 +75,7 @@ class Tia:
         self.pf_s1 = 0; self.right = 0
         self.al = self.dl = 0; self.sel_l = 0; self.rw_l = 1
         self.wr_prev = 0; self.phi2 = 1
+        self.gl = [(0, 0), (0, 0)]      # GRPx new/old as the scan sees them: the registers one colour clock ago (midline-grp)
         self.lock = [0, 0]              # per missile: the lock's reset event of the previous clock (it spans two clocks like a strobe)
         self.mark_main = [False, False]; self.was_active = [False, False]
         self.lastidx = [0, 0]
@@ -162,6 +164,8 @@ class Tia:
     # ------------------------------------------------------------------ colour clock (even tick)
     def _colour_clock(self, ov, s, ec, h1e, h2e, aud):
         r = self.r
+        gprev = self.gl                 # the player scan reads GRP as it was one colour clock ago (midline-grp, hardware)
+        self.gl = [(r['grp0'], r['grp0_old']), (r['grp1'], r['grp1_old'])]
         hb = ov['hblank']
         # playfield index
         if h1e: self.pf_s1 = int(ov['q'] == H.RHB)
@@ -243,7 +247,7 @@ class Tia:
             if i < 2:
                 stA = fl[0][0] if adv > 0 else False
                 stB = fl[1][0] if adv > 1 else False
-                g_new, g_old = r['grp%d' % i], r['grp%d_old' % i]
+                g_new, g_old = gprev[i]
                 gfx[name] = self.ps[i].step(0, adv, stA, stB, nus[i] & 7, g_new, g_old, r['vdelp%d' % i], r['refp%d' % i])
                 # RESMP lock (spec 6.5): clocks since the first clock of a MAIN-copy scan; reset event at 2w - 2
                 sc = self.ps[i]
