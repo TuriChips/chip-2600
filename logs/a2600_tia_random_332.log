@@ -1,0 +1,7 @@
+heavy: another heavy job is running; waiting for it to finish...
+seed 1: 40000 ticks, 132 differing (tick, port) pairs; first at tick 8822; per port: {'lum': (60, 22720), 'col': (72, 8822)}
+seed 2: 40000 ticks, 4 differing (tick, port) pairs; first at tick 27962; per port: {'lum': (2, 27962), 'col': (2, 27962)}
+seed 3: 40000 ticks, 74 differing (tick, port) pairs; first at tick 14526; per port: {'d_out': (2, 14526), 'lum': (30, 15768), 'col': (42, 15768)}
+seed 4: 40000 ticks, 74 differing (tick, port) pairs; first at tick 4462; per port: {'lum': (34, 4462), 'col': (40, 4462)}
+seed 5: 40000 ticks, 14 differing (tick, port) pairs; first at tick 2884; per port: {'d_out': (8, 4494), 'lum': (4, 2884), 'col': (2, 24524)}
+seed 6: 40000 ticks, 32 differing (tick, port) pairs; first at tick 4620; per port: {'lum': (16, 4620), 'col': (16, 4620)}

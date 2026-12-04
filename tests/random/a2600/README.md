@@ -20,6 +20,26 @@ Random 6507 programs run on `a2600` (rtl/top.v) and on the board model `ref/a260
 | `run_inflight_res.py` | #229 (from the #228 review): part A = RESP0 in the visible region with the post-`rst` blank-arm start in flight (NUSIZ 0/5/7, c = 20..30), part B = RESMP0 released while P0's scan wraps the line edge (c2 = -6..70), rtl vs ref per pixel. A passes 33/33 (the ref now takes the advance of the strobe's own clock and loses s+1, s+2, spec 6.5 "RES vs what is already in flight"). B is red on the RTL (142/154): lock point and line-edge blank arm, issue for Ada. Log `logs/a2600_inflight_res_229.log` |
 | `run_rsync.py` | RSYNC bench (#208, from #199/#201): single + consecutive-pair RSYNC at every line cycle c = 0..75 × P0/M0/BL/PF alone, plus burst stress (1–5 RSYNCs, WSYNC/HMOVE/RESxx next cycle, read/write between, RSYNC-looking bus while Φ2 is low), rtl `tia` vs `ref/tia.py` per tick, every port. `--selfcheck` runs two mutants of `rtl/control` (main before #201; #201 before its `hblank_nx` follow-up) that must fail. `--norsync` is the control of the stress. `heavy`, ~12 min |
 | `run_a2600.py` + `tb_a2600.sv` | the system compare |
+| `bucket_332.py` | #332: per differing system seed, delta-debugs the captured TIA writes to a minimal set (rtl `tia` vs ref) |
+
+## Status (2026-12-05, chip-2600#332): random vs RTL on main 8534432
+* **System, `rtl/top.v`, 200 seeds x 60000 ticks** (`logs/a2600_system_random_rtl_332.log`): **21 of 200 seeds differ** (was 124 on c21a1a1, #299). 18 `lum`+`col`, 1 `col`, 1 `lum`, 1 `tap_d` (a collision bit). Not 0: the KPI is not met. Seeds 86 (#316) and 110 (#315): **0 differences**.
+* **TIA level, `run_tia.py` 6 seeds x 40000** (`logs/a2600_tia_random_332.log`): 4-132 differences per seed (was 288-532), 0 on `rdy`; seed 2 4, 5 14, 6 32, 3 and 4 74, 1 132.
+* **`triage_299.py`** (`logs/a2600_tia_triage_332.log`): 0 failing cases in A (RES after RES in HBLANK), B (RES after RSYNC), C (WSYNC rdy tick), D (consecutive HMOVE).
+* **What is left, by cause** (`bucket_332.py`: board stimulus of each differing seed, delta-debugged to the minimal write set; `logs/a2600_bucket_332.log`):
+
+| cause | seeds | n | issue |
+|---|---|---|---|
+| HMOVE with a width-2 missile (NUSIZ D5-D4 = 01) | 58, 98, 121, 157 | 4 | #272 (consistent with its description; not rerun with a fix, #272 waits for #271) |
+| ENAMx / RESMPx / VDELBL write landing against a drawn pixel | 16, 35, 60, 82, 161, 192 | 6 | #340 |
+| NUSIZ write while a missile is drawn (width or copies) | 19, 37, 44, 73, 77, 150, 162 | 7 | #341 |
+| player NUSIZ in two consecutive cycles | 52 | 1 | #342 |
+| RESMPx release in HBLANK | 145 | 1 | #343 |
+| HMOVE then RSYNC three cycles later | 190 | 1 | #344 |
+| RESP1 + RESBL at c73, P1/BL collision bit | 185 | 1 | #345 |
+
+  #205 (RES at c = 74) and #219 (RES inside an HMOVE pass) match none of the 21 minimal cases. 19 of 21 seeds are missile-related; the spec is silent on the consumer side of the missile enable and size lines, so #340/#341 go to Igris for a ruling before either side is changed. The mapping is by the minimal write set, not by a fix: the cause of the 4 #272 seeds is unconfirmed until it lands.
+* Run: `heavy python3 tests/random/a2600/run_a2600.py --seeds 200 --ticks 60000`, `python3 tests/random/a2600/bucket_332.py SEED...`. Note: `run_tia.py`, `triage_299.py` and `bucket_332.py` share `build/a2600/tb_tia_cmp.vvp`; do not run them at the same time (a rebuild under a running one crashes vvp).
 
 ## Status (2026-12-02)
 * **CPU model vs RTL: done.** 300 seeds × 6000 cycles, random RDY, 0 differences (`logs/a2600_cpu_random.log`). All 153 opcodes (151 + D6's two) execute.
