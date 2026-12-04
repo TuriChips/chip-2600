@@ -65,6 +65,7 @@ class Tia:
         self.r.update(vblank=0, grp0_old=0, grp1_old=0, enabl_old=0)      # vblank packed {D7, D6, D1}
         self.oc = [K.ObjClock() for _ in OBJS]
         self.pend = [[] for _ in OBJS]
+        self.vb_d = 0; self.vb_snap = 0; self.cc_prev = 0; self.pf_snap = self.pf_in = (0, 0, 0)
         self.sprev = [0] * 5                      # strobe level of the previous colour clock (a new strobe = rising edge; RMW writes are 3 clocks apart)
         self.infl = [None] * 5                     # starts in flight over a RES strobe (spec 6.5, #266)
         self.ps = [S.PlayerScan(), S.PlayerScan()]
@@ -118,7 +119,7 @@ class Tia:
             wr = (not guess) and sl and not rl
             s = {n: int(bool(wr and al == ad)) for ad, n in STROBE.items()}
             trial = copy.copy(self.ht)
-            ph = trial.step(0, s['wsync'], s['rsync'], s['hmove'], r['vsync'], (r['vblank'] >> 0) & 1)[0]
+            ph = trial.step(0, s['wsync'], s['rsync'], s['hmove'], r['vsync'], self.vb_d)[0]
             if ph == guess:
                 break
             guess = ph
@@ -143,9 +144,11 @@ class Tia:
         if s['hmclr']:
             for h in ('hmp0', 'hmp1', 'hmm0', 'hmm1', 'hmbl'): r[h] = 0
         # ---- timing
-        o = self.ht.step(0, s['wsync'], s['rsync'], s['hmove'], r['vsync'], r['vblank'] & 1)
+        if not self.cc_prev:      # VBLANK D1 reaches blk one colour clock after the write (spec 6.2, #260)
+            self.vb_d = self.vb_snap; self.vb_snap = r['vblank'] & 1
+        o = self.ht.step(0, s['wsync'], s['rsync'], s['hmove'], r['vsync'], self.vb_d)
         ov = dict(zip(H.OUTS, o))
-        even = ov['ccstep']
+        even = ov['ccstep']; self.cc_prev = even
         h1e, h2e = ov['hphi1'] & even, ov['hphi2'] & even
         ec, _, _ = self.hm.step(0, h1e, h2e, s['hmove'], [r['hmp0'], r['hmp1'], r['hmm0'], r['hmm1'], r['hmbl']])
         aud = [self.ch[k].step(0, ov['aphi1'], ov['aphi2'], r['audc%d' % k], r['audf%d' % k], r['audv%d' % k]) for k in (0, 1)]
@@ -167,14 +170,17 @@ class Tia:
         self.gl = [(r['grp%d' % k], r['grp%d_old' % k], r['vdelp%d' % k], r['refp%d' % k]) for k in (0, 1)]
         hb = ov['hblank']
         # playfield index
-        if h1e: self.pf_s1 = int(ov['q'] == H.RHB)
+        if h1e:
+            self.pf_s1 = int(ov['q'] == H.RHB)
+            self.pf_in = (r['pf0'], r['pf1'], r['pf2'])      # each cell takes its bit in the HPHI1 2 CLK before it (spec 6.4, #260)
+        if h2e: self.pf_snap = self.pf_in                  # HPHI2: the cell takes the HPHI1 sample
         start_l = self.pf_s1 and h2e
         start_r = ov['cntd'] and h2e
         if ov['shb']: self.right = 0
         elif start_r: self.right = 1
         if start_l or start_r: self.pfi = 0
         elif h2e: self.pfi = min(19, self.pfi + 1)
-        pf = int(RD.TiaPf.pf_bit(self.pfi, self.right, r['ctrlpf'] & 1, r['pf0'], r['pf1'], r['pf2']))
+        pf = int(RD.TiaPf.pf_bit(self.pfi, self.right, r['ctrlpf'] & 1, *self.pf_snap))
         # objects
         nus = (r['nusiz0'], r['nusiz1'], r['nusiz0'], r['nusiz1'], 0)
         gfx = {}
