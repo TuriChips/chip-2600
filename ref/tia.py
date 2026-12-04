@@ -64,9 +64,8 @@ class Tia:
         self.r.update(vblank=0, grp0_old=0, grp1_old=0, enabl_old=0)      # vblank packed {D7, D6, D1}
         self.oc = [K.ObjClock() for _ in OBJS]
         self.pend = [[] for _ in OBJS]
-        self.sage = [None] * 5
         self.sprev = [0] * 5                      # strobe level of the previous colour clock (a new strobe = rising edge; RMW writes are 3 clocks apart)
-        self.fixed = [[] for _ in OBJS]            # re-phased starts [clocks to L, main] (#244)
+        self.infl = [None] * 5                     # starts in flight over a RES strobe (spec 6.5, #266)
         self.ps = [S.PlayerScan(), S.PlayerScan()]
         self.mg = [MB.TiaMbgfx() for _ in range(3)]
         self.cx = RD.TiaCx(); self.inpt = RD.TiaInpt(); self.pfi = 0
@@ -185,60 +184,61 @@ class Tia:
             if i in (2, 3) and r['resmp%d' % (i - 2)] and self.lock[i - 2]:
                 oc.preadvance(2, nus[i] & 7)                # lock on bit 2's entry clock = the old 2w - 2 count plus 2 (see ObjClock.preadvance)
             ev = oc.events
-            # spec 6.5 "RES vs what is already in flight" (#242, #244).  A lit run / running scan takes its advances as with no strobe (no hold: the scan
-            # keeps the advances of s, s+1, s+2 even though the counter loses s and s+1).  A start in flight due at p, s < p <= L, draws at L instead
-            # (L = s+4 M/BL, s+5 P); one due at p > L is dropped.  Players and wider runs are [check] in the spec; the model applies the same reading.
+            # spec 6.5 "RES vs what is already in flight" (#242, #244, #266), strobe in any colour clock.  From the strobe's first clock s on, every start in
+            # flight (pending, or an earlier strobe's, not yet resolved) is a record `nat` = the index (1-based, from clock s's) of the advance it would fire
+            # on with no strobe.  Each delivered advance belongs to a clock: the 1st to the clock it is delivered in, the 2nd of a merged pair to the next.
+            # Advances belonging to <= s+1 (P) / <= s (M, BL) are unchanged.  The others are counted: the records due by the L-th (4th P / 3rd M, BL)
+            # fire on it, later ones are dropped.  A strobe issues no start of its own for P and M (RESBL's, below, is a separate entry).
             real = bool(s[RESN[i]])
             edge = real and not self.sprev[i]; self.sprev[i] = int(real)
-            # a strobe's age counts from its own first clock: a 2nd strobe 3 clocks after the 1st (RMW double write, INC RESP0) is a new age 0 (#257 review)
-            age = 0 if edge else (self.sage[i] + 1 if self.sage[i] is not None else None)
-            if age is not None and age > 2: age = None
-            self.sage[i] = age                                      # clocks since the strobe's first clock (0 = s, 1 = s+1, 2 = s+2)
-            Loff = 5 if i < 2 else 4
-            if age == 0 and not hb:
-                keepp = []
-                for x in self.pend[i]:
-                    rem = x[0]                                        # fires on the r-th advance from s: due pixel p = s + r - 1 (1 advance per clock)
-                    if rem <= 1: keepp.append(x)                      # due at <= s: draws as with no strobe
-                    elif rem - 1 <= Loff: self.fixed[i].append([Loff + 1, x[1]])   # re-phased to L
-                    # else dropped
-                self.pend[i] = keepp
-                # a start an earlier strobe already re-phased (`fixed`, due at s + x[0] - 1) is in flight for this strobe too: same rule (spec 6.5)
-                self.fixed[i] = [x if x[0] <= 1 else [Loff + 1, x[1]] for x in self.fixed[i] if x[0] - 1 <= Loff]
-            fl0 = []
-            if age == 0 and not hb and oc.res_adv:
-                for _ in range(oc.res_adv):
-                    for x in self.pend[i]: x[0] -= 1
-                    done = [x for x in self.pend[i] if x[0] <= 0]
-                    self.pend[i] = [x for x in self.pend[i] if x[0] > 0]
-                    fl0.append((len(done) > 0, any(x[1] for x in done)))
-            elif age == 1 and not hb:
-                fl0 = [(False, False)] * oc.res_adv                 # the counter lost this clock; the scan did not
-            if s[RESN[i]] and hb:                            # RES in HBLANK: blank arm (spec 6.5), start 2 advances before the end of blank whatever the counter did before
-                self.pend[i] = [[self.delay['p' if i < 2 else 'm'] - 2, True, 'new']]
-                self.fixed[i] = []
-            if i == 4 and res[4]:                           # RESBL starts the ball on the same line (spec 4.3 ruling 5, 6.5): fires at the 3rd advance after the strobe
+            if edge:
+                recs = [[x[0], x[1]] for x in self.pend[i]]
+                old = self.infl[i]
+                if old:                         # a 2nd strobe (RMW double write, #258) over an unresolved one: its records are due on its L, or dropped
+                    Lidx = old['jd'] + old['lc'] - old['kk']
+                    recs += [[Lidx - old['jd'], x[1]] for x in old['recs'] if x[0] <= Lidx]
+                self.pend[i] = []
+                self.infl[i] = dict(recs=recs, jd=0, kk=0, off=0, lc=4 if i < 2 else 3, ub=1 if i < 2 else 0)
+            if i == 4 and res[4]:                           # RESBL starts the ball on the same line (spec 4.3 ruling 5, 6.5): fires at the 3rd advance after the window
                 self.pend[4].append([self.delay['bres'], True, 'new'])
             kind = 'p' if i < 2 else 'm' if i < 4 else 'b'
-            fl = list(fl0)
-            for (m, c) in ev:                               # per advance: first pending starts that mature, then new ones
-                for x in self.pend[i]:
-                    x[0] -= 1
-                done = [x for x in self.pend[i] if x[0] <= 0]
-                self.pend[i] = [x for x in self.pend[i] if x[0] > 0]
-                fire = len(done); mainf = any(x[1] for x in done)
-                if m or c:
-                    dl = self.delay[kind]
-                    if dl <= 0: fire += 1; mainf = mainf or bool(m)
-                    else: self.pend[i].append([dl, bool(m)])
+            inres = bool(res[i])
+            nadv = oc.res_adv if (inres and self.infl[i]) else len(ev)
+            trk = []
+            st = self.infl[i]
+            if st is not None:
+                for k in range(nadv):
+                    st['jd'] += 1
+                    fire = False; mainf = False
+                    if st['off'] + k <= st['ub']:           # unchanged advance
+                        for x in st['recs']:
+                            if x[0] == st['jd']: fire = True; mainf = mainf or bool(x[1])
+                        st['recs'] = [x for x in st['recs'] if x[0] != st['jd']]
+                    else:
+                        st['kk'] += 1
+                        if st['kk'] >= st['lc']:            # L
+                            for x in st['recs']:
+                                if x[0] <= st['jd']: fire = True; mainf = mainf or bool(x[1])
+                            st['recs'] = []
+                    trk.append((fire, mainf))
+                st['off'] += 1
+                if st['kk'] >= st['lc']: self.infl[i] = None
+            fl = []
+            for j in range(nadv):                           # per advance: first pending starts that mature, then new ones
+                fire = 0; mainf = False
+                if j < len(ev):
+                    ev_m, ev_c = ev[j]
+                    for x in self.pend[i]:
+                        x[0] -= 1
+                    done = [x for x in self.pend[i] if x[0] <= 0]
+                    self.pend[i] = [x for x in self.pend[i] if x[0] > 0]
+                    fire = len(done); mainf = any(x[1] for x in done)
+                    if ev_m or ev_c:
+                        dl = self.delay[kind]
+                        if dl <= 0: fire += 1; mainf = mainf or bool(ev_m)
+                        else: self.pend[i].append([dl, bool(ev_m)])
+                if j < len(trk): fire += trk[j][0]; mainf = mainf or trk[j][1]
                 fl.append((fire > 0, mainf))
-            for x in self.fixed[i]: x[0] -= 1
-            lit = [x for x in self.fixed[i] if x[0] <= 0]
-            self.fixed[i] = [x for x in self.fixed[i] if x[0] > 0]
-            if lit:                                         # re-phased start draws at L
-                mm = any(x[1] for x in lit)
-                if fl: fl[0] = (True, fl[0][1] or mm)
-                else: fl.append((True, mm))
             adv = len(fl)
             if i < 2:
                 stA = fl[0][0] if adv > 0 else False
