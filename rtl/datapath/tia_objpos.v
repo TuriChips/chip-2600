@@ -67,9 +67,16 @@ module tia_objpos #(
     reg        mcur;        // motck of the previous update = visibility of THIS colour clock (a RES is classified by s, not by the lookahead s + 1; #255)
     reg        lkd;         // the last update was a lock reset
     reg        off;         // last RES was visible: the ring runs one advance behind the ref's (ref resets at s, s+1; this at s+1, s+2)
-    localparam [2:0] FXD = (LAND == 7) ? 3'd4 : 3'd3;   // updates from the RES to L (s + 5 players, s + 4 missile/ball)
-    reg [2:0]  fxm, fxc;    // re-phased in-flight starts (spec 6.5 "RES vs what is already in flight"): updates until the start draws at L. Counted in colour clocks like the ref's `fixed`, not in advances (#219)
-    reg [LAND-1:0] dm, dc;  // start-delay pipelines (main / copy), index m = advances since the counter event, minus 1
+    localparam [2:0] LC = (LAND == 7) ? 3'd4 : 3'd3;    // L = the LC-th advance after the window (4th player, 3rd missile/ball), spec 6.5 (#266)
+    // Starts in flight over a real RES strobe (spec 6.5 "RES vs what is already in flight", #266): a shadow of the start pipelines that keeps shifting on the RAW
+    // advances (radv, as with no strobe). sm/sc: main / copy bits not yet due; am/ac: due since the strobe (they fire together on L). eo = the ref's clock offset
+    // from the strobe (this update is the ref's clock s + 1: update u takes the advances of colour clock u + 1), kk = counted advances so far.
+    reg        act;
+    reg [LAND-1:0] sm, sc;
+    reg        am, ac;
+    reg [2:0]  kk;
+    reg [1:0]  eo;
+      reg [LAND-1:0] dm, dc;  // start-delay pipelines (main / copy), index m = advances since the counter event, minus 1
     assign q = qr;
     // The start fires when the counter is left (ref: tia_objclk steps OUT of the decode state; spec 6.5 start D1s on the stepping phase), so a RES while
     // the counter sits in the state draws nothing (#209). The ref's ring steps its counter at its 2nd advance of 4 (ring state 11); this counter steps at the
@@ -155,41 +162,88 @@ module tia_objpos #(
     // The scanners step a lit run on the raw advances, as with no strobe (spec 6.5 no-hold reading, #252); starts (stA/stB) come only from the
     // updates that take advances (nadv), so a RES update and the one after it start nothing.
     wire [1:0] radv = ~motck ? {1'b0, ec} : rsk ? 2'd0 : ec ? 2'd2 : 2'd1;
-    assign adv1  = (radv >= 1) | fxfire_m | fxfire_c;
+    assign adv1  = (radv >= 1);
     assign adv2  = (radv == 2);
-    wire fxfire_m = (fxm == 3'd1) & ~rs;   // a re-phased start comes due in this update: it fires on the update's first advance (ref: fl[0])
-    wire fxfire_c = (fxc == 3'd1) & ~rs;
-    assign stA   = fm1 | fc1 | fxfire_m | fxfire_c;
-    assign stB   = fm2 | fc2;
-    assign mainA = fm1 | fxfire_m;
-    assign mainB = fm2;
+    // The shadow of the starts in flight (see `act`): per raw advance k of this update, out-bit -> unchanged fire (players, ref offset 1) / due flag; the LC-th
+    // counted advance (ref offset + k >= 2) fires everything due. One step per update, combinational, from the registers or (real strobe) the fresh records.
+    wire [2:0] rem = LC - kk;                                  // counted advances left for an active shadow
+    wire [LAND-1:0] rmask = {LAND{1'b1}} << (LAND - {29'd0, rem});
+    wire old_m = act & (am | (|(sm & rmask)));                 // an earlier strobe's due-by-its-L starts: due at its L, i.e. rem advances from now (RMW double strobe, #258)
+    wire old_c = act & (ac | (|(sc & rmask)));
+    wire [LAND-1:0] bit_old = {{(LAND-1){1'b0}}, 1'b1} << (LAND - {29'd0, rem});
+    wire [LAND-1:0] nr_m = dm_k | (old_m ? bit_old : {LAND{1'b0}});
+    wire [LAND-1:0] nr_c = dc_k | (old_c ? bit_old : {LAND{1'b0}});
+    wire sh_new = real_rs;
+    wire [LAND-1:0] s0m = sh_new ? nr_m : sm;
+    wire [LAND-1:0] s0c = sh_new ? nr_c : sc;
+    wire            a0m = sh_new ? 1'b0 : am;
+    wire            a0c = sh_new ? 1'b0 : ac;
+    wire [2:0]      k0  = sh_new ? 3'd0 : kk;
+    wire [1:0]      e0  = sh_new ? 2'd1 : eo;
+    wire            act0 = sh_new | act;
+    reg [LAND-1:0] sm1, sc1, sm2, sc2;
+    reg am1, ac1, am2, ac2, act1, act2;
+    reg [2:0] kk1, kk2;
+    reg shA_m, shA_c, shB_m, shB_c;
+    wire om = s0m[LAND-1], oc = s0c[LAND-1];            // out bits of advance A / B
+    reg omb, ocb;
+    wire [2:0] pos = {1'b0, e0} + 3'd1;                 // ref offset + k of advance B
+    always @* begin
+        sm1 = s0m; sc1 = s0c; am1 = a0m; ac1 = a0c; kk1 = k0; act1 = act0;
+        shA_m = 1'b0; shA_c = 1'b0; shB_m = 1'b0; shB_c = 1'b0;
+        if (act0 && radv >= 2'd1) begin
+            sm1 = {s0m[LAND-2:0], 1'b0}; sc1 = {s0c[LAND-2:0], 1'b0};
+            if ({1'b0, e0} == 3'd1 && LAND == 7) begin   // players: the unchanged advance (ref clock s + 1's first)
+                shA_m = om; shA_c = oc;
+            end else begin
+                am1 = a0m | om; ac1 = a0c | oc;
+                if ({1'b0, e0} >= 3'd2) begin
+                    kk1 = k0 + 3'd1;
+                    if (k0 + 3'd1 == LC) begin shA_m = am1; shA_c = ac1; act1 = 1'b0; end
+                end
+            end
+        end
+        omb = sm1[LAND-1]; ocb = sc1[LAND-1];
+        sm2 = sm1; sc2 = sc1; am2 = am1; ac2 = ac1; kk2 = kk1; act2 = act1;
+        if (act1 && radv == 2'd2) begin
+            sm2 = {sm1[LAND-2:0], 1'b0}; sc2 = {sc1[LAND-2:0], 1'b0};
+            if (pos == 3'd1 && LAND == 7) begin
+                shB_m = omb; shB_c = ocb;
+            end else begin
+                am2 = am1 | omb; ac2 = ac1 | ocb;
+                if (pos >= 3'd2) begin
+                    kk2 = kk1 + 3'd1;
+                    if (kk1 + 3'd1 == LC) begin shB_m = am2; shB_c = ac2; act2 = 1'b0; end
+                end
+            end
+        end
+    end
+    assign stA   = fm1 | fc1 | shA_m | shA_c;
+    assign stB   = fm2 | fc2 | shB_m | shB_c;
+    assign mainA = fm1 | shA_m;
+    assign mainB = fm2 | shB_m;
 
     always @(posedge clk) begin
         if (rst) begin res_d <= 1'b0; mcur <= 1'b0; end
         else if (cc) begin res_d <= res; mcur <= motck; end   // edge seen at cc ticks only: the level rises on a non-cc tick
         if (rst) begin
             qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; rsk <= 1'b0; hold <= 1'b1; lose <= 1'b0; off <= 1'b0; lkd <= 1'b0;   // rst leaves the object as a RES in HBLANK (spec 5)
-            fxm <= 3'd0; fxc <= 3'd0; dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}}; lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
+            act <= 1'b0; sm <= {LAND{1'b0}}; sc <= {LAND{1'b0}}; am <= 1'b0; ac <= 1'b0; kk <= 3'd0; eo <= 2'd1; dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}}; lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
         end else if (cc) begin
             rsk <= motck & (radv == 2'd2) & ~hold;
-            if (fxm != 3'd0 && !rs) fxm <= fxm - 3'd1;
-            if (fxc != 3'd0 && !rs) fxc <= fxc - 3'd1;
+            act <= act2; sm <= sm2; sc <= sc2; am <= am2; ac <= ac2; kk <= kk2; eo <= (e0 == 2'd3) ? 2'd3 : e0 + 2'd1;
             if (rs) begin
                 qr <= 6'd0; ph <= real_rs ? 2'd0 : 2'd2; sk <= 1'b0;
                 hold <= ~mcur; lose <= mcur; off <= mcur; lkd <= ~real_rs;
                 // A visible RES: the ref loses the advance of colour clock s, this block still takes it (it sees the RES one update late), so a start that advance
                 // injected is dropped; in HBLANK the ref's advance (an HMOVE pulse) really happened before the strobe and the start stays (#214 review).
                 lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
-                // A start already in flight (spec 6.5 "RES vs what is already in flight", #242): one due at s < p <= L (pipeline index >= 2) draws at L (INJ);
-                // one due after L (index 0, 1) is dropped. Only a real visible strobe: the lock reset and the blank arm keep their own rules.
-                dm <= (real_rs & mcur) ? {LAND{1'b0}} : dm_k;
-                dc <= (real_rs & mcur) ? {LAND{1'b0}} : dc_k;
-                if (real_rs & mcur & ((|dm_k[LAND-1:2]) | (fxm != 3'd0))) fxm <= FXD;
-                if (real_rs & mcur & ((|dc_k[LAND-1:2]) | (fxc != 3'd0))) fxc <= FXD;
-                // RES in HBLANK (blank arm, spec 6.5 unconditional, #225): whatever was in flight is replaced by one main start that reaches the scan at the
-                // 3rd (M/BL) / 4th (P) visible-clock advance, i.e. first pixel 2 / 3, as the ref does (pend[i] = [[delay - 2]]).
-                if (~mcur & real_rs) begin dm <= INJ >> 1; dc <= {LAND{1'b0}}; fxm <= 3'd0; fxc <= 3'd0; end
-                if (BALL & mcur) dm <= ((real_rs ? {LAND{1'b0}} : dm_k)) | INJ;   // RESBL: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper
+                // A real strobe issues no start of its own for players and missiles, in HBLANK too (spec 6.5, #266): the pipelines are emptied. What was in flight
+                // (dm_k / dc_k) is carried by the shadow above (act, sm, sc), which re-phases it to L or drops it. The lock reset keeps its pipelines.
+                dm <= real_rs ? {LAND{1'b0}} : dm_k;
+                dc <= real_rs ? {LAND{1'b0}} : dc_k;
+                // RESBL's own start stays: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper (blank arm, pixel 2).
+                if (BALL & real_rs) dm <= mcur ? INJ : (INJ >> 1);
             end else begin
                 qr <= q2; ph <= p2; dm <= m2; dc <= c2; lm <= jm; lc <= jc;
                 if (hold & motck) hold <= 1'b0;
