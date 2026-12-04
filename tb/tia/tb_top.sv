@@ -23,6 +23,7 @@
 //   T6M  one HMOVE pulse (HM = 9) and 15 pulses (HM = 7) in the visible region: a 1-px missile is swallowed, widened or clean
 //   T6P  one pulse on a player (GRP0 = 0xB5 and 0x81): state at x_e lost, state at x_e + 1 drawn twice, first bit never skipped
 //   T6R  RESM0 on an advance: the reset wins, the missile lands at s + 4 whatever pulse falls in the window
+//   T5R  RES over a start in flight (6.5, #266): HBLANK RES with none in flight (no main copy on its line), over the blank-arm start (3 / 2), player due at s + 1 unchanged
 `timescale 1ns/1ps
 module tb_top;
   localparam OFF  = 1536;
@@ -490,6 +491,79 @@ module tb_top;
       nsc = nsc + 1;
     end
     $display("T6R scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+
+    // ------------------------------------------------------------------ T5R: RES over a start in flight (spec 6.5, chip-2600#266, #280)
+    // Expected columns come from the spec rules by hand (s = 3c - 65, pixel x = colour clock 68 + x).  Case 4 (a merge delivering clock L's advance
+    // in L - 1) is not hand-derivable at pixel level: its arbiter is MVT collision/merge-delivery-replant leg 7 (tests/mvt, logs/mvt-rtl.log).
+    nsc = 0;
+    // (1) RES in HBLANK with nothing in flight: an earlier visible RES at c0 (s0 = 3 c0 - 65 >= 25) leaves the main copy due at s0 + 5 (P) / s0 + 4 (M)
+    //     on line 1.  A RESPx/RESMx in HBLANK of line 1 (cycle ch) resets the counter first: no main copy on line 1, NUSIZ copy at 19 (P) / 18 (M)
+    //     (blank arm columns), then the blank arm's main copy 3 (P) / 2 (M) plus the copy on lines 2 and 3.
+    for (j = 0; j < 2; j = j + 1)
+      for (cc = 0; cc < 4; cc = cc + 1)
+        for (cv = 0; cv < 4; cv = cv + 1) begin
+          case (cc) 0: cres = 30; 1: cres = 40; 2: cres = 55; default: cres = 70; endcase
+          case (cv) 0: cmv = 10; 1: cmv = 14; 2: cmv = 18; default: cmv = 21; endcase
+          clear_ops; mode = 0; junk_en = 0; setup_common; W(7, A_NUSIZ0, 8'h01);
+          if (j == 0) begin W(8, A_GRP0, 8'hFF); W(cres, A_RESP0, 8'h00); W(76 + cmv, A_RESP0, 8'h00); end
+          else        begin W(8, A_ENAM0, 8'h02); W(cres, A_RESM0, 8'h00); W(76 + cmv, A_RESM0, 8'h00); end
+          run_scene(4 * 456);
+          for (ln = 1; ln <= 3; ln = ln + 1) begin
+            clear_sets;
+            if (j == 0) begin
+              if (ln >= 2) for (k2 = 0; k2 < 8; k2 = k2 + 1) st[3 + k2 + 8] = 1;
+              for (k2 = 0; k2 < 8; k2 = k2 + 1) st[19 + k2 + 8] = 1;
+            end else begin
+              if (ln >= 2) st[2 + 8] = 1;
+              st[18 + 8] = 1;
+            end
+            check_row(ln, -1, (j == 0) ? "T5R P HBL none" : "T5R M HBL none", cres, cmv * 10 + ln);
+          end
+          nsc = nsc + 1;
+        end
+    $display("T5R (1) HBLANK RES with nothing in flight: scenes %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+    // (2) RES in HBLANK over the post-rst start (blank arm, in flight across HBLANK): it still draws at 3 (P) / 2 (M) on its own line, and on every
+    //     later line (an earlier HBLANK RES on line 0 leaves the blank arm start in flight across line 1's HBLANK).  NUSIZ0 = %001: copy at 19 / 18.
+    nsc = 0;
+    for (j = 0; j < 2; j = j + 1)
+      for (cc = 10; cc <= 21; cc = cc + 1)
+        for (cv = 0; cv < 4; cv = cv + 1) begin
+          case (cv) 0: cmv = 0; 1: cmv = 10; 2: cmv = 15; default: cmv = 21; endcase     // second HBLANK RES on line 1 (0 = none)
+          clear_ops; mode = 0; junk_en = 0; setup_common; W(7, A_NUSIZ0, 8'h01);
+          if (j == 0) begin W(8, A_GRP0, 8'hFF); W(cc, A_RESP0, 8'h00); if (cmv != 0) W(76 + cmv, A_RESP0, 8'h00); end
+          else        begin W(8, A_ENAM0, 8'h02); W(cc, A_RESM0, 8'h00); if (cmv != 0) W(76 + cmv, A_RESM0, 8'h00); end
+          run_scene(4 * 456);
+          for (ln = 0; ln <= 2; ln = ln + 1) begin
+            clear_sets;
+            if (j == 0) begin for (k2 = 0; k2 < 8; k2 = k2 + 1) begin st[3 + k2 + 8] = 1; st[19 + k2 + 8] = 1; end end
+            else begin st[2 + 8] = 1; st[18 + 8] = 1; end
+            check_row(ln, -1, (j == 0) ? "T5R P HBL blank-arm" : "T5R M HBL blank-arm", cc, cmv * 10 + ln);
+          end
+          nsc = nsc + 1;
+        end
+    $display("T5R (2) HBLANK RES over a start in flight: scenes %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+    // (3) Player start due at s + 1 is unchanged: NUSIZ0 = %011 (copies at 3, 19, 35), RESP0 at c = 33 (s = 34): the copy due at 35 = s + 1 draws at 35..42;
+    //     after the reset the counter's copies draw at s + 21 = 55 and s + 37 = 71 (and on line 1 the main copy at s + 5 = 39 with them).
+    //     A player start due at 3 = s + 2 (c = 22, s = 1) is not that case: it moves to L = s + 5 = 6.  (M/BL due at s + 1 -> s + 4: PER cc = 22.)
+    nsc = 0;
+    clear_ops; mode = 0; junk_en = 0; setup_common; W(7, A_NUSIZ0, 8'h03); W(8, A_GRP0, 8'hFF); W(33, A_RESP0, 8'h00);
+    run_scene(4 * 456);
+    clear_sets;
+    for (k2 = 0; k2 < 8; k2 = k2 + 1) begin st[3 + k2 + 8] = 1; st[19 + k2 + 8] = 1; st[35 + k2 + 8] = 1; st[55 + k2 + 8] = 1; st[71 + k2 + 8] = 1; end
+    check_row(0, -1, "T5R P s+1 kept", 33, 0);
+    clear_sets;
+    for (k2 = 0; k2 < 8; k2 = k2 + 1) begin st[39 + k2 + 8] = 1; st[55 + k2 + 8] = 1; st[71 + k2 + 8] = 1; end
+    check_row(1, -1, "T5R P s+1 kept ln1", 33, 1);
+    nsc = nsc + 2;
+    clear_ops; mode = 0; junk_en = 0; setup_common; W(8, A_GRP0, 8'hFF); W(22, A_RESP0, 8'h00);
+    run_scene(4 * 456);
+    for (ln = 0; ln <= 2; ln = ln + 1) begin
+      clear_sets; for (k2 = 0; k2 < 8; k2 = k2 + 1) st[6 + k2 + 8] = 1;
+      check_row(ln, -1, "T5R P s+2 to s+5", 22, ln);
+      nsc = nsc + 1;
+    end
+    $display("T5R (3) player start due at s + 1 / s + 2: checks %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+
 
     $display("checks: %0d  failures: %0d", nchk, fails);
     if (fails == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", fails, nchk);
