@@ -19,3 +19,8 @@ include $(TC)/chip.mk
 .PHONY: lint
 lint:
 	verilator --lint-only -Wall --top-module $(TOP) -f rtl/files.f
+
+# SingleStepTests 65x02 cross-check of rtl/cpu (spec 9 item 2; a cross-check, not acceptance). Big: run as `heavy make sst`. Fetches into build/sst.
+.PHONY: sst
+sst:
+	tests/core/run_sst.sh

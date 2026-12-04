@@ -178,8 +178,8 @@ module tia (
     tia_pgfx u_gfx_p1 (.clk(clk), .rst(rst), .cc(ccstep), .adv1(a1_p1), .adv2(a2_p1), .stA(sa_p1), .stB(sb_p1),
                        .mainA(ma_p1), .mainB(mb_p1), .nusiz(nusiz1[2:0]),
                        .grp_new(grp1_new), .grp_old(grp1_old), .vdel(vdelp1), .refl(refp1), .gfx(gfx_p1), .lockpt(lock_p1));
-    tia_mbgfx u_gfx_m0 (.clk(clk), .rst(rst), .cc(ccstep), .adv1(a1_m0), .adv2(a2_m0), .stA(sa_m0), .stB(sb_m0), .size(nusiz0[4:3]), .en(enam0), .lock(resmp0), .gfx(gfx_m0));
-    tia_mbgfx u_gfx_m1 (.clk(clk), .rst(rst), .cc(ccstep), .adv1(a1_m1), .adv2(a2_m1), .stA(sa_m1), .stB(sb_m1), .size(nusiz1[4:3]), .en(enam1), .lock(resmp1), .gfx(gfx_m1));
+    tia_mbgfx #(.MISSILE(1)) u_gfx_m0 (.clk(clk), .rst(rst), .cc(ccstep), .adv1(a1_m0), .adv2(a2_m0), .stA(sa_m0), .stB(sb_m0), .size(nusiz0[4:3]), .en(enam0), .lock(resmp0), .gfx(gfx_m0));
+    tia_mbgfx #(.MISSILE(1)) u_gfx_m1 (.clk(clk), .rst(rst), .cc(ccstep), .adv1(a1_m1), .adv2(a2_m1), .stA(sa_m1), .stB(sb_m1), .size(nusiz1[4:3]), .en(enam1), .lock(resmp1), .gfx(gfx_m1));
     tia_mbgfx u_gfx_bl (.clk(clk), .rst(rst), .cc(ccstep), .adv1(a1_bl), .adv2(a2_bl), .stA(sa_bl), .stB(sb_bl), .size(ctrlpf[4:3]), .en(vdelbl ? enabl_old : enabl_new), .lock(1'b0), .gfx(gfx_bl));
 
     // ---------------- playfield ----------------
