@@ -214,6 +214,7 @@ class Tia:
                         for x in st['recs']:
                             if x[0] == st['jd']: fire = True; mainf = mainf or bool(x[1])
                         st['recs'] = [x for x in st['recs'] if x[0] != st['jd']]
+                    elif st['off'] + k <= 1: pass                  # belongs to s+1 (M, BL): the window's, neither unchanged nor counted
                     else:
                         st['kk'] += 1
                         if st['kk'] >= st['lc']:            # L
