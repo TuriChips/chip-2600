@@ -46,4 +46,5 @@ so it is not this rule (cf. #279, RES in HBLANK; triage in #299).
 +                return 0, self.ring, q, m, c, 0
 +            a = 1                     # pair merged in s+1: its 2nd advance belongs to s+2 and is taken
 
-## MVT scan (ref A instrumented: RES clocks holding an extra pulse, per window clock): pending, appended when the heavy run finishes
+## MVT scan: NOT RUN. The instrumented ref run over the 63 TIA/harness ROMs (/tmp/igris312/scan.py, ~40 s per ROM) waited 2 h for the heavy lock
+## and was stopped at its time limit without starting. Which MVT ROMs (if any) reach a merged pulse in s+1 of a RES window is unknown.
