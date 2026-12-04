@@ -258,7 +258,24 @@ def directed(a, get):
             t = [x for x in range(O + 8, O + 456) if seg_on(seg, x, reg)][:1]   # first strobe half outside SHB (CLK 0-4 of line L); later-line SHB writes are ignored
             want = list(range(t[0], O + 456)) if t else []
             if low != want: bad.append(f"WSYNC c={c}: RDY low halves {low[:1]}..{low[-1:]} ({len(low)}), want {want[:1]}..{want[-1:]} ({len(want)})")
-    return bad, diffs, len(cases)
+    # HMOVE CHAINS inside SEC's step (chip-2600#321, #322): HMOVE in consecutive cycles c .. c+k-1, k = 2 and 4, c = 0..74 (back-to-back STA writes;
+    # 6502 writes are >= 3 cycles apart, so this is the --hmove-gap 0 case made directed).  Compared with the model on every half of every output
+    # (spec 6.6: a strobe while SEC is set is ignored).  Measured on the pre-#322 RTL (5173179^): k = 2 shows NO diff at these outputs (the pair
+    # bug at c = 73 is visible only through tia_hmove, see run_tia_hmove_pair.py), k = 4 differs on hmove_lat at c = 71.
+    pairs = []; tags = []
+    for k in (2, 4):
+        for c in range(75):
+            seg = [[1 if t == 0 else 0, 0, 0, 0, 0, 0] for t in range(n)]
+            for cc in range(c, c + k):
+                win = [O + 6 * cc + 6 + j for j in range(3)]
+                for t in (win if a.strobe == 3 else [win[a.pulse_pos]]): seg[t][3] = 1
+            pairs.append(seg); tags.append((k, c))
+    pstim = [r for seg in pairs for r in seg]
+    pout = get("dpair", pstim)
+    pref = trace(pstim, None)
+    pbad = [tags[i] for i in range(len(pairs)) if any(x != y for x, y in zip(pref[i * n:(i + 1) * n], pout[i * n:(i + 1) * n]))]
+    if pbad: bad.append(f"HMOVE chain (length, first cycle) differs from the model at {pbad}")
+    return bad, diffs, len(cases) + len(pairs)
 
 
 def main():
@@ -274,6 +291,7 @@ def main():
     ap.add_argument("--ports"); ap.add_argument("--syn", default="or")
     a = ap.parse_args()
     M.TiaHtime.SYN_MODE = a.syn
+    M.TiaHtime.VBL_DELAY = 2          # the RTL delays VBLANK D1 2 ticks inside tia_htime (spec 6.2, #183); ref/tia.py delays it outside
     ports = dict(PORTS)
     if a.ports: ports.update(json.load(open(a.ports)))
     waive = set(x for x in a.waive.split(",") if x)
@@ -284,7 +302,7 @@ def main():
     for b in sb: print("structural:", b)
     db, dd, dn = directed(a, get)
     for b in db: print("directed:", b)
-    print(f"directed cases={dn} (HMOVE and WSYNC, c = 0..75) failures={len(db)} diffs_vs_ref={dd}")
+    print(f"directed cases={dn} (HMOVE and WSYNC, c = 0..75, and HMOVE chains of 2 and 4) failures={len(db)} diffs_vs_ref={dd}")
     tot = bad = 0; writes = {"wsync": 0, "rsync": 0, "hmove": 0}; per = {n: 0 for n in M.OUTS}; origins = 0; vtog = 0
     for sd in range(a.seed0, a.seed0 + a.seeds):
         rng = random.Random(sd)
