@@ -1,0 +1,8 @@
+heavy: another heavy job is running; waiting for it to finish...
+pre=1: 286 cases, 0 failures
+pre=2: 286 cases, 0 failures
+pre=5: 286 cases, 0 failures
+pre=13: 286 cases, 0 failures
+0 failures total
+heavy: another heavy job is running; waiting for it to finish...
+vis: 264 cases, 0 failures
