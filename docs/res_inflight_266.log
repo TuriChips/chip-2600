@@ -5,7 +5,7 @@
 < collision/merge-delivery-replant merge-delivery-replant_ntsc.a26 FAIL code=$03 obs=$79 exp=$4D
 ---
 > collision/merge-delivery-replant merge-delivery-replant_ntsc.a26 PASS code=$00 obs=$00 exp=$00
-## self-test PASS count: base 51, A 52; screenshot lines identical
+## self-test PASS count: base 51, A 52; screenshot pass/fail and mismatch counts identical (result lines were cut at 200 chars; Beru's full 8-frame compare on #277: only tia-timing/nusiz-draw frame 2, line 38, x = 3-10 differs, compared frame 8 identical)
 ## merge-delivery-replant reset rows, patched model (pixel runs of P0; M1 probe column = S-1)
 leg  1 reset p0 [2-6 11-18 23-26] m1 [2] p1 [2] bl [7]
 leg  2 reset p0 [4-7 12-19 24-27] m1 [2] p1 [2] bl [7]
