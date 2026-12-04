@@ -51,7 +51,7 @@ Pinned at MVT commit `891c079` (MIT), ROMs from missingno `5e5b8d7`. In scope: 5
 | Screenshots matching pixel for pixel | **26 of 27** | `logs/mvt-rtl.log` |
 | Total | **79 of 81, in progress** | `logs/mvt-rtl.log` |
 
-That log was run on main c21a1a1 (after #294 and #295). RTL changes merged after it (for example #310, #311, #320, #322, #329) are not in it; Tesla's rerun on current main will replace this row. The 2 ROMs that fail in that log: `collision/merge-delivery-replant` (self-test, code `$03`, observed `$79`, expected `$4D`) and `tia-timing/hmove-stuck-widths` (screenshot, 5 of 41440 px differ). A dry run of the runner against a stub (not the 2600; self-tests pass by construction) is `logs/mvt-stub.log`.
+That log was run on main c21a1a1 (after #294 and #295). RTL changes merged after it (for example #310, #311, #320, #322, #336) are not in it; Tesla's rerun on current main will replace this row. The 2 ROMs that fail in that log: `collision/merge-delivery-replant` (self-test, code `$03`, observed `$79`, expected `$4D`) and `tia-timing/hmove-stuck-widths` (screenshot, 5 of 41440 px differ). A dry run of the runner against a stub (not the 2600; self-tests pass by construction) is `logs/mvt-stub.log`.
 
 ### Block and bench results
 | Check | Result | Log |
@@ -106,7 +106,7 @@ Clock 139.7 ns (the model clock, spec D2). Run on main c21a1a1 (Leo, #302/#330);
 | Clock skew | 0.06 ns |
 | **Hold** | **+0.147 ns, met at the tt_025C_1v80 corner only, with global-route RC estimate parasitics** (-0.949 ns before the hold repair added in #302). No ss/ff corners and no RCX extraction were run; an ff corner would usually lose hold margin. We make no speed claim |
 
-Source for every row: `synth/README.md` and `synth/logs/layout.openroad.log`. The image below is from the layout flow's output; if it was not regenerated on c21a1a1 it may show an earlier run.
+Source for every row: `synth/README.md` and `synth/logs/layout.openroad.log`. The image below is from the layout flow's output, regenerated in the c21a1a1 run (9db4dca, #302).
 
 ![Our Atari 2600 board layout](synth/layout/layout.png)
 
