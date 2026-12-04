@@ -11,7 +11,7 @@ tb/tia/tb_mbgfx.sv:15: error: port ``lock'' is not a port of dut.
 6 error(s) during elaboration.
 unmutated mbgfx model: 
 unmutated prio model: PASS: 2073 checks
-unmutated objpos model: PASS tb_objpos (1484 checks)
+unmutated objpos model: PASS tb_objpos (1486 checks)
 tb/tia/tb_pgfx.sv:20: error: port ``cc'' is not a port of dut.
 tb/tia/tb_pgfx.sv:20: error: port ``adv1'' is not a port of dut.
 tb/tia/tb_pgfx.sv:20: error: port ``adv2'' is not a port of dut.
@@ -1072,35 +1072,35 @@ mutant prio blk shows BK instead of 0: FAIL: 1027 of 2073 checks
 mutant prio lum and col swapped: FAIL: 1045 of 2073 checks
 mutant prio lum from D4-D2: FAIL: 1039 of 2073 checks
 mutant prio BK colour from COLUPF: FAIL: 31 of 2073 checks
-mutant objpos feedback XOR: FAIL: 1160 of 1484 checks
-mutant objpos feedback taps Q4,Q6: FAIL: 1039 of 1484 checks
-mutant objpos wrap does not clear: FAIL: 649 of 1484 checks
-mutant objpos ERR does not clear: FAIL: 16 of 1484 checks
-mutant objpos wrap at 38: FAIL: 661 of 1484 checks
-mutant objpos ERR clears without step: FAIL: 24 of 1484 checks
-mutant objpos res ignored: FAIL: 46 of 1484 checks
-mutant objpos rst ignored: FAIL: 288 of 1484 checks
-mutant objpos step ignored: FAIL: 1180 of 1484 checks
-mutant objpos start_main off: FAIL: 28 of 1484 checks
-mutant objpos start_main on c3: FAIL: 28 of 1484 checks
-mutant objpos c3 decode wrong: FAIL: 16 of 1484 checks
-mutant objpos c7 decode wrong: FAIL: 19 of 1484 checks
-mutant objpos c15 decode wrong: FAIL: 13 of 1484 checks
-mutant objpos 001 copy missing: FAIL: 3 of 1484 checks
-mutant objpos 010 enables +16: FAIL: 3 of 1484 checks
-mutant objpos 011 lacks +32: FAIL: 4 of 1484 checks
-mutant objpos 100 lacks +64: FAIL: 3 of 1484 checks
-mutant objpos 110 lacks +64: FAIL: 4 of 1484 checks
-mutant objpos 110 lacks +32: FAIL: 3 of 1484 checks
-mutant objpos 101 copies (+16): FAIL: 3 of 1484 checks
-mutant objpos 111 copies (+64): FAIL: 6 of 1484 checks
-mutant objpos 000 copies (+32): FAIL: 3 of 1484 checks
-mutant objpos ERR has start_copy: FAIL: 2 of 1484 checks
-mutant objpos counter steps every advance (ring /1): FAIL: 1187 of 1484 checks
-mutant objpos pulse+MOTCK carries 1 advance: FAIL: 5 of 1484 checks
-mutant objpos no 0 in the update after a pulse: FAIL: 3 of 1484 checks
-mutant objpos HBLANK pulse ignored: FAIL: 1 of 1484 checks
-mutant objpos HBLANK counts without pulse: FAIL: 7 of 1484 checks
-mutant objpos reset does not clear ring: FAIL: 4 of 1484 checks
-mutant objpos RES advance not lost (no hold): FAIL: 57 of 1484 checks
-mutant objpos hold released by HBLANK pulse: FAIL: 5 of 1484 checks
+mutant objpos feedback XOR: FAIL: 1166 of 1486 checks
+mutant objpos feedback taps Q4,Q6: FAIL: 1039 of 1486 checks
+mutant objpos wrap does not clear: FAIL: 649 of 1486 checks
+mutant objpos ERR does not clear: FAIL: 16 of 1486 checks
+mutant objpos wrap at 38: FAIL: 661 of 1486 checks
+mutant objpos ERR clears without step: FAIL: 24 of 1486 checks
+mutant objpos res ignored: FAIL: 46 of 1486 checks
+mutant objpos rst ignored: FAIL: 288 of 1486 checks
+mutant objpos step ignored: FAIL: 1185 of 1486 checks
+mutant objpos start_main off: FAIL: 28 of 1486 checks
+mutant objpos start_main on c3: FAIL: 28 of 1486 checks
+mutant objpos c3 decode wrong: FAIL: 16 of 1486 checks
+mutant objpos c7 decode wrong: FAIL: 19 of 1486 checks
+mutant objpos c15 decode wrong: FAIL: 13 of 1486 checks
+mutant objpos 001 copy missing: FAIL: 3 of 1486 checks
+mutant objpos 010 enables +16: FAIL: 3 of 1486 checks
+mutant objpos 011 lacks +32: FAIL: 4 of 1486 checks
+mutant objpos 100 lacks +64: FAIL: 3 of 1486 checks
+mutant objpos 110 lacks +64: FAIL: 4 of 1486 checks
+mutant objpos 110 lacks +32: FAIL: 3 of 1486 checks
+mutant objpos 101 copies (+16): FAIL: 3 of 1486 checks
+mutant objpos 111 copies (+64): FAIL: 6 of 1486 checks
+mutant objpos 000 copies (+32): FAIL: 3 of 1486 checks
+mutant objpos ERR has start_copy: FAIL: 2 of 1486 checks
+mutant objpos counter steps every advance (ring /1): FAIL: 1192 of 1486 checks
+mutant objpos pulse+MOTCK carries 1 advance: FAIL: 5 of 1486 checks
+mutant objpos no 0 in the update after a pulse: FAIL: 3 of 1486 checks
+mutant objpos HBLANK pulse ignored: FAIL: 8 of 1486 checks
+mutant objpos HBLANK counts without pulse: FAIL: 7 of 1486 checks
+mutant objpos reset does not clear ring: FAIL: 10 of 1486 checks
+mutant objpos RES advance not lost (no hold): FAIL: 52 of 1486 checks
+mutant objpos hold released by HBLANK pulse: FAIL: 2 of 1486 checks

@@ -147,6 +147,8 @@ module tb_objpos;
     // a RES in HBLANK resets the counter; HBLANK extra pulses after the window count as advances (spec 6.5 #266 "those pulses count").  6 pulses,
     // of which at most the 2 belonging to the window (s, s + 1) are lost: 4..6 advances = count 1 either way
     clear(); repeat (7) upd(1, 0, 0, 0); upd(0, 0, 1, 0); repeat (6) upd(0, 1, 0, 0); chk("G RES in HBLANK: later pulses count, 4-6 advances = count 1", seq[1], 0, 0);
+    clear(); repeat (7) upd(1, 0, 0, 0); upd(0, 0, 1, 0); repeat (3) upd(0, 0, 0, 0); repeat (4) upd(0, 1, 0, 0); chk("G RES in HBLANK, window passed, 4 pulses = count 1", seq[1], 0, 0);
+    clear(); repeat (2) upd(1, 0, 0, 0); upd(0, 0, 0, 1); repeat (3) upd(0, 0, 0, 0); repeat (4) upd(0, 1, 0, 0); chk("G rst, 3 idle, 4 pulses = count 1", seq[1], 0, 0);
 
     // I: RES and rst clear the ÷4 ring too (spec 6.5 landing: the first step after a RES is 4 advances away whatever the ring held before)
     for (int ph = 1; ph < 4; ph++) begin

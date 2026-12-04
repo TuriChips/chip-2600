@@ -16,7 +16,7 @@ module tia_objpos(input clk, rst, cc, motck, ec, res, lock_in, resmp, input [2:0
  wire clr = rst|res|(step&(w|e));
  always @(posedge clk) if (cc) begin
    if (rst|res) begin qr<=0; ring<=0; skip<=0; hold<=1; end
-   else if (hold) begin skip<=0; if (motck) hold<=0; end
+  else if (hold & motck) begin skip<=0; hold<=0; end
    else begin
      skip <= motck&ec&!skip; ring <= sum[1:0];
      if (clr) qr<=0; else if (step) qr<={qr[4:0], ~(qr[4]^qr[5])};

@@ -153,5 +153,5 @@ mutz "objpos HBLANK pulse ignored" "s/(motck|ec) ? 2'd1/motck ? 2'd1/"
 mutz "objpos HBLANK counts without pulse" "s/: 2'd0;\$/: 2'd0;/; s/(motck|ec) ? 2'd1 : 2'd0/1'b1 ? 2'd1 : 2'd0/"
 mutz "objpos reset does not clear ring" 's/qr<=0; ring<=0; skip<=0; hold<=1;/qr<=0; skip<=0; hold<=1;/'
 mutz "objpos RES advance not lost (no hold)" 's/skip<=0; hold<=1; end/skip<=0; hold<=0; end/'
-mutz "objpos hold released by HBLANK pulse" 's/if (motck) hold<=0;/if (motck|ec) hold<=0;/'
+mutz "objpos hold released by HBLANK pulse" 's/else if (hold \& motck)/else if (hold \& (motck|ec))/'
 rm -rf $M; exit $rc
