@@ -97,6 +97,7 @@ module tia_htime (
     reg       hsl, hd1, sec;         // HMOVE strobe latch, its D1 master (HPHI1), SEC (HPHI2); same cells as tia_hmove
     reg       l1t, q1b, m2, q2;      // Phi0 divider (spec 4.2 netlist)
     reg       phi0_d;
+    reg       vbl_d1, vbl_d2;        // VBLANK D1 delayed 2 ticks = 1 colour clock before it gates blk (spec 6.2, chip-2600#183)
     wire      rsyn_nx;               // the early RSYNC strobe starts in the next tick
 
     wire shs, rhs, rcb, rhb, lrhb, cnt, end_, err;
@@ -169,7 +170,9 @@ module tia_htime (
             hmv <= 1'b0;    wsl <= 1'b0;    hsl <= 1'b0;    hd1 <= 1'b0;    sec <= 1'b0;
             l1t <= 1'b0;    q1b <= 1'b0;    m2 <= 1'b0;     q2 <= 1'b0;
             phi0_d <= 1'b0;
+            vbl_d1 <= 1'b0; vbl_d2 <= 1'b0;
         end else begin
+            vbl_d1 <= vblank; vbl_d2 <= vbl_d1;
             clk_r <= clk_n;   p <= p_n;
             rsynl <= rsynl_n; node1 <= node1_n; node2 <= node2_n;
             if (t_phi1) begin
@@ -194,7 +197,7 @@ module tia_htime (
     assign hsync     = hs;
     assign cburst    = ~cb;
     assign syn       = hs | vsync;
-    assign blk       = ~hbn | vblank;
+    assign blk       = ~hbn | vbl_d2;
     assign rdy       = ~wsl;
     assign aphi1     = ap1;
     assign aphi2     = ap2;
