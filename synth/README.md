@@ -39,16 +39,18 @@ Notes:
 
 ## Layout of the a2600 board (OpenROAD, sky130, `synth/layout.sh`)
 
-Flow as chip-z80 (Yosys map, OpenROAD floorplan, place, CTS, global and detail route, KLayout render), clock 139.7 ns = the spec's model clock (2 x 3.58 MHz, spec §4.1/D2). Run with `heavy synth/layout.sh`, about 25 min. Logs: `logs/layout.openroad.log`, `logs/layout.route_drc.rpt`, `logs/layout.stat.txt`; picture `layout/layout.png` (DEF and GDS are regenerated, not committed, 25 MB). Three fixes were needed against the Z80 script: constants mapped to `conb` cells (`hilomap`), port-to-port aliases buffered (`insbuf`), and probe cells removed from the library (`filter_lib.py`: the old regex `probe_` missed `probec_p_8`, which the resizer used as a buffer and which made global route stop with "initial #node != #rpin").
+Flow as chip-z80 (Yosys map, OpenROAD floorplan, place, CTS, global and detail route, KLayout render), clock 139.7 ns = the spec's model clock (2 x 3.58 MHz, spec §4.1/D2). Run with `heavy synth/layout.sh`, about 25 min. Layout run on main c21a1a1 (RTL as of that commit; later RTL changes #279, #308, #319, #321 are not in this run, so the next layout run should be on current main). Logs: `logs/layout.openroad.log`, `logs/layout.yosys.log.gz` (gzipped), `logs/layout.route_drc.rpt`, `logs/layout.stat.txt`; picture `layout/layout.png` (DEF and GDS are regenerated, not committed, 25 MB). Three fixes were needed against the Z80 script: constants mapped to `conb` cells (`hilomap`), port-to-port aliases buffered (`insbuf`), and probe cells removed from the library (`filter_lib.py`: the old regex `probe_` missed `probec_p_8`, which the resizer used as a buffer and which made global route stop with "initial #node != #rpin").
 
 | Quantity | Value | Source |
 |----------|-------|--------|
-| Die | 611 x 611 µm, core utilisation target 25 %, 33 % reached | `logs/layout.openroad.log` (== die/core, == design area) |
+| Die | 634 x 634 µm, core utilisation target 25 %, 34 % reached | `logs/layout.openroad.log` (== die/core, == design area) |
 | Design area after layout (incl. tap cells, clock tree, buffers) | 130808 µm² (128860 before hold repair, +1948 µm² for 128 hold buffers; the earlier 119267 was a run on older RTL, without repair) | same |
 | Detail route DRC violations | 0 | `logs/layout.route_drc.rpt`, DRT-0199 |
 | Worst setup slack (propagated clock, post-route parasitics, 139.7 ns) | +123.650 ns (worst path: flop to output `d[7]`, 16.05 ns arrival) | `== worst setup slack` |
 | Worst register-to-register path | 16.363 ns arrival, slack +124.488 ns (endpoint `_21464_/D`) | `== register-to-register worst path` |
-| **Worst hold slack** | **+0.147 ns (MET)**; −0.949 ns before repair, +0.103 ns after repair (placement parasitics) | `== worst hold slack` |
+| **Worst hold slack** | **+0.147 ns (MET at tt corner, global-route RC estimate)**; −0.949 ns before repair, +0.103 ns after repair (placement parasitics) | `== worst hold slack` |
 | Clock skew | 0.06 ns | `== clock skew` |
 
 **Result: setup and hold both close at the spec's clock (139.7 ns), 0 route DRC violations.** `flow.tcl` now runs `repair_timing -hold -slack_margin 0.1 -max_buffer_percent 100` after CTS (the pinned OpenROAD build, 2022, has no `-hold_margin`): 331 endpoints violated hold (worst −0.949 ns), 128 hold buffers were inserted (+1948 µm², +1.5 % area), and hold slack after route is +0.147 ns. Log: `logs/layout.openroad.log` (`== hold before repair`, `== hold after repair`, `== worst hold slack`). Speed: the worst path is 16.05 ns flop-to-output at this run, so the implied limit is about 62 MHz (period ≈ 16 ns). That is indicative only: it was not re-run at a tighter period, where the resizer and hold repair would change the numbers. The spec needs 7.16 MHz (139.7 ns), which closes with +123.650 ns of setup slack. The 16 ns layout path against 54.8 ns in the synthesis-only run is because the runs use different ABC targets (100 vs 139.7 ns) and the resizer upsizes cells.
+
+**Not done (layout):** hold and setup are timed at the `tt_025C_1v80` corner only, with parasitics from `estimate_parasitics -global_routing`, not an extraction of the detail-routed wires. No ss/ff corners and no RCX were run; an ff corner would usually lose hold margin. Setup has 123 ns of margin, so this matters only for the hold claim.
