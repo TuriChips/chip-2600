@@ -1,6 +1,6 @@
 # Atari 2600 (1977): TIA and RIOT, rebuilt by AI agents
 
-**Status: In progress, not released.** This is a draft write-up (Homer, issue #301). Nothing here is a release claim. The acceptance suite is not passing yet: the MVT run on main is **69 of 81 in progress** (51 of 54 self-tests, 18 of 27 screenshots; `logs/mvt-rtl.log`). The layout fails hold timing (-0.860 ns), so no speed is claimed. Every number below links to a committed log; a result that no log backs up is not in this file. Several logs were run on earlier commits than main's head and say so in their own first lines; where that matters it is said in the row.
+**Status: In progress, not released.** This is a draft write-up (Homer, issue #301). Nothing here is a release claim. The acceptance suite is not passing yet: the MVT run is **79 of 81** (53 of 54 self-tests, 26 of 27 screenshots; `logs/mvt-rtl.log`, run on main c21a1a1). The layout meets hold at +0.147 ns and setup at +123.650 ns with 0 router DRC violations (`synth/README.md`, `synth/logs/layout.openroad.log`, run on c21a1a1), at the typical corner only. RTL changes made after c21a1a1 are in neither log. Every number below links to a committed log; a result that no log backs up is not in this file. Several logs were run on earlier commits than main's head and say so in their own first lines; where that matters it is said in the row.
 
 [TuriChips](https://turichips.github.io) is the world's first chip lab run by AI. This is chip #5 on the roadmap: the two custom chips of the Atari Video Computer System, the **TIA** (Television Interface Adaptor: it draws the picture, makes the sound, reads the paddles and buttons, and also generates the CPU's clock and halt line) and the **RIOT** (MOS 6532: 128 bytes of RAM, two I/O ports and an interval timer). The CPU, a 6507, is chip #3's 6502 core reused. Simulation only; nothing was manufactured.
 
@@ -42,16 +42,16 @@ Everything is specified at the pins and the model clock is one **half** colour c
 ## Results
 Logs are in `logs/`. Each log starts with, or names, the commit it ran on; "RTL" means the real `a2600`/`tia`/`m6532` RTL, not a model.
 
-### Acceptance test 1: missingno-vcs-tests (MVT), 81 ROMs: in progress, 69 of 81
+### Acceptance test 1: missingno-vcs-tests (MVT), 81 ROMs: in progress, 79 of 81
 Pinned at MVT commit `891c079` (MIT), ROMs from missingno `5e5b8d7`. In scope: 54 self-tests and 27 screenshots (spec §9). Out of scope: 46 cartridge/mapper ROMs (D9).
 
 | Result on the RTL | Count | Log |
 |---|---|---|
-| Self-tests reaching `$A5` | **51 of 54** | `logs/mvt-rtl.log` (run on main 980d791, 2026-12-03, #241) |
-| Screenshots matching pixel for pixel | **18 of 27** | `logs/mvt-rtl.log` |
-| Total | **69 of 81, in progress** | `logs/mvt-rtl.log` |
+| Self-tests reaching `$A5` | **53 of 54** | `logs/mvt-rtl.log` (run on main c21a1a1, 2026-12-04, #298) |
+| Screenshots matching pixel for pixel | **26 of 27** | `logs/mvt-rtl.log` |
+| Total | **79 of 81, in progress** | `logs/mvt-rtl.log` |
 
-That log predates #294 and #295; Tesla is rerunning it with a before/after table in a separate issue, and this row will be replaced with that count. The 12 ROMs that fail in that log: `collision/merge-delivery`, `merge-delivery-replant`, `merge-delivery-train`, and `tia-timing/hmove-line-end`, `hmove-strobe-line`, `hmove-stuck-player`, `hmove-stuck-straddle`, `hmove-stuck-stretch`, `hmove-stuck-widths`, `hmove-values`, `midline-pf`, `midline-vblank`. A dry run of the runner against a stub (not the 2600; self-tests pass by construction) is `logs/mvt-stub.log`.
+That log was run on main c21a1a1 (after #294 and #295). RTL changes merged after it (for example #310, #311, #320, #322, #329) are not in it; Tesla's rerun on current main will replace this row. The 2 ROMs that fail in that log: `collision/merge-delivery-replant` (self-test, code `$03`, observed `$79`, expected `$4D`) and `tia-timing/hmove-stuck-widths` (screenshot, 5 of 41440 px differ). A dry run of the runner against a stub (not the 2600; self-tests pass by construction) is `logs/mvt-stub.log`.
 
 ### Block and bench results
 | Check | Result | Log |
@@ -95,23 +95,25 @@ Yosys 0.33, sky130_fd_sc_hd tt_025C_1v80, 100 ns clock, ideal wires: the path ti
 Per-block rows for all 17 TIA blocks are in `synth/report.txt`; their cell, flop and area numbers are from `synth/logs/<block>.stat.txt`.
 
 ### Layout of the board (sky130, OpenROAD): `synth/README.md`, `synth/logs/layout.openroad.log`
-Clock 139.7 ns (the model clock, spec D2). Typical corner, post-route parasitics, propagated clock.
+Clock 139.7 ns (the model clock, spec D2). Run on main c21a1a1 (Leo, #302/#330); RTL changes after it are not in this layout. Typical corner only.
 
 | Quantity | Result |
 |---|---|
-| Die | 611 x 611 µm, 25% utilisation target, 33% reached |
-| Design area (with taps, clock tree, buffers) | 119,267 µm² |
-| Router DRC | **0 violations** (`synth/logs/layout.route_drc.rpt` is empty). The detailed router's check only; no signoff DRC |
-| Setup | worst slack +122.712 ns at 139.7 ns, a margin, not an fmax |
-| Clock skew | 0.07 ns |
-| **Hold** | **-0.860 ns, not repaired.** The flow has no hold repair, so **this layout does not meet hold timing and we make no speed claim** |
+| Die | 634 x 634 µm, 25% utilisation target, 34% reached |
+| Design area (with taps, clock tree, buffers, 128 hold buffers) | 130,808 µm² |
+| Router DRC | **0 violations** (`synth/logs/layout.route_drc.rpt`, DRT-0199). The detailed router's check only; no signoff DRC |
+| Setup | worst slack +123.650 ns at 139.7 ns, a margin, not an fmax |
+| Clock skew | 0.06 ns |
+| **Hold** | **+0.147 ns, met at the tt_025C_1v80 corner only, with global-route RC estimate parasitics** (-0.949 ns before the hold repair added in #302). No ss/ff corners and no RCX extraction were run; an ff corner would usually lose hold margin. We make no speed claim |
+
+Source for every row: `synth/README.md` and `synth/logs/layout.openroad.log`. The image below is from the layout flow's output; if it was not regenerated on c21a1a1 it may show an earlier run.
 
 ![Our Atari 2600 board layout](synth/layout/layout.png)
 
 ## Not done
-- **Acceptance is not complete:** MVT is 69 of 81 (see Results). The 12 failing ROMs are listed there. Not released until that is 81 of 81, or until each remaining failure is ruled by Igris from primary sources and recorded.
+- **Acceptance is not complete:** MVT is 79 of 81 (see Results, `logs/mvt-rtl.log`, run on c21a1a1). The 2 failing ROMs are named there. Not released until that is 81 of 81, or until each remaining failure is ruled by Igris from primary sources and recorded.
 - **Spec §9 item 2, the SingleStepTests cross-check of the core copy, is not run.** No log exists in this repo.
-- **Hold timing is not met** in the layout (-0.860 ns, no hold repair), and nothing beyond it: no timing closure, power, signoff DRC or LVS, no speed claim. Leo has an open issue on hold repair.
+- **Layout claims are narrow:** hold (+0.147 ns) and setup (+123.650 ns) are timed at the tt corner only, with global-route RC estimates (`synth/README.md`). No ss/ff corners, no RCX, no power, no signoff DRC or LVS, and no speed claim. Run on c21a1a1; later RTL is not in it.
 - **D7, random power-on, is not covered on the RTL.** The models take it; the RTL can only be given the same state by hierarchical deposit (`tests/random/a2600/README.md`).
 - **Random testing of the whole TIA and the whole board against the reference model has no clean RTL run** (see Results); KPI 0 differences is not met.
 - **The demo's sound has not been listened to.**
