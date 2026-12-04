@@ -1,0 +1,2 @@
+PASS tb_objpos (1472 checks)
+tb/tia/tb_objpos.sv:152: $finish called at 483886000 (1ps)
