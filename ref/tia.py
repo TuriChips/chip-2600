@@ -264,11 +264,14 @@ class Tia:
             else:
                 size = (r['nusiz%d' % (i - 2)] >> 4) & 3 if i < 4 else (r['ctrlpf'] >> 4) & 3
                 en = (r['enam%d' % (i - 2)] and not r['resmp%d' % (i - 2)]) if i < 4 else (r['enabl_old'] if r['vdelbl'] else r['enabl'])
-                bit = 0
+                bit = 0; passed = 0
                 for j in range(max(adv, 1)):
                     st = fl[j][0] if j < adv else False
                     stp = 1 if j < adv else 0
+                    if j > 0 and i < 4:                     # spec 6.5 Missiles (#261): the ring state passed on the way to the last advance
+                        passed |= self.mg[i - 2].w2_lit(size, int(bool(en)))
                     bit = self.mg[i - 2].step(0, stp, st, size, int(bool(en)))
+                bit |= passed
                 gfx[name] = bit
         self.lock = list(newlock)
         # collisions (VBLANK D1 gates only)

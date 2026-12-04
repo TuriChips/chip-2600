@@ -1,0 +1,7 @@
+tia-timing/hmove-stuck-widths: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-live-seam: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-live-reach: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-late: lines ours=259 ref=259 mismatches=0 
+tia-timing/hmove-stuck-grid: lines ours=259 ref=259 mismatches=0 
+collision/latency-swallow: model $80 = $A5 (PASS)
+tia-timing/hmove-stuck-stretch: 69 mismatches, same before and after this change (and in logs/mvt-rtl.log): not this rule

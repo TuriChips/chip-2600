@@ -22,7 +22,7 @@ The TIA model is not started: it waits for the §4.2 RSYNC/Φ2 check on turichip
 registered-strobe assumption are in the file header. The rest of the TIA model still waits on §4.2.
 
 `tia_mbgfx.py` (chip-2600#53): missile / ball graphics run, `step(rst, step, start, size, en)`: a run of 1/2/4/8 colour clocks
-(`size` 00..11), `start` wins over `step` and restarts, `gfx = drawing & en`. Harness retired (chip-2600#172); covered by whole-TIA compare `tests/random/a2600/run_tia.py` and `tests/tia`.
+(`size` 00..11), `start` wins over `step` and restarts, `gfx = drawing & en`. Harness retired (chip-2600#172); covered by whole-TIA compare `tests/random/a2600/run_tia.py` and `tests/tia`. `w2_lit(size, en)` (chip-2600#273, spec 6.5 Missiles): missile only, the width-2 term on the step a double advance passes; `ref/tia.py` ORs it in. Checked against hardware with `tests/random/run_mvt_model.py` (log `logs/mvt_model_273.log`).
 
 `tia_objpos.py` (chip-2600#63): one object position counter, `step(rst, step, res, nusiz)` -> `(q, start_main, start_copy)`. LFSR rule §4.1, wrap/ERR -> 0, copy decodes gated by the §6.5 NUSIZ table. Harness retired (chip-2600#172); covered by `tests/random/run_tia_objclk.py` and `tests/tia`.
 
