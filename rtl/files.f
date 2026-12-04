@@ -16,6 +16,7 @@ rtl/control/tia_htime.v
 rtl/datapath/tia_hmove.v
 rtl/control/tia_regs.v
 rtl/datapath/tia_pf.v
+rtl/datapath/tia_pfsamp.v
 rtl/control/tia_cx.v
 rtl/control/tia_inpt.v
 rtl/control/tia_rd.v

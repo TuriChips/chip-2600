@@ -202,9 +202,15 @@ module tia (
         end
     end
 
+    // Each cell takes PF0-PF2 in the last tick of the HPhi1 two colour clocks before it (spec 6.4, chip-2600#263).
+    wire [3:0] pfs0;
+    wire [7:0] pfs1, pfs2;
+    tia_pfsamp u_pfs (.clk(clk), .rst(rst), .smp(hphi1 & ~ccstep), .step(hp2_pre),
+                      .pf0_i(pf0), .pf1_i(pf1), .pf2_i(pf2), .pf0_o(pfs0), .pf1_o(pfs1), .pf2_o(pfs2));
+
     wire pf_bit;
     tia_pf u_pf (.clk(clk), .rst(rst), .step(hp2_pre), .start(pf_start_l | pf_start_r), .right(right),
-                 .pf_ref(ctrlpf[0]), .pf0(pf0), .pf1(pf1), .pf2(pf2), .pf(pf_bit));
+                 .pf_ref(ctrlpf[0]), .pf0(pfs0), .pf1(pfs1), .pf2(pfs2), .pf(pf_bit));
 
     // ---------------- collisions, inputs, read mux ----------------
     wire [14:0] cx;
