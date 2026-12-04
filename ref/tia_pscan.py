@@ -10,8 +10,8 @@ Per colour clock the scan is offered `adv` advances (0, 1 or 2). The cell rules:
   * 1x (width 1), spec 6.5 (#262): bit 0 already drawn (p = 0): taken. NEVER skips bit 0: if the first advance of this very clock started the
     scan (bit 0 not yet drawn) the second is CONSUMED (not taken). Counting (p >= 1): taken ONLY at p = 3 (enters bit 5), else refused.
   * 2x/4x, p = the bit index BEFORE this clock's advances, sub = its clock within the bit: taken only at sub = 0 and p = 1, or p >= 3 with EVEN p
-    (4, 6); p = 0 and 2 refused. [check: p = 7 ends either way; 2x/4x where the clock's first advance fires a pending start reads the previous
-    scan's p (stale), unruled in #267 - tests/random/run_tia_pscan.py prints it]
+    (4, 6); p = 0 and 2 refused. [check: p = 7 ends either way]. If this clock's first advance started the scan (a pending
+    delayed start fires, or a restart over a running scan) the cell is (0,0) and the second advance is not taken (spec 6.5, #267; #283).
   * A second advance NOT taken (consumed or refused) is taken in n+1 instead (chip-2600#136): the scan gets 1 in n and 1 in n+1 (plain
     ticks) and the copy draws exactly as with no pulse. `defer` carries it. Only a TAKEN second advance leaves the scan 0 in n+1.
   * a second advance while the scan is idle does nothing and is not deferred.
@@ -53,7 +53,7 @@ class PlayerScan:
 
     def _second_taken(self, began):
         """spec 6.5 Players merge rule (#262). p = the scan's bit index BEFORE this clock's advances (self.pre)."""
-        idx, sub = self.pre
+        idx, sub = (0, 0) if began else self.pre   # this clock's first advance started the scan: cell (0,0) (#267)
         if width(self.nusiz) == 1:
             if began and self.idx == 0:
                 return False            # consumed: never skips bit 0
@@ -63,7 +63,6 @@ class PlayerScan:
         if idx < 3:
             return idx == 1
         return idx % 2 == 0             # from p = 3 only even p
-        # [check] if this clock's first advance fired a pending delayed start, pre is the previous scan's leftover (see #268)
 
     def step(self, rst, adv, stA, stB, nusiz, grp_new, grp_old, vdel, refp):
         self.nusiz = nusiz
