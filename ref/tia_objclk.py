@@ -53,11 +53,16 @@ class ObjClock:
         a = self.advances(hblank, ec)
         self.events = []
         self.res_adv = a        # what a strobe's clock took away from the counter (the scan keeps this one, spec 6.5 'RES vs what is already in flight')
+        pres = getattr(self, '_pres', 0); self._pres = int(bool(res and not rst))
         if rst or res:
             self.ring = 0; self.adv_total = 0
             if rst: self.skip = 0
             q, m, c = self.pos.step(rst, 0, res, nusiz)
-            return 0, self.ring, q, m, c, 0
+            if not (res and not rst and pres and a == 2 and not hblank):
+                return 0, self.ring, q, m, c, 0
+            # spec 6.5 'RES vs an advance' (#312): a pair merged in s+1 -- its 2nd advance belongs to s+2, the counter takes it
+            a = 1
+            self.res_adv = 1
         q = m = c = None
         for _ in range(a):
             _, pm, pc = self.pos.outputs(nusiz)
