@@ -125,7 +125,8 @@ module tb_htime;
       chk($sformatf("%s rel %0d phi0", tag, rel),   r_o[t][B_P0],  (rel % 6) >= 3);
       if (rel >= skH) chk($sformatf("%s rel %0d syn", tag, rel),    r_o[t][B_SYN], e_hs | r_vs[t]);
       else chk($sformatf("%s rel %0d syn = hsync | vsync", tag, rel), r_o[t][B_SYN], r_o[t][B_HS] | r_vs[t]);
-      chk($sformatf("%s rel %0d blk", tag, rel),    r_o[t][B_BLK], e_hb | r_vb[t]);
+      // spec 6.2 (#183): VBLANK D1 reaches blk 2 ticks (1 colour clock) after the register changes. r_vb[T] is the input in force at edge T (the register changed after edge T-1), blk is sampled after edge T, so 2 ticks of delay show as r_vb[t-1] (0 delay would be r_vb[t]).
+      chk($sformatf("%s rel %0d blk", tag, rel),    r_o[t][B_BLK], e_hb | ((t >= 1) && r_vb[t-1]));
     end
   endtask
 
