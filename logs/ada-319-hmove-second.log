@@ -1,0 +1,1 @@
+dut=rtl hphi=clk seeds=200 seed0=1 clks/seed=6000 total_clks=1200000 strobes=25240 hm_rewrites=39124 ec_clk_highs=626825 oracle_fails=0 seeds_with_diffs=0 diffs=0 (second HMOVE allowed: [check], reported only)
