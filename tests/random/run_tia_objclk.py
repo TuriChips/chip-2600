@@ -68,7 +68,9 @@ def check_random(Cls, seeds, rng_seed=1):
         for i in range(len(hb)):
             if i == 0 or res[i]:
                 tot = 0; a_exp = 0
-                if i and res[i]: pass
+                # spec 6.5 'RES vs an advance' (#312/#314): in the 2nd clock of a RES window a visible merged pair (2 advances) loses only its
+                # first advance: the second belongs to s+2, the counter takes it
+                if i and res[i] and res[i - 1] and not hb[i] and adv[i] == 2: tot = a_exp = 1
             else:
                 a_exp = adv[i]
                 tot += a_exp

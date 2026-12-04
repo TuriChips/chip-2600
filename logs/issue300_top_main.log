@@ -1,0 +1,116 @@
+calibration: blk first falls 131 ticks after rst, origin -5 ticks after rst, scenes start 907 ticks after rst
+CS done: fails=0 checks=49
+C2/C4 done: fails=0 checks=314
+C3 done: fails=0 checks=374
+DOE done: fails=0 checks=378
+C6 done: fails=0 checks=382
+PER done: fails=0 checks=441
+T6M single-pulse scenes: 76  fails=0 checks=593
+T6M 15-pulse scenes: 156  fails=0 checks=905
+T6P scenes: 242  fails=0 checks=1353
+T6R scenes: 30  fails=0 checks=1413
+FAIL: T5R P HBL none line 1 (a=30 b=101) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 4 5 6 7 8 9 10 19 20 21 22 23 24 25 26 
+   exp 19 20 21 22 23 24 25 26 
+FAIL: T5R P HBL none line 1 (a=30 b=141) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 4 5 6 7 8 9 10 19 20 21 22 23 24 25 26 
+   exp 19 20 21 22 23 24 25 26 
+FAIL: T5R P HBL none line 1 (a=30 b=181) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 4 5 6 7 8 9 10 19 20 21 22 23 24 25 26 
+   exp 19 20 21 22 23 24 25 26 
+FAIL: T5R P HBL none line 1 (a=30 b=211) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 4 5 6 7 8 9 10 19 20 21 22 23 24 25 26 
+   exp 19 20 21 22 23 24 25 26 
+FAIL: T5R P HBL none line 1 (a=40 b=101) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 4 5 6 7 8 9 10 19 20 21 22 23 24 25 26 
+   exp 19 20 21 22 23 24 25 26 
+FAIL: T5R P HBL none line 1 (a=40 b=141) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 4 5 6 7 8 9 10 19 20 21 22 23 24 25 26 
+   exp 19 20 21 22 23 24 25 26 
+FAIL: T5R P HBL none line 1 (a=40 b=181) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 4 5 6 7 8 9 10 19 20 21 22 23 24 25 26 
+   exp 19 20 21 22 23 24 25 26 
+FAIL: T5R P HBL none line 1 (a=40 b=211) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 4 5 6 7 8 9 10 19 20 21 22 23 24 25 26 
+   exp 19 20 21 22 23 24 25 26 
+FAIL: T5R P HBL none line 1 (a=55 b=101) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 4 5 6 7 8 9 10 19 20 21 22 23 24 25 26 
+   exp 19 20 21 22 23 24 25 26 
+FAIL: T5R P HBL none line 1 (a=55 b=141) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 4 5 6 7 8 9 10 19 20 21 22 23 24 25 26 
+   exp 19 20 21 22 23 24 25 26 
+FAIL: T5R P HBL none line 1 (a=55 b=181) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 4 5 6 7 8 9 10 19 20 21 22 23 24 25 26 
+   exp 19 20 21 22 23 24 25 26 
+FAIL: T5R P HBL none line 1 (a=55 b=211) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 4 5 6 7 8 9 10 19 20 21 22 23 24 25 26 
+   exp 19 20 21 22 23 24 25 26 
+FAIL: T5R P HBL none line 1 (a=70 b=101) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 4 5 6 7 8 9 10 19 20 21 22 23 24 25 26 
+   exp 19 20 21 22 23 24 25 26 
+FAIL: T5R P HBL none line 1 (a=70 b=141) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 4 5 6 7 8 9 10 19 20 21 22 23 24 25 26 
+   exp 19 20 21 22 23 24 25 26 
+FAIL: T5R P HBL none line 1 (a=70 b=181) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 4 5 6 7 8 9 10 19 20 21 22 23 24 25 26 
+   exp 19 20 21 22 23 24 25 26 
+FAIL: T5R P HBL none line 1 (a=70 b=211) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 4 5 6 7 8 9 10 19 20 21 22 23 24 25 26 
+   exp 19 20 21 22 23 24 25 26 
+FAIL: T5R M HBL none line 1 (a=30 b=101) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 18 
+   exp 18 
+FAIL: T5R M HBL none line 1 (a=30 b=141) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 18 
+   exp 18 
+FAIL: T5R M HBL none line 1 (a=30 b=181) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 18 
+   exp 18 
+FAIL: T5R M HBL none line 1 (a=30 b=211) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 18 
+   exp 18 
+FAIL: T5R M HBL none line 1 (a=40 b=101) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 18 
+   exp 18 
+FAIL: T5R M HBL none line 1 (a=40 b=141) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 18 
+   exp 18 
+FAIL: T5R M HBL none line 1 (a=40 b=181) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 18 
+   exp 18 
+FAIL: T5R M HBL none line 1 (a=40 b=211) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 18 
+   exp 18 
+FAIL: T5R M HBL none line 1 (a=55 b=101) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 18 
+   exp 18 
+FAIL: T5R M HBL none line 1 (a=55 b=141) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 18 
+   exp 18 
+FAIL: T5R M HBL none line 1 (a=55 b=181) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 18 
+   exp 18 
+FAIL: T5R M HBL none line 1 (a=55 b=211) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 18 
+   exp 18 
+FAIL: T5R M HBL none line 1 (a=70 b=101) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 18 
+   exp 18 
+FAIL: T5R M HBL none line 1 (a=70 b=141) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 18 
+   exp 18 
+FAIL: T5R M HBL none line 1 (a=70 b=181) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 18 
+   exp 18 
+FAIL: T5R M HBL none line 1 (a=70 b=211) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 18 
+   exp 18 
+T5R (1) HBLANK RES with nothing in flight: scenes 32  fails=32 checks=1509
+T5R (2) HBLANK RES over a start in flight: scenes 96  fails=32 checks=1797
+FAIL: T5R P s+1 kept line 0 (a=33 b=0) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 3 19 39 55 71 
+   exp 3 19 35 55 71 
+T5R (3) player start due at s + 1 / s + 2: checks 5  fails=33 checks=1802
+checks: 1802  failures: 33
+FAIL: 33 of 1802 checks
+tb/tia/tb_top.sv:575: $finish called at 17146835500 (1ps)

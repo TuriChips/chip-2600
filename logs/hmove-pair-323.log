@@ -1,0 +1,19 @@
+# #323 evidence (2026-12-04)
+## run_hmove_pair.py --hm 70, main (post-#322)
+HMM1=70 single c=0..75 ............................................................................
+        pair   c=0..74 ...........................................................................
+failing (c, HM) cases: 0
+## same, RTL of 5173179^ (pre-#322): fails at c = 73
+HMM1=70 single c=0..75 ............................................................................
+        pair   c=0..74 .........................................................................X.
+failing (c, HM) cases: 1
+## run_tia_htime.py rtl 20 seeds, no --waive
+directed cases=302 (HMOVE and WSYNC, c = 0..75, and HMOVE chains of 2 and 4) failures=0 diffs_vs_ref=0
+dut=rtl seeds=20 seed0=1 halves/seed=12000 total_halves=240000 strobe=3 overlap=False writes wsync/rsync/hmove=5572/617/3986 vsync+vblank_toggles=23370 SHB_rises=896 structural_fails=0 seeds_with_diffs=0 diffs=0 by_signal={}
+## --hmove-gap 0, pre-#322 RTL
+seed 17: 32 diffs; first at half 10194 on hmove_lat: ref=(0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1) dut=(0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0); stim=[0, 1, 0, 0, 0, 1]
+seed 20: 12 diffs; first at half 7850 on hmove_lat: ref=(0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1) dut=(0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0); stim=[0, 0, 0, 0, 0, 0]
+dut=rtl seeds=20 seed0=1 halves/seed=12000 total_halves=240000 strobe=3 overlap=False writes wsync/rsync/hmove=5572/617/5680 vsync+vblank_toggles=23370 SHB_rises=896 structural_fails=0 seeds_with_diffs=3 diffs=76 by_signal={'hmove_lat': 76}
+## --hmove-gap 0, main
+directed cases=302 (HMOVE and WSYNC, c = 0..75, and HMOVE chains of 2 and 4) failures=0 diffs_vs_ref=0
+dut=rtl seeds=20 seed0=1 halves/seed=12000 total_halves=240000 strobe=3 overlap=False writes wsync/rsync/hmove=5572/617/5680 vsync+vblank_toggles=23370 SHB_rises=896 structural_fails=0 seeds_with_diffs=0 diffs=0 by_signal={}

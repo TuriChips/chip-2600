@@ -72,7 +72,7 @@ module tia_hmove (
                 l <= ~(nor2 | md);
             end
             if (hphi1) begin
-                d1   <= sl | hmove_s;
+                d1   <= (sl | hmove_s) & ~sec_n;   // SEC holds the set side at 0: a strobe inside its step never reaches D1 (6.6, #315)
                 qm   <= nxt;
                 nor2 <= ~(l | {5{x}});
                 md   <= m;

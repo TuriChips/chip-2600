@@ -16,44 +16,47 @@ sys.path.insert(0, os.path.join(ROOT, "ref"))
 import tia_objclk as K, tia_pscan as S
 
 
-def stim_line(grp, nusiz, n0, ecs, n=228, hb_end=68, refp=0, on_second=False, vdel=0, grp_old=None):
+def stim_line(grp, nusiz, n0, ecs, n=228, hb_end=68, refp=0, on_second=False, vdel=0, grp_old=None, restarts=()):
     """[(adv, stA, stB)] per visible clock from ObjClock; the start fires at n0 on the first advance (or the second when on_second and adv = 2)."""
     oc = K.ObjClock(); rows = []
     for c in range(n):
         a = oc.advances(int(c < hb_end), int(c in ecs))
         if c < hb_end: continue
-        sA = int(c == n0 and a >= 1 and not (on_second and a == 2)); sB = int(c == n0 and a == 2 and on_second)
+        sA = int((c == n0 or c in restarts) and a >= 1 and not (on_second and a == 2 and c == n0)); sB = int(c == n0 and a == 2 and on_second)
         rows.append((a, sA, sB))
     return rows
 
 
-def drive(grp, nusiz, n0, ecs, n=228, hb_end=68, mode_a=False, refp=0, cls=S.PlayerScan, on_second=False, vdel=0, grp_old=None):
+def drive(grp, nusiz, n0, ecs, n=228, hb_end=68, mode_a=False, refp=0, cls=S.PlayerScan, on_second=False, vdel=0, grp_old=None, restarts=()):
     """one line: ObjClock gives advances, start fires at n0 on the first advance. -> list of bit per clock, taken log."""
     sc = cls(mode_a=mode_a); out = [0] * hb_end
     go = grp if grp_old is None else grp_old
-    for a, sA, sB in stim_line(grp, nusiz, n0, ecs, n, hb_end, refp, on_second):
+    for a, sA, sB in stim_line(grp, nusiz, n0, ecs, n, hb_end, refp, on_second, restarts=restarts):
         out.append(sc.step(0, a, sA, sB, nusiz, grp, go, vdel, refp))
     return out, sc.taken_log
 
 
 def oracle_1x(grp, n0, ecs, n=228, hb_end=68):
-    """closed form: advances to the scan per clock, 1x. start at n0 (bit 0 shows at n0). Pulse p (visible): 2 in p, 0 in p+1,
-    except p == n0 (consumed: bit 0 is not skipped; the second advance is a plain tick in p+1, so the copy draws as with no pulse)."""
+    """closed form, 1x. start at n0 (bit 0 shows at n0). A visible pulse p gives the ring 2 in p, 0 in p+1 (a pulse in the 0 clock is lost).
+    The scan takes the second advance only when its bit index before the clock is 0 (first bit already drawn) or 3 (spec 6.5 Players, #262:
+    counting takes only at p = 3); at p == n0 it is consumed; else refused. Not taken = deferred to p+1 = exactly the plain ticks (the copy draws
+    as with no pulse); taken = 2 in p, 0 in p+1 (state(x_e) never drawn)."""
     adv = [0] * n
     for c in range(hb_end, n): adv[c] = 1
-    last = -9
+    last = -9; pulses = set()
     for p in sorted(ecs):
         if p == last + 1: last = -9; continue    # n+1 after a visible pulse delivers 0 whatever pulse falls there (ObjClock); the skip clears
         if p < hb_end or p + 1 >= n: continue
         last = p
-        if p < n0: continue                  # scan idle: the ring takes it, the scan ignores it
-        if p == n0: continue                 # consumed -> deferred -> exactly one tick each in p, p+1: plain
-        if adv[p] == 0: continue             # p is itself the 0 after an earlier pulse
-        adv[p] = 2; adv[p + 1] = 0
-    idx = -1; out = []
+        pulses.add(p)
+    idx = -1; out = []; zero_next = False
     for c in range(n):
+        a = 0 if zero_next else adv[c]; zero_next = False
         if c == n0: idx = 0
-        elif idx >= 0 and c > n0: idx += adv[c]
+        elif idx >= 0 and c > n0:
+            if c in pulses and a == 1 and idx in (0, 3):
+                a = 2; zero_next = True
+            idx += a
         out.append((grp >> (7 - idx)) & 1 if 0 <= idx <= 7 else 0)
     return out
 
@@ -111,7 +114,44 @@ def cells():
     return errs
 
 
-MUTANTS = ["reading_A", "defer_taken_too", "consumed_taken"]
+def rule_cells(cls=S.PlayerScan):
+    """spec 6.5 Players merge rule (#262), a table written here: a lone pulse at every clock of the scan; p, sub = the scan's state before that
+    clock (read off a no-pulse run). 1x: taken at p = 0 (bit 0 already drawn) and p = 3 only (p = 7 ends either way: skipped). 2x/4x: sub = 0 only,
+    taken at p = 1, then even p >= 3 (4, 6)."""
+    errs = []
+    for nus, w in ((0, 1), (5, 2), (7, 4)):
+        sc = S.PlayerScan(); pres = {}
+        for c in range(68, 228):
+            sc.step(0, 1, int(c == 100), 0, nus, 0xAA, 0xAA, 0, 0) if True else None
+            pres[c + 1] = (sc.idx, sc.sub) if sc.active else None
+        for c in range(102, 100 + 8 * w + 3):
+            pre = pres.get(c)
+            if pre is None or pre[0] == 7: continue
+            p, sub = pre
+            out, log = drive(0xAA, nus, 100, {c}, cls=cls)
+            if w == 1: want = p == 0 or p == 3
+            else: want = sub == 0 and (p == 1 or (p >= 3 and p % 2 == 0))
+            if (log[c - 68] == 'T') != want: errs.append((nus, c, pre, log[c - 68], 'want taken' if want else 'want refused'))
+    return errs
+
+
+def restart_probe(cls=S.PlayerScan):
+    """[check, #268 note] 2x/4x where the clock's FIRST advance fires a pending delayed start over a scan still running at (4,0) or (1,0):
+    spec 6.5 (#267): the cell is (0,0), so the second advance is NOT taken ('R') whatever the old scan's p was. Returns the rows; main() fails on any 'T'."""
+    rows = []
+    for nus in (5, 7):
+        for tgt in ((1, 0), (4, 0), (3, 0), (6, 0)):
+            sc = cls(); sc.step(0, 1, 1, 0, nus, 0xFF, 0xFF, 0, 0)
+            for _ in range(60):
+                if (sc.idx, sc.sub) == tgt and sc.active: break
+                sc.step(0, 1, 0, 0, nus, 0xFF, 0xFF, 0, 0)
+            sc.pend = 1
+            sc.step(0, 2, 0, 0, nus, 0xFF, 0xFF, 0, 0)
+            rows.append((nus, tgt, sc.taken_log[-1]))
+    return rows
+
+
+MUTANTS = ["reading_A", "defer_taken_too", "consumed_taken", "old_1x_always", "old_2x_odd", "stale_restart"]
 
 
 def mutant_run(kind):
@@ -119,6 +159,9 @@ def mutant_run(kind):
     class M(S.PlayerScan):
         def _second_taken(self, began):
             if kind == "consumed_taken": return True
+            if kind == "old_1x_always" and S.width(self.nusiz) == 1: return not (began and self.idx == 0)
+            if kind == "old_2x_odd" and S.width(self.nusiz) > 1: return self.pre[1] == 0 and self.pre[0] % 2 == 1
+            if kind == "stale_restart": return S.PlayerScan._second_taken(self, False)   # reads the old scan's p (#283)
             return S.PlayerScan._second_taken(self, began)
         def step(self, *a, **k):
             r = S.PlayerScan.step(self, *a, **k)
@@ -130,6 +173,10 @@ def mutant_run(kind):
     if kind == "reading_A":
         if example(mode_a=True) == {0xB5: [6, 8, 9, 11, 13], 0x81: [6, 13]}: pass
         else: ok = True
+    elif kind == "old_2x_odd":
+        ok = bool(rule_cells(M))
+    elif kind == "stale_restart":
+        ok = any(r[2] != 'R' for r in restart_probe(M))
     else:
         for sd in range(200):
             r = random.Random(sd); n0 = r.randrange(70, 200); grp = r.randrange(256); ecs = {n0 + r.randrange(-1, 8)}
@@ -143,13 +190,15 @@ def run_rtl(seed, rows, nusiz, grp, go, vdel, refp):
     bd = os.path.join(ROOT, "build"); os.makedirs(bd, exist_ok=True)
     sf, of, vvp = (os.path.join(bd, f"pscan_s{seed}.{e}") for e in ("stim", "out", "vvp"))
     with open(sf, "w") as f:
-        for a, sA, sB in rows: f.write("0 %x %x %x %x %x %x %x %x\n" % (a, sA, sB, nusiz, grp, go, vdel, refp))
+        for a, sA, sB in list(rows) + [(0, 0, 0)]:   # one idle clock so the lag-aligned output keeps the line's last clock
+            f.write("0 %x %x %x %x %x %x %x %x\n" % (a, sA, sB, nusiz, grp, go, vdel, refp))
     srcs = [os.path.join(HERE, "tb_tia_pscan.sv"), os.path.join(ROOT, "rtl", "datapath", "tia_pgfx.v")]
     # rebuild when missing or older than either source (a stale netlist can pass falsely)
     if not os.path.exists(vvp) or os.path.getmtime(vvp) < max(os.path.getmtime(x) for x in srcs):
         subprocess.run(["iverilog", "-g2005", "-o", vvp] + srcs, check=True)
-    subprocess.run(["vvp", "-n", vvp, f"+STIM={sf}", f"+OUT={of}", f"+N={len(rows)}"], check=True, stdout=subprocess.DEVNULL)
-    return [0] * 68 + [int(l) for l in open(of)]
+    subprocess.run(["vvp", "-n", vvp, f"+STIM={sf}", f"+OUT={of}", f"+N={len(rows) + 1}"], check=True, stdout=subprocess.DEVNULL)
+    # tia_pgfx registers its advances/starts (l_adv1..), so gfx lags the model by one colour clock: align here
+    return [0] * 68 + [int(l) for l in open(of)][1:]
 
 
 def check_rtl(seeds):
@@ -163,9 +212,12 @@ def check_rtl(seeds):
         ecs = set(n0 + r.choice((-2, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, r.randrange(-3, 40))) for _ in range(r.choice((0, 1, 1, 2, 3, 5))))
         ecs.discard(n0 - 1)
         ecs = {e for e in ecs}
-        want, _ = drive(grp, nus, n0, ecs, refp=refp, on_second=on2, vdel=vdel, grp_old=go)
-        base, _ = drive(grp, nus, n0, set(), refp=refp, vdel=vdel, grp_old=go)
-        rows = stim_line(grp, nus, n0, ecs, refp=refp, on_second=on2)
+        rs = ()
+        if sd % 3 == 0:     # #283: a restart (a second start decode) over the running scan, on a merge pair so its first advance starts the scan
+            r1 = n0 + r.randrange(1, 12); rs = (r1,); ecs.add(r1); ecs.discard(r1 - 1)
+        want, _ = drive(grp, nus, n0, ecs, refp=refp, on_second=on2, vdel=vdel, grp_old=go, restarts=rs)
+        base, _ = drive(grp, nus, n0, set(), refp=refp, vdel=vdel, grp_old=go, restarts=rs)
+        rows = stim_line(grp, nus, n0, ecs, refp=refp, on_second=on2, restarts=rs)
         got = run_rtl(sd, rows, nus, grp, go, vdel, refp)
         lines += 1
         fc = next((i for i in range(len(want)) if want[i] != base[i]), None)
@@ -195,6 +247,10 @@ def main():
     print(f"example: {ex} want {want} ; reading A gives {exa}"); fail += int(ex != want)
     e = cells()
     print(f"cells (1x/2x/4x, every pulse position): {len(e)} errors"); [print("  ", x) for x in e[:5]]; fail += len(e)
+    e = rule_cells()
+    print(f"merge-rule cells (#262, 1x p=0/3, 2x/4x p=1/4/6): {len(e)} errors"); [print("  ", x) for x in e[:5]]; fail += len(e)
+    rp = restart_probe(); badr = [r for r in rp if r[2] != 'R']
+    print(f"restart over a running 2x/4x scan (first advance fires a pending start), cell (0,0), second not taken (#267): {len(rp)} cases, {len(badr)} wrong {badr}"); fail += len(badr)
     if a.mutants:
         for k in MUTANTS:
             c = mutant_run(k); print(f"mutant {k}: {'caught' if c else 'MISSED'}"); fail += int(not c)

@@ -4,7 +4,7 @@
 RESP0 (NUSIZ 0 and 7), RESM0 and RESBL strobed at every CPU cycle c = 0..75 of a line, TIA level, Phi2 = Phi0 (the board timeline, spec 4.3).
 Oracle = spec 6.5 landing rule written out by hand (no model code): player first pixel = later of s+5 and 3 (end of blank), missile/ball later of s+4 and 2,
 stretched player +1, s = colour clock of the strobe window - 68, pixel counted from the first visible clock.  Checked: the line after the strobe, and also the
-strobe's own line when it falls in HBLANK (the blank arm).
+strobe's own line when it falls in HBLANK: the start in flight re-phased to L (blank arm, 3/2), or dark when nothing is in flight (spec 6.5, #266).
 Modes (--pre): 0 = no earlier RES; 1/2/5/13 = an earlier RES of the same object that many CPU cycles before; 76 = an earlier RES one line before (#195: object
 already on the blank arm, RES'd again in HBLANK).  Default: all of them.
   python3 tests/random/a2600/run_res_landing.py [--rtl-dir DIR] [--model-only] [--pre N ...]
@@ -36,6 +36,14 @@ def first_px(rows, F):
     for x in range(160):
         if rows[F + 2 * x][6]: return x
     return None
+def inflight(blk, falls, Fn, wt, PRE):
+    """Is a start in flight at an HBLANK strobe at tick wt (spec 6.5, #266)?  By hand, no model code.  The object's counter wraps once per 160 visible advances,
+    so with no earlier RES (PRE 0: free-running since rst) or one a line earlier (PRE 76, in HBLANK too) its wrap start is due across HBLANK, on the 4th (P) / 3rd (M)
+    visible advance.  An earlier RES in the SAME HBLANK (PRE 1..13) inherits that start (the first strobe re-phased it to L, the second takes it over again).
+    An earlier RES in the visible region of the previous line leaves the counter wrapping on the strobe's line, in the visible region: nothing in flight."""
+    if PRE in (0, 76): return True
+    t0 = wt - 6 * PRE
+    return blk[t0] == 1 and min(f for f in falls if f > t0) == Fn
 def sweep(vvp, PRE):
     fails = 0; n = 0
     for obj in ("P0", "M0", "BL"):
@@ -57,6 +65,8 @@ def sweep(vvp, PRE):
                 res = {"model": tuple(first_px(mod, F) for F in chk)}
                 if vvp: rtl = R.sim(vvp, stim, "rl"); res["rtl"] = tuple(first_px(rtl, F) for F in chk)
                 x = tuple(x for F in chk)
+                if inblank and obj != "BL" and not inflight(blk, falls, Fn, wt, PRE):
+                    x = (None,) + x[1:]                    # spec 6.5 (#266): a RESPx/RESMx issues no start of its own, so nothing in flight = dark on its own line
                 n += 1
                 bad = {k: v for k, v in res.items() if v != x}
                 if bad: fails += 1; print("FAIL pre=%d %s nusiz=%d c=%d s=%d %s: want %s got %s" % (PRE, obj, nz, c, s, "blank" if inblank else "vis", x, res))
@@ -64,8 +74,8 @@ def sweep(vvp, PRE):
     return fails
 
 def sweep_vis(vvp, c1s=(23, 30, 40, 50, 60, 70)):
-    """#223: a RES at column c1 of line L (visible, moves the object), then a RES in HBLANK (c2 = 0..21) on L+1.  Spec 6.5: the blank arm puts P at 3 / M at 2
-    on L+1 itself and on every line after, whatever the counter did before.  Oracle by hand, no model code."""
+    """#223: a RES at column c1 of line L (visible, moves the object), then a RES in HBLANK (c2 = 0..21) on L+1.  Spec 6.5 (#266): nothing is in flight at that RES (the counter wraps in the
+    visible region of L+1), so P/M are dark on L+1 itself and sit on the blank arm (P 3 / M 2) on every line after.  Oracle by hand, no model code."""
     fails = 0; n = 0
     for obj in ("P0", "M0"):
         for c1 in c1s:
@@ -74,7 +84,7 @@ def sweep_vis(vvp, c1s=(23, 30, 40, 50, 60, 70)):
                 blk = [r[5] for r in mod]; falls = [k for k in range(1, len(mod)) if blk[k - 1] == 1 and blk[k] == 0]
                 Fn = min(f for f in falls if f > wt)
                 if blk[wt] != 1: continue
-                chk = [Fn, falls[falls.index(Fn) + 1]]; x = (3 if obj == "P0" else 2,) * 2
+                chk = [Fn, falls[falls.index(Fn) + 1]]; x = (None, 3 if obj == "P0" else 2)    # #266: the visible RES on line L leaves the counter wrapping in the visible region of L+1, so nothing is in flight at the HBLANK RES: dark on its own line, blank arm on the line after
                 res = {"model": tuple(first_px(mod, F) for F in chk)}
                 if vvp: rtl = R.sim(vvp, stim, "rv"); res["rtl"] = tuple(first_px(rtl, F) for F in chk)
                 n += 1; bad = {k: v for k, v in res.items() if v != x}

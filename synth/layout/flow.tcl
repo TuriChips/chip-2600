@@ -41,6 +41,17 @@ set_wire_rc -signal -layer met2
 clock_tree_synthesis -root_buf sky130_fd_sc_hd__clkbuf_4 -buf_list {sky130_fd_sc_hd__clkbuf_4 sky130_fd_sc_hd__clkbuf_8}
 set_propagated_clock [get_clocks clk]
 detailed_placement
+puts "== hold before repair (placement parasitics, propagated clock)"
+estimate_parasitics -placement
+report_worst_slack -min -digits 3
+report_design_area
+puts "== repair_timing -hold (hold buffers after CTS)"
+repair_timing -hold -slack_margin 0.1 -max_buffer_percent 100
+detailed_placement
+check_placement -verbose
+puts "== hold after repair (placement parasitics)"
+report_worst_slack -min -digits 3
+report_design_area
 puts "== route"
 puts "== nets with fewer than 2 pins before routing"
 foreach n [[ord::get_db_block] getNets] {
