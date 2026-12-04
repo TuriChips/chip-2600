@@ -1,4 +1,4 @@
-# MVT acceptance run on the real a2600 top (rtl/files.f, no --stub), scripts/run_mvt.sh --all, budget 600 frames. chip-2600#298, main c21a1a1 (after #294 PF sampling and #295 VBLANK D1 delay), 2026-12-04 (replaces the 2026-12-03 run of chip-2600#241, main 980d791).
+# MVT acceptance run on the real a2600 top (rtl/files.f, no --stub), scripts/run_mvt.sh --all, budget 600 frames. chip-2600#331, main 8534432 (after #310, #311, #320, #322, #329), 2026-12-04 (replaces the run of chip-2600#325, main c21a1a1).
 collision/all-pairs: VERDICT PASS frames=2.2 budget=600 [RTL]
 collision/blank-gating: VERDICT PASS frames=0.9 budget=600 [RTL]
 collision/blanked-reset: VERDICT PASS frames=3.1 budget=600 [RTL]
@@ -6,7 +6,7 @@ collision/copy-adjacency: VERDICT PASS frames=3.6 budget=600 [RTL]
 collision/hmove-edge: VERDICT PASS frames=0.5 budget=600 [RTL]
 collision/latches: VERDICT PASS frames=4.2 budget=600 [RTL]
 collision/latency-swallow: VERDICT PASS frames=1.1 budget=600 [RTL]
-collision/merge-delivery-replant: VERDICT FAIL frames=0.7 budget=600 code=$03 observed=$79 expected=$4D [RTL]
+collision/merge-delivery-replant: VERDICT PASS frames=0.7 budget=600 [RTL]
 collision/merge-delivery-stretch: VERDICT PASS frames=0.3 budget=600 [RTL]
 collision/merge-delivery-train: VERDICT PASS frames=0.3 budget=600 [RTL]
 collision/merge-delivery: VERDICT PASS frames=0.3 budget=600 [RTL]
@@ -80,4 +80,4 @@ tia-timing/resp-restrobe: VERDICT PASS frames=0.5 budget=600 [RTL]
 tia-timing/rsync: VERDICT PASS frames=2.5 budget=600 [RTL]
 tia-timing/wsync-line-end: VERDICT PASS frames=0.2 budget=600 [RTL]
 tia-timing/wsync: VERDICT PASS frames=0.2 budget=600 [RTL]
-MVT RTL: 53/54 self-tests, 26/27 screenshots (budget 600 frames per self-test; expected 54 and 27)
+MVT RTL: 54/54 self-tests, 26/27 screenshots (budget 600 frames per self-test; expected 54 and 27)
