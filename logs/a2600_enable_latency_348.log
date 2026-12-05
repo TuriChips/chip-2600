@@ -1,0 +1,21 @@
+== seed 185
+heavy: another heavy job is running; waiting for it to finish...
+seed 185: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+coverage over 1 seeds: {'cart read': 7558, 'cart write': 9, 'riot read': 727, 'riot write': 286, 'tia read': 574, 'tia write': 845, 'tia write $04': 1, 'tia write $05': 1, 'tia write $06': 1, 'tia write $07': 2, 'tia write $08': 2, 'tia write $09': 4, 'tia write $0a': 1, 'tia write $0b': 1, 'tia write $0c': 1, 'tia write $0d': 3, 'tia write $0e': 1, 'tia write $0f': 1, 'tia write $10': 1, 'tia write $11': 3, 'tia write $12': 4, 'tia write $13': 1, 'tia write $14': 1, 'tia write $15': 1, 'tia write $17': 264, 'tia write $1b': 133, 'tia write $1c': 6, 'tia write $1d': 1, 'tia write $1e': 1, 'tia write $1f': 133, 'tia write $20': 1, 'tia write $21': 265, 'tia write $22': 5, 'tia write $23': 1, 'tia write $24': 1, 'tia write $25': 1, 'tia write $26': 1, 'tia write $27': 1, 'tia write $2a': 1, 'ticks with lum != 0': 22739}
+0 of 1 seeds differ
+== seed 82
+heavy: another heavy job is running; waiting for it to finish...
+seed 82: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+coverage over 1 seeds: {'cart read': 6995, 'riot read': 801, 'riot write': 623, 'tia read': 1033, 'tia write': 547, 'tia write $04': 1, 'tia write $05': 1, 'tia write $06': 58, 'tia write $07': 1, 'tia write $08': 1, 'tia write $09': 117, 'tia write $0a': 1, 'tia write $0d': 2, 'tia write $0e': 59, 'tia write $0f': 1, 'tia write $10': 1, 'tia write $11': 115, 'tia write $12': 1, 'tia write $13': 1, 'tia write $14': 1, 'tia write $19': 2, 'tia write $1b': 1, 'tia write $1c': 58, 'tia write $1d': 58, 'tia write $1e': 58, 'tia write $1f': 1, 'tia write $20': 1, 'tia write $21': 1, 'tia write $22': 1, 'tia write $23': 1, 'tia write $24': 1, 'tia write $25': 1, 'tia write $26': 1, 'tia write $27': 1, 'ticks with audio != 0': 51941, 'ticks with lum != 0': 25429}
+0 of 1 seeds differ
+== seed 16
+heavy: another heavy job is running; waiting for it to finish...
+seed 16: 60000 ticks, 9999 cycles, 12 differing (tick, port) pairs; per port (count, first tick): {'lum': (6, 6213), 'col': (6, 6213)}
+coverage over 1 seeds: {'cart read': 6921, 'cart write': 91, 'halted read (RDY low)': 903, 'riot read': 932, 'riot write': 501, 'tia read': 961, 'tia write': 593, 'tia write $02': 19, 'tia write $04': 1, 'tia write $05': 38, 'tia write $06': 1, 'tia write $07': 1, 'tia write $08': 1, 'tia write $09': 1, 'tia write $0a': 1, 'tia write $0c': 37, 'tia write $0d': 1, 'tia write $0e': 1, 'tia write $0f': 1, 'tia write $10': 55, 'tia write $11': 19, 'tia write $12': 19, 'tia write $13': 19, 'tia write $14': 37, 'tia write $1b': 1, 'tia write $1c': 1, 'tia write $1d': 1, 'tia write $1e': 37, 'tia write $1f': 1, 'tia write $20': 3, 'tia write $21': 19, 'tia write $22': 56, 'tia write $23': 38, 'tia write $24': 37, 'tia write $25': 19, 'tia write $26': 19, 'tia write $27': 55, 'tia write $29': 18, 'tia write $2c': 36, 'ticks with lum != 0': 40025}
+1 of 1 seeds differ
+== seed 35
+heavy: another heavy job is running; waiting for it to finish...
+seed 35: 60000 ticks, 9999 cycles, 4 differing (tick, port) pairs; per port (count, first tick): {'lum': (2, 5427), 'col': (2, 5427)}
+coverage over 1 seeds: {'cart read': 7266, 'cart write': 33, 'halted read (RDY low)': 1264, 'riot read': 870, 'riot write': 382, 'tia read': 693, 'tia write': 755, 'tia write $02': 31, 'tia write $04': 1, 'tia write $05': 1, 'tia write $06': 65, 'tia write $07': 17, 'tia write $08': 49, 'tia write $09': 1, 'tia write $0a': 1, 'tia write $0b': 1, 'tia write $0c': 16, 'tia write $0d': 1, 'tia write $0e': 17, 'tia write $0f': 1, 'tia write $10': 48, 'tia write $11': 33, 'tia write $12': 1, 'tia write $13': 33, 'tia write $14': 17, 'tia write $15': 31, 'tia write $16': 18, 'tia write $17': 17, 'tia write $18': 32, 'tia write $19': 48, 'tia write $1a': 50, 'tia write $1b': 1, 'tia write $1c': 17, 'tia write $1d': 1, 'tia write $1e': 33, 'tia write $1f': 1, 'tia write $20': 1, 'tia write $21': 1, 'tia write $22': 1, 'tia write $23': 33, 'tia write $24': 19, 'tia write $25': 1, 'tia write $26': 68, 'tia write $27': 17, 'tia write $28': 15, 'tia write $29': 15, 'tia write $2a': 1, 'ticks with audio != 0': 33013, 'ticks with lum != 0': 34667}
+1 of 1 seeds differ
+(seeds 60, 161, 192 not run: the heavy queue outlasted the 2 h limit)
