@@ -126,6 +126,8 @@ module tia_objpos #(
     function en_t(input [2:0] t, input [2:0] n);   // is the copy type t enabled by NUSIZ n
         en_t = (t[0] & (n == 3'b001 || n == 3'b011)) | (t[1] & (n == 3'b010 || n == 3'b011 || n == 3'b110)) | (t[2] & (n == 3'b100 || n == 3'b110));
     endfunction
+    // Only for an object whose strobe was visible (`off`): its injection is one advance ahead of the ref's decision (smp 0), so the enable is read one update
+    // later. After an HBLANK strobe (smp 1) the injection update is the decision clock itself and the enable is read at once (HMOVE-line regression, #367 review).
     // copy start bits injected by the last update, per advance (positions in dc after it) and their types; resolved against this update's nusiz
     reg [LAND-1:0] jcA, jcB;
     reg [2:0]      tA, tB;
@@ -148,8 +150,8 @@ module tia_objpos #(
             if (stp) q1 = nxt(qr);
             if ((ph == smp) & ~hz) begin
                 if (ev_main(qr)) m1[sd] = 1'b1;
-                if (|ev_copy(qr)) c1[sd] = 1'b1;
-                jm[sd] = ev_main(qr); jc[sd] = |ev_copy(qr); jA[sd] = |ev_copy(qr); kA = ev_copy(qr);
+                if (off ? |ev_copy(qr) : en_t(ev_copy(qr), nusiz)) c1[sd] = 1'b1;
+                jm[sd] = ev_main(qr); jc[sd] = off ? |ev_copy(qr) : en_t(ev_copy(qr), nusiz); jA[sd] = off & |ev_copy(qr); kA = off ? ev_copy(qr) : 3'd0;
             end
         end
         // advance 2
@@ -161,8 +163,8 @@ module tia_objpos #(
             if (p1 == 2'd3 && !hz) q2 = nxt(q1);
             if (p1 == smp && !hz) begin
                 if (ev_main(q1)) m2[sd] = 1'b1;
-                if (|ev_copy(q1)) c2[sd] = 1'b1;
-                jm[sd] = ev_main(q1); jc[sd] = |ev_copy(q1); jB[sd] = |ev_copy(q1); kB = ev_copy(q1);
+                if (off ? |ev_copy(q1) : en_t(ev_copy(q1), nusiz)) c2[sd] = 1'b1;
+                jm[sd] = ev_main(q1); jc[sd] = off ? |ev_copy(q1) : en_t(ev_copy(q1), nusiz); jB[sd] = off & |ev_copy(q1); kB = off ? ev_copy(q1) : 3'd0;
             end
             p2 = hz ? p1 : p1 + 2'd1;
         end
