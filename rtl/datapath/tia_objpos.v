@@ -239,7 +239,7 @@ module tia_objpos #(
 
     always @(posedge clk) begin
         if (rst) begin res_d <= 1'b0; mcur <= 1'b0; nza <= 3'd0; gap <= 1'b0; end
-        else if (cc) begin res_d <= res; mcur <= motck; gap <= ~|nadv; if (|nadv) nza <= nusiz; end   // edge seen at cc ticks only: the level rises on a non-cc tick
+        else if (cc) begin res_d <= res; mcur <= motck; gap <= ~|nadv; nza <= nz_s; end   // edge seen at cc ticks only: the level rises on a non-cc tick
         if (rst) begin
             qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; rsk <= 1'b0; hold <= 1'b1; lose <= 1'b0; off <= 1'b0; lkd <= 1'b0;   // rst leaves the object as a RES in HBLANK (spec 5)
             act <= 1'b0; sm <= {LAND{1'b0}}; sc <= {LAND{1'b0}}; am <= 1'b0; ac <= 1'b0; kk <= 3'd0; eo <= 2'd1; dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}}; lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
