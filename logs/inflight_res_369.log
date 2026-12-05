@@ -1,0 +1,9 @@
+part g (after fix): 135 cases, 0 with a difference (before: 3 red)
+part a: 33 cases, 0 differences
+part b: 154 cases, 0
+d: part D: 224 cases, 0 with a difference
+c: part C: 504 cases, 0 with a difference
+e: part E: 672 cases, 0 with a difference
+f: part F: 105 cases, 0 with a difference
+h: part H: 16 cases (8 with the late start on line 4), 3 differences
+(part H's 3 differences are #370's, already logged on main, not part of this issue)

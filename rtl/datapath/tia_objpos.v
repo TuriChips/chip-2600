@@ -100,7 +100,8 @@ module tia_objpos #(
 
     // advance count of this update
     // Reset wins: an advance in any colour clock that overlaps the strobe window (s, and the first tick of s + 1) is lost.
-    wire [1:0] nadv = (rs | lose) ? 2'd0 :
+    wire lose_e = lose & ~(lkd & ~resmp);   // lock's 2nd clock: the advance is lost only if RESMPx is still 1 there (level gate, spec 6.5; #369)
+    wire [1:0] nadv = (rs | lose_e) ? 2'd0 :
                       ~motck ? {1'b0, ec} :
                       sk ? 2'd0 :
                       ec ? 2'd2 : 2'd1;
@@ -250,7 +251,7 @@ module tia_objpos #(
                 lose <= 1'b0; lkd <= 1'b0;
                 // A lock whose first update was the last visible clock but one: the lost advance of its 2nd clock (the ref's s+1 reset) falls in HBLANK, where the
                 // ref has no advance to lose, so the ring is one advance further behind than the ph = 2 it was reset to (#233 review, lock at pixel 158).
-                if (lose & lkd & ~motck) ph <= 2'd1;
+                if (lose_e & lkd & ~motck) ph <= 2'd1;
                 if (motck) sk <= (nadv == 2'd2) & ~hold;
                 else sk <= 1'b0;
             end
