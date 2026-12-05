@@ -1,0 +1,34 @@
+# chip-2600#340: RESMPx output gate read one colour clock late (spec 6.5 "RESMPx output gate")
+# main 6e47b3b. RTL tia vs ref/tia.py on the TIA bus stimulus the model board gives for each seed (docs/resmp_gate_340.py).
+# 'chip-2600-340/ref' = main ref (RESMP gates the output live). '/tmp/ig340/repo/ref' = main ref with one change:
+#   en = eprev[ENAMx] and not eprev[RESMPx]   (RESMPx read one colour clock late for the output; the lock still reads it live)
+ref=/home/turichips/tasks/igris/chip-2600-340/ref/tia.py, seed 161, 4000 ticks: 0 differing ticks, first (tick, rtl lum, ref lum) []
+ref=/tmp/ig340/repo/ref/tia.py, seed 161, 4000 ticks: 0 differing ticks, first (tick, rtl lum, ref lum) []
+ref=/home/turichips/tasks/igris/chip-2600-340/ref/tia.py, seed 192, 6000 ticks: 0 differing ticks, first (tick, rtl lum, ref lum) []
+ref=/tmp/ig340/repo/ref/tia.py, seed 192, 6000 ticks: 0 differing ticks, first (tick, rtl lum, ref lum) []
+ref=/home/turichips/tasks/igris/chip-2600-340/ref/tia.py, seed 60, 37000 ticks: 2 differing ticks, first (tick, rtl lum, ref lum) [(35439, 5, 7), (35440, 5, 7)]
+ref=/tmp/ig340/repo/ref/tia.py, seed 60, 37000 ticks: 0 differing ticks, first (tick, rtl lum, ref lum) []
+ref=/home/turichips/tasks/igris/chip-2600-340/ref/tia.py, seed 16, 8000 ticks: 6 differing ticks, first (tick, rtl lum, ref lum) [(6213, 0, 2), (6214, 0, 2), (6215, 0, 2), (6216, 0, 2), (6217, 0, 2), (6218, 0, 2)]
+ref=/tmp/ig340/repo/ref/tia.py, seed 16, 8000 ticks: 6 differing ticks, first (tick, rtl lum, ref lum) [(6213, 0, 2), (6214, 0, 2), (6215, 0, 2), (6216, 0, 2), (6217, 0, 2), (6218, 0, 2)]
+(rerun from repo) ref=./ref/tia.py, seed 35, 8000 ticks: 2 differing ticks, first (tick, rtl lum, ref lum) [(5427, 1, 6), (5428, 1, 6)]
+(rerun from repo) ref=/tmp/ig340/repo/ref/tia.py, seed 35, 8000 ticks: 0 differing ticks, first (tick, rtl lum, ref lum) []
+# Result: seeds 35 and 60 (RESMP0 writes) go to 0 with the late read; the RTL already follows the rule. 161 and 192 are already 0 on main (settled by #347/#363).
+# Seed 16 is unchanged by this rule (3 colour clocks at 6213): not the RESMP gate; see the issue.
+# Full 60000-tick run_a2600 of 35/16 was queued behind heavy and killed at the 10 min limit, not run.
+# scratch ref patch used:
+#   64c64
+#   <         self.gl = [(0, 0, 0, 0), (0, 0, 0, 0)]; self.el = (0, 0, 0, 0, 0)
+#   ---
+#   >         self.gl = [(0, 0, 0, 0), (0, 0, 0, 0)]; self.el = (0, 0, 0, 0, 0, 0, 0)
+#   78c78
+#   <         self.el = (0, 0, 0, 0, 0)
+#   ---
+#   >         self.el = (0, 0, 0, 0, 0, 0, 0)
+#   173c173
+#   <         self.el = (r['enam0'], r['enam1'], r['enabl'], r['enabl_old'], r['vdelbl'])
+#   ---
+#   >         self.el = (r['enam0'], r['enam1'], r['enabl'], r['enabl_old'], r['vdelbl'], r['resmp0'], r['resmp1'])
+#   280c280
+#   <                 en = (eprev[i - 2] and not r['resmp%d' % (i - 2)]) if i < 4 else (eprev[3] if eprev[4] else eprev[2])
+#   ---
+#   >                 en = (eprev[i - 2] and not eprev[5 + i - 2]) if i < 4 else (eprev[3] if eprev[4] else eprev[2])
