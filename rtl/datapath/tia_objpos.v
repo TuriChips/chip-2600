@@ -133,6 +133,10 @@ module tia_objpos #(
     reg [2:0]      tA, tB;
     wire [LAND-1:0] dc_e = dc & ~(en_t(tA, nusiz) ? {LAND{1'b0}} : jcA) & ~(en_t(tB, nusiz) ? {LAND{1'b0}} : jcB);
     reg stp;
+    // NUSIZ as the last advancing update saw it, and whether the update before this one took no advance: after an HBLANK strobe the ring is one advance behind the
+    // ref's, so the sample falls on the advance AFTER the ref's step-out; across a gap (HMOVE pulses in HBLANK) the step-out clock is the last advancing update's (#371).
+    reg [2:0] nza; reg gap;
+    wire [2:0] nz_s = gap ? nza : nusiz;
     wire [LAND-1:0] dm_k = dm & ~((motck & off) ? lm : {LAND{1'b0}});   // pipelines minus the starts the late-seen RES's own update injected
     wire [LAND-1:0] dc_k = dc_e & ~((motck & off) ? lc : {LAND{1'b0}});
     reg [LAND-1:0] jm, jc, lm, lc, jA, jB; reg [2:0] kA, kB;   // start bits injected by the last update only (positions in dm/dc after it); a visible RES drops them (below)
@@ -150,8 +154,8 @@ module tia_objpos #(
             if (stp) q1 = nxt(qr);
             if ((ph == smp) & ~hz) begin
                 if (ev_main(qr)) m1[sd] = 1'b1;
-                if (off ? |ev_copy(qr) : en_t(ev_copy(qr), nusiz)) c1[sd] = 1'b1;
-                jm[sd] = ev_main(qr); jc[sd] = off ? |ev_copy(qr) : en_t(ev_copy(qr), nusiz); jA[sd] = off & |ev_copy(qr); kA = off ? ev_copy(qr) : 3'd0;
+                if (off ? |ev_copy(qr) : en_t(ev_copy(qr), nz_s)) c1[sd] = 1'b1;
+                jm[sd] = ev_main(qr); jc[sd] = off ? |ev_copy(qr) : en_t(ev_copy(qr), nz_s); jA[sd] = off & |ev_copy(qr); kA = off ? ev_copy(qr) : 3'd0;
             end
         end
         // advance 2
@@ -234,8 +238,8 @@ module tia_objpos #(
     assign mainB = fm2 | shB_m;
 
     always @(posedge clk) begin
-        if (rst) begin res_d <= 1'b0; mcur <= 1'b0; end
-        else if (cc) begin res_d <= res; mcur <= motck; end   // edge seen at cc ticks only: the level rises on a non-cc tick
+        if (rst) begin res_d <= 1'b0; mcur <= 1'b0; nza <= 3'd0; gap <= 1'b0; end
+        else if (cc) begin res_d <= res; mcur <= motck; gap <= ~|nadv; if (|nadv) nza <= nusiz; end   // edge seen at cc ticks only: the level rises on a non-cc tick
         if (rst) begin
             qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; rsk <= 1'b0; hold <= 1'b1; lose <= 1'b0; off <= 1'b0; lkd <= 1'b0;   // rst leaves the object as a RES in HBLANK (spec 5)
             act <= 1'b0; sm <= {LAND{1'b0}}; sc <= {LAND{1'b0}}; am <= 1'b0; ac <= 1'b0; kk <= 3'd0; eo <= 2'd1; dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}}; lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
