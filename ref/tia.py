@@ -61,7 +61,7 @@ class Tia:
         self.ht = H.TiaHtime()
         self.hm = HM.TiaHmove()
         self.r = {n: 0 for n, _ in FIELDS.values()}
-        self.gl = [(0, 0, 0, 0), (0, 0, 0, 0)]; self.el = (0, 0, 0, 0, 0)
+        self.gl = [(0, 0, 0, 0), (0, 0, 0, 0)]; self.el = (0, 0, 0, 0, 0); self.rpl = (0, 0)
         self.r.update(vblank=0, grp0_old=0, grp1_old=0, enabl_old=0)      # vblank packed {D7, D6, D1}
         self.oc = [K.ObjClock() for _ in OBJS]
         self.pend = [[] for _ in OBJS]
@@ -75,7 +75,7 @@ class Tia:
         self.pf_s1 = 0; self.right = 0
         self.al = self.dl = 0; self.sel_l = 0; self.rw_l = 1
         self.wr_prev = 0; self.phi2 = 1
-        self.el = (0, 0, 0, 0, 0)
+        self.el = (0, 0, 0, 0, 0); self.rpl = (0, 0)
         self.gl = [(0, 0, 0, 0), (0, 0, 0, 0)]      # GRPx new/old as the scan sees them: the registers one colour clock ago (midline-grp)
         self.lockres = [0, 0]           # per missile: the reset was asserted in the lock's 1st clock n (RESMPx = 1 in n)
         self.lock = [0, 0]              # per missile: the lock's reset event of the previous clock (it spans two clocks like a strobe)
@@ -171,7 +171,7 @@ class Tia:
         gprev = self.gl                 # the player scan reads GRP as it was one colour clock ago (midline-grp, hardware)
         self.gl = [(r['grp%d' % k], r['grp%d_old' % k], r['vdelp%d' % k], r['refp%d' % k]) for k in (0, 1)]
         eprev = self.el                 # spec 6.5 Enable read latency (#345): EN as it was one colour clock ago
-        self.el = (r['enam0'], r['enam1'], r['enabl'], r['enabl_old'], r['vdelbl'])
+        self.el = (r['enam0'], r['enam1'], r['enabl'], r['enabl_old'], r['vdelbl']); rp = self.rpl; self.rpl = (r['resmp0'], r['resmp1'])
         hb = ov['hblank']
         # playfield index
         if h1e:
@@ -195,8 +195,10 @@ class Tia:
             if i in (2, 3) and r['resmp%d' % (i - 2)] and (newlock[i - 2] or self.lock[i - 2]):
                 res[i] = 1                                  # RESMP lock: a RESMx-like reset in this and the next clock
             oc.step(0, res[i], hb, (ec >> i) & 1, nus[i] & 7)
+            npre = 0
             if i in (2, 3) and self.lock[i - 2] and (r['resmp%d' % (i - 2)] or self.lockres[i - 2]):
                 # RESMP = 1 in n only (released in n + 1, spec 6.5, #343/#354): n+1's own advance is kept, so the missile lands 1 pixel early
+                npre = 2
                 oc.preadvance(2, nus[i] & 7)                # lock on bit 2's entry clock = the old 2w - 2 count plus 2 (see ObjClock.preadvance)
             ev = oc.events
             # spec 6.5 "RES vs what is already in flight" (#242, #244, #266), strobe in any colour clock.  From the strobe's first clock s on, every start in
@@ -219,10 +221,13 @@ class Tia:
             kind = 'p' if i < 2 else 'm' if i < 4 else 'b'
             inres = bool(res[i])
             nadv = oc.res_adv if (inres and self.infl[i]) else len(ev)
+            nadv_i = nadv if inres else nadv - npre     # the lock's 2 preadvance events are a counter phase shift, not clocks: they are not advances of the L count (#387)
             trk = []
             st = self.infl[i]
+            if st is not None and npre and not inres:
+                st['off'] += 1                              # reset in n only: clock n+1 is no part of the strobe's window, its advance is a counted one (spec 6.5, #387)
             if st is not None:
-                for k in range(nadv):
+                for k in range(nadv_i):
                     st['jd'] += 1
                     fire = False; mainf = False
                     if st['off'] + k <= st['ub']:           # unchanged advance
@@ -279,7 +284,7 @@ class Tia:
                         self.lastidx[i] = sc.idx
             else:
                 size = (r['nusiz%d' % (i - 2)] >> 4) & 3 if i < 4 else (r['ctrlpf'] >> 4) & 3
-                en = (eprev[i - 2] and not r['resmp%d' % (i - 2)]) if i < 4 else (eprev[3] if eprev[4] else eprev[2])
+                en = (eprev[i - 2] and not rp[i - 2]) if i < 4 else (eprev[3] if eprev[4] else eprev[2])
                 bit = 0; passed = 0
                 for j in range(max(adv, 1)):
                     st = fl[j][0] if j < adv else False
