@@ -16,7 +16,7 @@
 //                       (syn, blk, rdy, phi0 go straight to the ports; clkhi cburst hsync ce cntd-unused ones are waived below)
 //   hp1t hp2t (glue)    hphi1 & ccstep, hphi2 & ccstep: one-tick enables for tia_hmove and the playfield
 //   tia_hmove (u_hmove) ec[4:0] = {BL,M1,M0,P1,P0} extra clocks, cnt, sec (cnt, sec unused)
-//   motck ecl (glue)   motck = ~htime.hblank_nx, ecl = tia_hmove.ec & hp1_pre: the LOOKAHEAD inputs of the object blocks, in the ccstep
+//   motck ecl (glue)   motck = ~htime.hblank_nx, ecl = tia_hmove.lnx & hp1_la (hp1_pre, or the next tick of an RSYNC-held HPHI1, #351): the LOOKAHEAD inputs of the object blocks, in the ccstep
 //                       tick that is their `cc` (spec 4.3 C5/C6, tia_objpos header). tia_hmove's hphi1 enable is hp1t | hp1_pre.
 //   tia_objpos x5       adv/st/main handshake to its scanner; lockpt of P0/P1 -> lock_in of M0/M1 (u_pos_p0 u_pos_p1 u_pos_m0 u_pos_m1 u_pos_bl)
 //   tia_pgfx x2         gfx_p0 gfx_p1 lock_p0 lock_p1
@@ -98,7 +98,7 @@ module tia (
     wire hphi1, hphi2, ccstep, clkhi_unused, shb, hblank_unused, hsync_unused, cburst_unused;
     wire cntd_unused, ce_unused, hmove_lat_unused, aphi1, aphi2, hp2_pre, cntd_pre;
     wire [5:0] hq;
-    wire hblank_nx, hp1_pre, phi0_fall_nx;
+    wire hblank_nx, hp1_pre, phi0_fall_nx, rsyn_win_nx;
     // RSYNC strobe, early start (spec 4.2 / chip-2600#197-199): the write window W(c) of 4.3 C3 starts in the tick in which Phi0 falls, but
     // `wr` (from the phi2 input = Phi0 as registered) is one tick later.  For RSYNC the ring must see the strobe in that first tick, so that
     // a write in the next cycle pre-empts this write's origin (only the last of consecutive writes makes one).  The bus is valid and
@@ -116,20 +116,20 @@ module tia (
         .syn(syn), .blk(blk), .rdy(rdy), .aphi1(aphi1), .aphi2(aphi2),
         .cntd(cntd_unused), .phi0(phi0), .ce(ce_unused), .hmove_lat(hmove_lat_unused),
         .hp2_pre(hp2_pre), .cntd_pre(cntd_pre),
-        .hblank_nx(hblank_nx), .hp1_pre(hp1_pre), .phi0_fall_nx(phi0_fall_nx)
+        .hblank_nx(hblank_nx), .hp1_pre(hp1_pre), .phi0_fall_nx(phi0_fall_nx), .rsyn_win_nx(rsyn_win_nx)
     );
 
     wire hp1t = hphi1 & ccstep;
     wire hp2t = hphi2 & ccstep;
 
     // ---------------- HMOVE and object clocks ----------------
-    wire [4:0] ec;
+    wire [4:0] ec_unused, lnx;
     wire [3:0] hm_cnt_unused;
     wire       hm_sec_unused;
     tia_hmove u_hmove (
         .clk(clk), .rst(rst), .hphi1(hp1t | hp1_pre), .hphi2(hp2t), .hmove_s(hmove_s),
         .hmp0(hmp0), .hmp1(hmp1), .hmm0(hmm0), .hmm1(hmm1), .hmbl(hmbl),
-        .ec(ec), .cnt(hm_cnt_unused), .sec(hm_sec_unused)
+        .ec(ec_unused), .lnx(lnx), .cnt(hm_cnt_unused), .sec(hm_sec_unused)
     );
 
     // Object clock inputs (spec 4.3 C5/C6, tia_objpos header): in each ccstep tick (the blocks' `cc`) the blocks take motck and ec
@@ -140,7 +140,15 @@ module tia (
     // timeline; on the board phi2 = phi0), so the object blocks edge-detect it directly (no register, #185).
     wire [4:0] res_q = {resbl_s, resm1_s, resm0_s, resp1_s, resp0_s};
     wire       motck = ~hblank_nx;
-    wire [4:0] ecl   = ec & {5{hp1_pre}};
+    // RSYNC held HPHI1 (spec 6.6 "RSYNC during an HMOVE pass", #351): the RSYN level holds the ring at 00, so HPHI1 is high in every colour clock
+    // of the hold and each one is an advance for an object with L = 1.  hp1_la = hphi1 & ccstep will be 1 at the NEXT cc tick: the normal
+    // hp1_pre (ring at 01, unless RSYN takes it to 00 first) or RSYN high in the next tick (the early strobe, or the window going on).
+    // The bus decode for the next tick: Phi2 high now = the latches take the bus at this edge.
+    wire rs_bus = phi2 ? (sel & ~rw & (a == 6'h03)) : (sel_l & ~rw_l & (a_l == 6'h03));
+    wire rsyn_nx1 = rs_bus & rsyn_win_nx & ~rst;
+    wire hp1_la = ccstep & (rsyn_nx1 | (hp1_pre & ~rsyn_e));
+    // L as it is in the next cc tick (an HPHI2 in this tick updates it): hp1_la needs the new value
+    wire [4:0] ecl   = lnx & {5{hp1_la}};
 
     // ---------------- objects ----------------
     wire [5:0] q_p0_unused, q_p1_unused, q_m0_unused, q_m1_unused, q_bl_unused;
