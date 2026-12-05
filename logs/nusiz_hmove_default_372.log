@@ -1,0 +1,27 @@
+heavy: another heavy job is running; waiting for it to finish...
+DIFF p0 c1=20 h hc=3 hm=70 NUSIZ 0->1 c2=24: {'lum': (16, 1070)}
+DIFF p0 c1=20 h hc=3 hm=70 NUSIZ 1->0 c2=24: {'lum': (16, 1070)}
+DIFF m1 c1=20 h hc=3 hm=70 NUSIZ 0->1 c2=24: {'lum': (2, 1068)}
+DIFF m1 c1=20 h hc=3 hm=70 NUSIZ 1->0 c2=24: {'lum': (2, 1068)}
+... 100 cases, 4 diffs
+... 200 cases, 4 diffs
+DIFF p0 c1=20 pair hc=3 hm=70 NUSIZ 0->1 c2=24: {'lum': (16, 1070)}
+DIFF p0 c1=20 pair hc=3 hm=70 NUSIZ 1->0 c2=24: {'lum': (16, 1070)}
+... 300 cases, 6 diffs
+... 400 cases, 6 diffs
+... 500 cases, 6 diffs
+... 600 cases, 6 diffs
+... 700 cases, 6 diffs
+... 800 cases, 6 diffs
+DIFF m1 c1=20 pair hc=3 hm=70 NUSIZ 0->1 c2=24: {'lum': (2, 1068)}
+DIFF m1 c1=20 pair hc=3 hm=70 NUSIZ 1->0 c2=24: {'lum': (2, 1068)}
+... 900 cases, 8 diffs
+... 1000 cases, 8 diffs
+... 1100 cases, 8 diffs
+... 1200 cases, 8 diffs
+... 1300 cases, 8 diffs
+1306 cases, TOTAL FAIL, 8
+
+real	7m47.919s
+user	4m55.047s
+sys	0m57.147s

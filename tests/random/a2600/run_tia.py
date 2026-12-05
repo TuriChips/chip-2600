@@ -6,7 +6,7 @@ held through the Phi2-high ticks, garbage (unselected) outside them.
 
   python3 tests/random/a2600/run_tia.py [--seeds N] [--ticks N] [--first S] [--show]
 """
-import argparse, os, random, subprocess, sys
+import argparse, hashlib, os, random, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "ref")); sys.path.insert(0, HERE)
 import tia as T
@@ -51,7 +51,9 @@ def gen(rng, nticks, p_op=0.7, p_rst=0.0, p_rsync=0.01, p_wsync=0.03):
 
 
 def build(rtl_dir):
-    out = os.path.join(BUILD, "tb_tia_cmp.vvp")
+    # one vvp per rtl_dir (chip-2600#372): building two trees in one process must not overwrite one with the other
+    rtl_dir = os.path.abspath(rtl_dir)
+    out = os.path.join(BUILD, "tb_tia_cmp_%s.vvp" % hashlib.sha1(rtl_dir.encode()).hexdigest()[:10])
     files = [l.strip() for l in open(os.path.join(rtl_dir, "rtl", "files.f")) if l.strip() and not l.startswith("#")]
     r = subprocess.run(["iverilog", "-g2012", "-o", out, os.path.join(HERE, "tb_tia_cmp.sv")] + [os.path.join(rtl_dir, f) for f in files], capture_output=True, text=True)
     if r.returncode: print(r.stderr); sys.exit(2)
