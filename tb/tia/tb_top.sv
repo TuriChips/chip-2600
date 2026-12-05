@@ -569,6 +569,60 @@ module tb_top;
     end
     $display("T5R (3) player start due at s + 1 / s + 2: checks %0d  fails=%0d checks=%0d", nsc, fails, nchk);
 
+    // ------------------------------------------------------------------ T5L: RESMP write window around the bit-2 entry (spec 6.5 "RESMP is a level gate", chip-2600#343, #355)
+    // Player: GRP0 = $80 (first pixel only lit), RESP0 at line 0 c = 40, HMP0 = hm and HMOVE at line 1 c = 3 (moves the player by 0..2 so every phase of
+    // a 3-colour-clock write lands on every offset d).  x0 = first lit pixel of the player on line 3, measured in a baseline scene with no RESMP and no
+    // ENAM0 (the player position is not under test).  Contract landing (spec 6.5 Release position) = x0 + {4, 6, 10} for NUSIZ0 = 000, 101, 111, so the
+    // bit-2 entry clock is n = landing - 2 (pixels; colour clock 68 + n).  An RESMP0 write in cycle c holds from pixel 3c - 65 (4.3 C4); d = (3c - 65) - n.
+    // Gate per spec: reset asserted in clock k iff RESMP = 1 in k, for k = n and n + 1; landing set by the last asserted clock.
+    //  Lock (0 -> 1 on line 2, release in HBLANK of line 3, which moves nothing): d <= 1 -> contract (RESMP = 1 in n + 1), d >= 2 -> no lock.
+    //  Release (RESMP = 1 from line 1 HBLANK, so line 1 locked at contract; 1 -> 0 on line 2): d <= 0 -> 0 in n and n + 1: no lock, missile stays at the
+    //  line-1 contract position; d = 1 -> reset in n only: contract - 1 [check, spec]; d >= 2 -> contract.
+    // Missile (ENAM0 = 2, width 1, free-running post-rst column 2 until a lock) read on line 3, after the release; line 3 expected = player + missile.
+    begin : t5l
+      integer nz, hm, cp, ncode, wdt, off, xp, npix, dd, cw, mpos, pk, kind, k3, hits [0:2][0:2][0:7];
+      reg [7:0] nzv;
+      reg bl;
+      reg [8*20-1:0] tg;
+      nsc = 0;
+      for (nz = 0; nz < 3; nz = nz + 1) for (hm = 0; hm < 3; hm = hm + 1) for (dd = 0; dd < 8; dd = dd + 1) hits[nz][hm][dd] = 0;
+      for (nz = 0; nz < 3; nz = nz + 1) begin
+        case (nz) 0: begin nzv = 8'h00; wdt = 1; off = 4; end 1: begin nzv = 8'h05; wdt = 2; off = 6; end default: begin nzv = 8'h07; wdt = 4; off = 10; end endcase
+        for (hm = 0; hm < 3; hm = hm + 1) begin
+          // baseline: player alone
+          clear_ops; mode = 0; junk_en = 0; setup_common; W(7, A_NUSIZ0, nzv); W(8, A_GRP0, 8'h80); W(9, A_HMP0, {hm[3:0], 4'h0});
+          W(40, A_RESP0, 8'h00); W(76 + 3, A_HMOVE, 8'h00);
+          run_scene(5 * 456);
+          xp = -1;
+          for (x = 159; x >= 0; x = x - 1) if (lit(3, x)) xp = x;
+          ck(xp >= 0, "T5L baseline: player not found on line 3");
+          npix = xp + off - 2;
+          for (kind = 0; kind < 2; kind = kind + 1)
+            for (cw = 0; cw < 76; cw = cw + 1) begin
+              dd = 3 * cw - 65 - npix;
+              if (xp >= 0 && dd >= -3 && dd <= 4) begin
+                clear_ops; mode = 0; junk_en = 0; setup_common; W(7, A_NUSIZ0, nzv); W(8, A_GRP0, 8'h80); W(9, A_HMP0, {hm[3:0], 4'h0});
+                W(10, A_ENAM0, 8'h02); W(40, A_RESP0, 8'h00); W(76 + 3, A_HMOVE, 8'h00);
+                if (kind == 0) begin W(152 + cw, 6'h28, 8'h02); W(228 + 10, 6'h28, 8'h00); end     // lock on line 2, HBLANK release on line 3
+                else begin W(76 + 6, 6'h28, 8'h02); W(152 + cw, 6'h28, 8'h00); end               // locked on line 1, release on line 2
+                run_scene(5 * 456);
+                if (kind == 0) mpos = (dd <= 1) ? xp + off : 2;
+                else           mpos = (dd <= 0 || dd >= 2) ? xp + off : xp + off - 1;
+                clear_sets; for (k3 = 0; k3 < wdt; k3 = k3 + 1) st[xp + k3 + 8] = 1; st[mpos + 8] = 1;
+                check_row(3, -1, (kind == 0) ? "T5L lock window" : "T5L release window", nz * 100 + hm * 10 + dd + 3, cw);
+                if (dd >= -1 && dd <= 2) hits[nz][hm][dd + 3] = hits[nz][hm][dd + 3] + 1;
+                nsc = nsc + 1;
+              end
+            end
+        end
+      end
+      // coverage: each of d = -1, 0, 1, 2 reached at every NUSIZ code (both kinds ran for each hit)
+      for (nz = 0; nz < 3; nz = nz + 1) for (dd = -1; dd <= 2; dd = dd + 1) begin
+        k3 = 0; for (hm = 0; hm < 3; hm = hm + 1) k3 = k3 + hits[nz][hm][dd + 3];
+        ck(k3 > 0, "T5L: window offset d never reached for a NUSIZ code");
+      end
+      $display("T5L RESMP window scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+    end
 
     $display("checks: %0d  failures: %0d", nchk, fails);
     if (fails == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", fails, nchk);
