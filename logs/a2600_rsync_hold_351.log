@@ -1,0 +1,47 @@
+# #351: RTL ecl vs ref P1 extra-pulse colour clocks, HMP1=$70, HMOVE c=2, RSYNC c=5..23 (private check: ref docs/rsync_hmove_check.py run() from PR #350 vs rtl ecl[1])
+5 1 16 16 OK
+6 2 16 16 OK
+7 3 17 17 OK
+8 0 17 17 OK
+9 1 16 16 OK
+10 2 16 16 OK
+11 3 17 17 OK
+12 0 17 17 OK
+13 1 16 16 OK
+14 2 16 16 OK
+15 3 17 17 OK
+16 0 17 17 OK
+17 1 16 16 OK
+18 2 16 16 OK
+19 3 17 17 OK
+20 0 17 17 OK
+21 1 16 16 OK
+22 2 16 16 OK
+23 3 17 17 OK
+bad 0
+
+# bucket_332.py 190
+seed 190: no TIA-level difference on the captured stimulus
+
+# run_tia.py --seeds 10 --ticks 20000, this branch
+seed 1: 20000 ticks, 2 differing (tick, port) pairs; first at tick 8822; per port: {'col': (2, 8822)}
+seed 2: 20000 ticks, 0 differing (tick, port) pairs
+seed 3: 20000 ticks, 14 differing (tick, port) pairs; first at tick 14526; per port: {'d_out': (2, 14526), 'lum': (6, 15768), 'col': (6, 15768)}
+seed 4: 20000 ticks, 0 differing (tick, port) pairs
+seed 5: 20000 ticks, 10 differing (tick, port) pairs; first at tick 2884; per port: {'d_out': (8, 4494), 'lum': (2, 2884)}
+seed 6: 20000 ticks, 28 differing (tick, port) pairs; first at tick 4620; per port: {'lum': (14, 4620), 'col': (14, 4620)}
+seed 7: 20000 ticks, 10 differing (tick, port) pairs; first at tick 9040; per port: {'lum': (8, 9040), 'col': (2, 18914)}
+seed 8: 20000 ticks, 0 differing (tick, port) pairs
+seed 9: 20000 ticks, 0 differing (tick, port) pairs
+seed 10: 20000 ticks, 2 differing (tick, port) pairs; first at tick 1176; per port: {'d_out': (2, 1176)}
+# same, main 18bde2e
+seed 1: 20000 ticks, 2 differing (tick, port) pairs; first at tick 8822; per port: {'col': (2, 8822)}
+seed 2: 20000 ticks, 0 differing (tick, port) pairs
+seed 3: 20000 ticks, 58 differing (tick, port) pairs; first at tick 14526; per port: {'d_out': (2, 14526), 'lum': (22, 15768), 'col': (34, 15768)}
+seed 4: 20000 ticks, 44 differing (tick, port) pairs; first at tick 4462; per port: {'lum': (22, 4462), 'col': (22, 4462)}
+seed 5: 20000 ticks, 10 differing (tick, port) pairs; first at tick 2884; per port: {'d_out': (8, 4494), 'lum': (2, 2884)}
+seed 6: 20000 ticks, 28 differing (tick, port) pairs; first at tick 4620; per port: {'lum': (14, 4620), 'col': (14, 4620)}
+seed 7: 20000 ticks, 36 differing (tick, port) pairs; first at tick 9040; per port: {'lum': (18, 9040), 'col': (18, 18064)}
+seed 8: 20000 ticks, 0 differing (tick, port) pairs
+seed 9: 20000 ticks, 0 differing (tick, port) pairs
+seed 10: 20000 ticks, 2 differing (tick, port) pairs; first at tick 1176; per port: {'d_out': (2, 1176)}

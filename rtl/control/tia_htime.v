@@ -85,6 +85,7 @@ module tia_htime (
     output wire       cntd_pre,
     output wire       hblank_nx,
     output wire       hp1_pre,
+    output wire       rsyn_win_nx,
     output wire       phi0_fall_nx
 );
     // ---- state ----
@@ -225,6 +226,8 @@ module tia_htime (
     wire l1t_2 = clk_n ? q2_1 : l1t_1;      // and after the next one (CLK level flipped)
     wire q2_2  = clk_n ? q2_1 : m2_1;
     wire phi0_1 = ~(l1t_1 | q2_1);
+    // the RSYN window (early start + W(c)) includes the NEXT tick: Phi0 is low in it (phi0_1 = 0), or high and falling after it (phi0 low in the one after)
+    assign rsyn_win_nx = ~phi0_1 | (l1t_2 | q2_2);
     assign rsyn_nx = clk_r & (p == 2'd3) & rsync_wr & phi0_1 & (l1t_2 | q2_2);
 endmodule
 `default_nettype wire

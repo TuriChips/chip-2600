@@ -6,6 +6,7 @@
 //   hmove_s      in 1  HMOVE write strobe from tia_regs; sets the strobe latch (SEC clears it, SEC wins)
 //   hmp0..hmbl   in 4  HMxx D7..D4 from tia_regs, live (combinational compare)
 //   ec           out 5 extra-clock pulses {BL, M1, M0, P1, P0}: ec[i] = hphi1 & L[i] (EC_n = NAND(HPHI1, L), active high here)
+//   lnx          out 5 L as it will be after this tick's edge (hphi2 ? NOR(nor2, md) : L), for the lookahead of tia.v
 //   cnt, sec     out   counter (4) and SEC (1), for the testbench
 // Spec: 6.6 (all), 5 (reset: counter = 15 in both stages, L = 0 with NOR2 = 1, M delayed = 0, strobe latch and SEC = 0).
 // Per HPHI1: sample d1 <= latch, nor2 <= NOR(L, SEC), md <= match, counter next value. Per HPHI2: SEC <= d1, count <= next, L <= NOR(nor2, md).
@@ -25,6 +26,7 @@ module tia_hmove (
     input  wire [3:0] hmm1,
     input  wire [3:0] hmbl,
     output wire [4:0] ec,
+    output wire [4:0] lnx,
     output wire [3:0] cnt,
     output wire       sec
 );
@@ -81,5 +83,6 @@ module tia_hmove (
     end
 
     assign ec = {5{hphi1}} & l;
+    assign lnx = hphi2 ? ~(nor2 | md) : l;   // L as after this edge (an HPHI2 in this tick updates it): the object clocks' lookahead (tia.v, #351)
 endmodule
 `default_nettype wire
