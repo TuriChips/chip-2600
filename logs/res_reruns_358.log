@@ -1,0 +1,175 @@
+# #358 private reruns on branch ada/chip-2600-358 (not acceptance evidence)
+## run_res_landing.py
+pre=0: 286 cases, 0 failures
+pre=1: 286 cases, 0 failures
+pre=2: 286 cases, 0 failures
+pre=5: 286 cases, 0 failures
+pre=13: 286 cases, 0 failures
+pre=76: 286 cases, 0 failures
+0 failures total
+## run_inflight_res.py
+part A: 33 cases, 0 differences
+part B: 154 cases, 0 with a difference
+part C: 504 cases, 0 with a difference
+part D: 224 cases, 0 with a difference
+part E: 672 cases, 0 with a difference
+part F: 105 cases, 0 with a difference
+G DIFF rtl nusiz=0 hmp0=F0 release c=64: M0 at P0+4 (rtl), model +3
+G DIFF rtl nusiz=5 hmp0=F0 release c=65: M0 at P0+6 (rtl), model +5
+G DIFF rtl nusiz=7 hmp0=00 release c=66: M0 at P0+10 (rtl), model +9
+part G: 135 cases (3 on the early-landing window), 3 with a difference
+## run_res_copy.py (full)
+heavy: another heavy job is running; waiting for it to finish...
+copy p0 NUSIZ=1 HM=00: ok
+copy p0 NUSIZ=1 HM=70: 8 diffs, first (c1,c2)=(30, 4)
+copy p0 NUSIZ=1 HM=80: ok
+copy p0 NUSIZ=1 HM=f0: ok
+copy p0 NUSIZ=2 HM=00: ok
+copy p0 NUSIZ=2 HM=70: ok
+copy p0 NUSIZ=2 HM=80: ok
+copy p0 NUSIZ=2 HM=f0: ok
+copy p0 NUSIZ=3 HM=00: ok
+copy p0 NUSIZ=3 HM=70: 8 diffs, first (c1,c2)=(30, 4)
+copy p0 NUSIZ=3 HM=80: ok
+copy p0 NUSIZ=3 HM=f0: ok
+copy p0 NUSIZ=4 HM=00: ok
+copy p0 NUSIZ=4 HM=70: ok
+copy p0 NUSIZ=4 HM=80: ok
+copy p0 NUSIZ=4 HM=f0: ok
+copy p0 NUSIZ=5 HM=00: ok
+copy p0 NUSIZ=5 HM=70: ok
+copy p0 NUSIZ=5 HM=80: ok
+copy p0 NUSIZ=5 HM=f0: ok
+copy p0 NUSIZ=6 HM=00: ok
+copy p0 NUSIZ=6 HM=70: ok
+copy p0 NUSIZ=6 HM=80: ok
+copy p0 NUSIZ=6 HM=f0: ok
+copy p1 NUSIZ=1 HM=00: ok
+copy p1 NUSIZ=1 HM=70: 8 diffs, first (c1,c2)=(30, 4)
+copy p1 NUSIZ=1 HM=80: ok
+copy p1 NUSIZ=1 HM=f0: ok
+copy p1 NUSIZ=2 HM=00: ok
+copy p1 NUSIZ=2 HM=70: ok
+copy p1 NUSIZ=2 HM=80: ok
+copy p1 NUSIZ=2 HM=f0: ok
+copy p1 NUSIZ=3 HM=00: ok
+copy p1 NUSIZ=3 HM=70: 8 diffs, first (c1,c2)=(30, 4)
+copy p1 NUSIZ=3 HM=80: ok
+copy p1 NUSIZ=3 HM=f0: ok
+copy p1 NUSIZ=4 HM=00: ok
+copy p1 NUSIZ=4 HM=70: ok
+copy p1 NUSIZ=4 HM=80: ok
+copy p1 NUSIZ=4 HM=f0: ok
+copy p1 NUSIZ=5 HM=00: ok
+copy p1 NUSIZ=5 HM=70: ok
+copy p1 NUSIZ=5 HM=80: ok
+copy p1 NUSIZ=5 HM=f0: ok
+copy p1 NUSIZ=6 HM=00: ok
+copy p1 NUSIZ=6 HM=70: ok
+copy p1 NUSIZ=6 HM=80: ok
+copy p1 NUSIZ=6 HM=f0: ok
+copy m0 NUSIZ=1 HM=00: ok
+copy m0 NUSIZ=1 HM=70: 8 diffs, first (c1,c2)=(30, 4)
+copy m0 NUSIZ=1 HM=80: ok
+copy m0 NUSIZ=1 HM=f0: ok
+copy m0 NUSIZ=2 HM=00: ok
+copy m0 NUSIZ=2 HM=70: ok
+copy m0 NUSIZ=2 HM=80: ok
+copy m0 NUSIZ=2 HM=f0: ok
+copy m0 NUSIZ=3 HM=00: ok
+copy m0 NUSIZ=3 HM=70: 8 diffs, first (c1,c2)=(30, 4)
+copy m0 NUSIZ=3 HM=80: ok
+copy m0 NUSIZ=3 HM=f0: ok
+copy m0 NUSIZ=4 HM=00: ok
+copy m0 NUSIZ=4 HM=70: ok
+copy m0 NUSIZ=4 HM=80: ok
+copy m0 NUSIZ=4 HM=f0: ok
+copy m0 NUSIZ=5 HM=00: ok
+copy m0 NUSIZ=5 HM=70: ok
+copy m0 NUSIZ=5 HM=80: ok
+copy m0 NUSIZ=5 HM=f0: ok
+copy m0 NUSIZ=6 HM=00: ok
+copy m0 NUSIZ=6 HM=70: ok
+copy m0 NUSIZ=6 HM=80: ok
+copy m0 NUSIZ=6 HM=f0: ok
+nz p0 NUSIZ=1 HM=00: ok
+nz p0 NUSIZ=1 HM=70: 19 diffs, first (c1,c2)=(75, 4)
+nz p0 NUSIZ=1 HM=80: ok
+nz p0 NUSIZ=1 HM=f0: ok
+nz p0 NUSIZ=2 HM=00: ok
+nz p0 NUSIZ=2 HM=70: ok
+nz p0 NUSIZ=2 HM=80: ok
+nz p0 NUSIZ=2 HM=f0: ok
+nz p0 NUSIZ=3 HM=00: ok
+nz p0 NUSIZ=3 HM=70: 19 diffs, first (c1,c2)=(75, 4)
+nz p0 NUSIZ=3 HM=80: ok
+nz p0 NUSIZ=3 HM=f0: ok
+nz p0 NUSIZ=4 HM=00: ok
+nz p0 NUSIZ=4 HM=70: ok
+nz p0 NUSIZ=4 HM=80: ok
+nz p0 NUSIZ=4 HM=f0: ok
+nz p0 NUSIZ=5 HM=00: ok
+nz p0 NUSIZ=5 HM=70: ok
+nz p0 NUSIZ=5 HM=80: ok
+nz p0 NUSIZ=5 HM=f0: ok
+nz p0 NUSIZ=6 HM=00: ok
+nz p0 NUSIZ=6 HM=70: ok
+nz p0 NUSIZ=6 HM=80: ok
+nz p0 NUSIZ=6 HM=f0: ok
+nz p1 NUSIZ=1 HM=00: ok
+nz p1 NUSIZ=1 HM=70: 19 diffs, first (c1,c2)=(75, 4)
+nz p1 NUSIZ=1 HM=80: ok
+nz p1 NUSIZ=1 HM=f0: ok
+nz p1 NUSIZ=2 HM=00: ok
+nz p1 NUSIZ=2 HM=70: ok
+nz p1 NUSIZ=2 HM=80: ok
+nz p1 NUSIZ=2 HM=f0: ok
+nz p1 NUSIZ=3 HM=00: ok
+nz p1 NUSIZ=3 HM=70: 19 diffs, first (c1,c2)=(75, 4)
+nz p1 NUSIZ=3 HM=80: ok
+nz p1 NUSIZ=3 HM=f0: ok
+nz p1 NUSIZ=4 HM=00: ok
+nz p1 NUSIZ=4 HM=70: ok
+nz p1 NUSIZ=4 HM=80: ok
+nz p1 NUSIZ=4 HM=f0: ok
+nz p1 NUSIZ=5 HM=00: ok
+nz p1 NUSIZ=5 HM=70: ok
+nz p1 NUSIZ=5 HM=80: ok
+nz p1 NUSIZ=5 HM=f0: ok
+nz p1 NUSIZ=6 HM=00: ok
+nz p1 NUSIZ=6 HM=70: ok
+nz p1 NUSIZ=6 HM=80: ok
+nz p1 NUSIZ=6 HM=f0: ok
+nz m0 NUSIZ=1 HM=00: ok
+nz m0 NUSIZ=1 HM=70: 19 diffs, first (c1,c2)=(75, 4)
+nz m0 NUSIZ=1 HM=80: ok
+nz m0 NUSIZ=1 HM=f0: ok
+nz m0 NUSIZ=2 HM=00: ok
+nz m0 NUSIZ=2 HM=70: ok
+nz m0 NUSIZ=2 HM=80: ok
+nz m0 NUSIZ=2 HM=f0: ok
+nz m0 NUSIZ=3 HM=00: ok
+nz m0 NUSIZ=3 HM=70: 19 diffs, first (c1,c2)=(75, 4)
+nz m0 NUSIZ=3 HM=80: ok
+nz m0 NUSIZ=3 HM=f0: ok
+nz m0 NUSIZ=4 HM=00: ok
+nz m0 NUSIZ=4 HM=70: ok
+nz m0 NUSIZ=4 HM=80: ok
+nz m0 NUSIZ=4 HM=f0: ok
+nz m0 NUSIZ=5 HM=00: ok
+nz m0 NUSIZ=5 HM=70: ok
+nz m0 NUSIZ=5 HM=80: ok
+nz m0 NUSIZ=5 HM=f0: ok
+nz m0 NUSIZ=6 HM=00: ok
+nz m0 NUSIZ=6 HM=70: ok
+nz m0 NUSIZ=6 HM=80: ok
+nz m0 NUSIZ=6 HM=f0: ok
+10944 cases, TOTAL FAIL, 162
+## same cases on origin/main RTL (copy p0 NUSIZ 1,3 HM=70 -> 8 diffs each; nz -> 19 each): identical, pre-existing
+heavy: another heavy job is running; waiting for it to finish...
+copy p0 NUSIZ=1 HM=70: 8 diffs, first (c1,c2)=(30, 4)
+copy p0 NUSIZ=3 HM=70: 8 diffs, first (c1,c2)=(30, 4)
+152 cases, TOTAL FAIL, 16
+nz p0 NUSIZ=1 HM=70: 19 diffs, first (c1,c2)=(75, 4)
+nz p0 NUSIZ=3 HM=70: 19 diffs, first (c1,c2)=(75, 4)
+152 cases, TOTAL FAIL, 38

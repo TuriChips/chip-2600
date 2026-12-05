@@ -113,35 +113,45 @@ module tia_objpos #(
     endfunction
     // decode of the state in poly order: Q1 is q[0]; objdec reads q the same way, so compare with the reversed pattern
     function ev_main(input [5:0] s); ev_main = ({s[0],s[1],s[2],s[3],s[4],s[5]} == 6'b101101); endfunction
-    function ev_copy(input [5:0] s, input [2:0] n);
+    // Copy decode, NOT yet gated by NUSIZ: {count 15, count 7, count 3} one-hot. The enable is applied one update later (jcA/jcB, tA/tB below), with
+    // the NUSIZ of the advance's own colour clock (spec 6.5 Start, #342, #358): update u computes the advances of colour clock u + 1, and a write whose
+    // window opens in u + 1 changes `nusiz` only in the tick of update u + 1.
+    function [2:0] ev_copy(input [5:0] s);
         reg [5:0] r;
         begin
             r = {s[0],s[1],s[2],s[3],s[4],s[5]};
-            ev_copy = (r == 6'b111000 && (n == 3'b001 || n == 3'b011)) ||
-                      (r == 6'b101111 && (n == 3'b010 || n == 3'b011 || n == 3'b110)) ||
-                      (r == 6'b111001 && (n == 3'b100 || n == 3'b110));
+            ev_copy = {r == 6'b111001, r == 6'b101111, r == 6'b111000};
         end
     endfunction
+    function en_t(input [2:0] t, input [2:0] n);   // is the copy type t enabled by NUSIZ n
+        en_t = (t[0] & (n == 3'b001 || n == 3'b011)) | (t[1] & (n == 3'b010 || n == 3'b011 || n == 3'b110)) | (t[2] & (n == 3'b100 || n == 3'b110));
+    endfunction
+    // Only for an object whose strobe was visible (`off`): its injection is one advance ahead of the ref's decision (smp 0), so the enable is read one update
+    // later. After an HBLANK strobe (smp 1) the injection update is the decision clock itself and the enable is read at once (HMOVE-line regression, #367 review).
+    // copy start bits injected by the last update, per advance (positions in dc after it) and their types; resolved against this update's nusiz
+    reg [LAND-1:0] jcA, jcB;
+    reg [2:0]      tA, tB;
+    wire [LAND-1:0] dc_e = dc & ~(en_t(tA, nusiz) ? {LAND{1'b0}} : jcA) & ~(en_t(tB, nusiz) ? {LAND{1'b0}} : jcB);
     reg stp;
     wire [LAND-1:0] dm_k = dm & ~((motck & off) ? lm : {LAND{1'b0}});   // pipelines minus the starts the late-seen RES's own update injected
-    wire [LAND-1:0] dc_k = dc & ~((motck & off) ? lc : {LAND{1'b0}});
-    reg [LAND-1:0] jm, jc, lm, lc;   // start bits injected by the last update only (positions in dm/dc after it); a visible RES drops them (below)
+    wire [LAND-1:0] dc_k = dc_e & ~((motck & off) ? lc : {LAND{1'b0}});
+    reg [LAND-1:0] jm, jc, lm, lc, jA, jB; reg [2:0] kA, kB;   // start bits injected by the last update only (positions in dm/dc after it); a visible RES drops them (below)
     wire [1:0] smp = off ? 2'd0 : 2'd1;
     wire [2:0] sd  = off ? 3'd1 : 3'd2;   // injection depth: same landing either way   // ph at which the ref's ring is at its stepping state
     wire hz = hold & motck;   // the held reset freezes the counter and ring only in the first visible clock; HMOVE pulses in HBLANK count (spec 6.5, #203)
     always @* begin
-        stp = 1'b0; jm = {LAND{1'b0}}; jc = {LAND{1'b0}};
+        stp = 1'b0; jm = {LAND{1'b0}}; jc = {LAND{1'b0}}; jA = {LAND{1'b0}}; jB = {LAND{1'b0}}; kA = 3'd0; kB = 3'd0;
         // advance 1
-        q1 = qr; p1 = ph; m1 = dm; c1 = dc; fm1 = 0; fc1 = 0;
+        q1 = qr; p1 = ph; m1 = dm; c1 = dc_e; fm1 = 0; fc1 = 0;
         if (nadv >= 1) begin
-            fm1 = dm[LAND-1]; fc1 = dc[LAND-1];
-            m1 = {dm[LAND-2:0], 1'b0}; c1 = {dc[LAND-2:0], 1'b0};
+            fm1 = dm[LAND-1]; fc1 = dc_e[LAND-1];
+            m1 = {dm[LAND-2:0], 1'b0}; c1 = {dc_e[LAND-2:0], 1'b0};
             stp = (ph == 2'd3) & ~hz; p1 = hz ? ph : ph + 2'd1;
             if (stp) q1 = nxt(qr);
             if ((ph == smp) & ~hz) begin
                 if (ev_main(qr)) m1[sd] = 1'b1;
-                if (ev_copy(qr, nusiz)) c1[sd] = 1'b1;
-                jm[sd] = ev_main(qr); jc[sd] = ev_copy(qr, nusiz);
+                if (off ? |ev_copy(qr) : en_t(ev_copy(qr), nusiz)) c1[sd] = 1'b1;
+                jm[sd] = ev_main(qr); jc[sd] = off ? |ev_copy(qr) : en_t(ev_copy(qr), nusiz); jA[sd] = off & |ev_copy(qr); kA = off ? ev_copy(qr) : 3'd0;
             end
         end
         // advance 2
@@ -149,12 +159,12 @@ module tia_objpos #(
         if (nadv == 2) begin
             fm2 = m1[LAND-1]; fc2 = c1[LAND-1];
             m2 = {m1[LAND-2:0], 1'b0}; c2 = {c1[LAND-2:0], 1'b0};
-            jm = {jm[LAND-2:0], 1'b0}; jc = {jc[LAND-2:0], 1'b0};
+            jm = {jm[LAND-2:0], 1'b0}; jc = {jc[LAND-2:0], 1'b0}; jA = {jA[LAND-2:0], 1'b0};
             if (p1 == 2'd3 && !hz) q2 = nxt(q1);
             if (p1 == smp && !hz) begin
                 if (ev_main(q1)) m2[sd] = 1'b1;
-                if (ev_copy(q1, nusiz)) c2[sd] = 1'b1;
-                jm[sd] = ev_main(q1); jc[sd] = ev_copy(q1, nusiz);
+                if (off ? |ev_copy(q1) : en_t(ev_copy(q1), nusiz)) c2[sd] = 1'b1;
+                jm[sd] = ev_main(q1); jc[sd] = off ? |ev_copy(q1) : en_t(ev_copy(q1), nusiz); jB[sd] = off & |ev_copy(q1); kB = off ? ev_copy(q1) : 3'd0;
             end
             p2 = hz ? p1 : p1 + 2'd1;
         end
@@ -229,6 +239,7 @@ module tia_objpos #(
         if (rst) begin
             qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; rsk <= 1'b0; hold <= 1'b1; lose <= 1'b0; off <= 1'b0; lkd <= 1'b0;   // rst leaves the object as a RES in HBLANK (spec 5)
             act <= 1'b0; sm <= {LAND{1'b0}}; sc <= {LAND{1'b0}}; am <= 1'b0; ac <= 1'b0; kk <= 3'd0; eo <= 2'd1; dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}}; lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
+            jcA <= {LAND{1'b0}}; jcB <= {LAND{1'b0}}; tA <= 3'd0; tB <= 3'd0;
         end else if (cc) begin
             rsk <= motck & (radv == 2'd2) & ~hold;
             act <= act2; sm <= sm2; sc <= sc2; am <= am2; ac <= ac2; kk <= kk2; eo <= (e0 == 2'd3) ? 2'd3 : e0 + 2'd1;
@@ -237,7 +248,7 @@ module tia_objpos #(
                 hold <= ~mcur; lose <= mcur; off <= mcur; lkd <= ~real_rs;
                 // A visible RES: the ref loses the advance of colour clock s, this block still takes it (it sees the RES one update late), so a start that advance
                 // injected is dropped; in HBLANK the ref's advance (an HMOVE pulse) really happened before the strobe and the start stays (#214 review).
-                lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
+                lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}}; jcA <= {LAND{1'b0}}; jcB <= {LAND{1'b0}}; tA <= 3'd0; tB <= 3'd0;
                 // A real strobe issues no start of its own for players and missiles, in HBLANK too (spec 6.5, #266): the pipelines are emptied. What was in flight
                 // (dm_k / dc_k) is carried by the shadow above (act, sm, sc), which re-phases it to L or drops it. The lock reset keeps its pipelines.
                 dm <= real_rs ? {LAND{1'b0}} : dm_k;
@@ -245,7 +256,7 @@ module tia_objpos #(
                 // RESBL's own start stays: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper (blank arm, pixel 2).
                 if (BALL & real_rs) dm <= mcur ? INJ : (INJ >> 1);
             end else begin
-                qr <= q2; ph <= p2; dm <= m2; dc <= c2; lm <= jm; lc <= jc;
+                qr <= q2; ph <= p2; dm <= m2; dc <= c2; lm <= jm; lc <= jc; jcA <= jA; jcB <= jB; tA <= kA; tB <= kB;
                 if (hold & motck) hold <= 1'b0;
                 lose <= 1'b0; lkd <= 1'b0;
                 // A lock whose first update was the last visible clock but one: the lost advance of its 2nd clock (the ref's s+1 reset) falls in HBLANK, where the
