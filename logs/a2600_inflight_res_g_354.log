@@ -1,0 +1,6 @@
+heavy: another heavy job is running; waiting for it to finish...
+G DIFF rtl nusiz=0 hmp0=F0 release c=64: M0 at P0+4 (rtl), model +3
+G DIFF rtl nusiz=5 hmp0=F0 release c=65: M0 at P0+6 (rtl), model +5
+G DIFF rtl nusiz=7 hmp0=00 release c=66: M0 at P0+10 (rtl), model +9
+part G: 135 cases (3 on the early-landing window), 3 with a difference
+exit 1
