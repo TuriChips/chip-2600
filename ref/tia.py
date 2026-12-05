@@ -77,6 +77,7 @@ class Tia:
         self.wr_prev = 0; self.phi2 = 1
         self.el = (0, 0, 0, 0, 0)
         self.gl = [(0, 0, 0, 0), (0, 0, 0, 0)]      # GRPx new/old as the scan sees them: the registers one colour clock ago (midline-grp)
+        self.lockres = [0, 0]           # per missile: the reset was asserted in the lock's 1st clock n (RESMPx = 1 in n)
         self.lock = [0, 0]              # per missile: the lock's reset event of the previous clock (it spans two clocks like a strobe)
         self.mark_main = [False, False]; self.was_active = [False, False]
         self.lastidx = [0, 0]
@@ -194,7 +195,8 @@ class Tia:
             if i in (2, 3) and r['resmp%d' % (i - 2)] and (newlock[i - 2] or self.lock[i - 2]):
                 res[i] = 1                                  # RESMP lock: a RESMx-like reset in this and the next clock
             oc.step(0, res[i], hb, (ec >> i) & 1, nus[i] & 7)
-            if i in (2, 3) and r['resmp%d' % (i - 2)] and self.lock[i - 2]:
+            if i in (2, 3) and self.lock[i - 2] and (r['resmp%d' % (i - 2)] or self.lockres[i - 2]):
+                # RESMP = 1 in n only (released in n + 1, spec 6.5, #343/#354): n+1's own advance is kept, so the missile lands 1 pixel early
                 oc.preadvance(2, nus[i] & 7)                # lock on bit 2's entry clock = the old 2w - 2 count plus 2 (see ObjClock.preadvance)
             ev = oc.events
             # spec 6.5 "RES vs what is already in flight" (#242, #244, #266), strobe in any colour clock.  From the strobe's first clock s on, every start in
@@ -287,6 +289,7 @@ class Tia:
                     bit = self.mg[i - 2].step(0, stp, st, size, int(bool(en)))
                 bit |= passed
                 gfx[name] = bit
+        self.lockres = [int(newlock[k] and r['resmp%d' % k]) for k in (0, 1)]
         self.lock = list(newlock)
         # collisions (VBLANK D1 gates only)
         objs = dict(p0=gfx['p0'], p1=gfx['p1'], m0=gfx['m0'], m1=gfx['m1'], bl=gfx['bl'], pf=pf)

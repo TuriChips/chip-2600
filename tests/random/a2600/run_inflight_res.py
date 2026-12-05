@@ -9,7 +9,8 @@ Same harness as run_res_landing.py (CPU cycle n -> write; COLUP0=$0E, COLUBK=0, 
   F  (--part f, #257 review): a read-modify-write on RESxx (INC RESP0: two writes in consecutive CPU cycles, strobes at s and s + 3) while a start is
      in flight.  The second strobe is a strobe of its own: a start the first one re-phased to L1 is still in flight for it (s + 3 < L1 <= L2), so it draws at
      L2 = (s + 3) + 5 (P) / + 4 (M, BL), the same pixels as the second strobe alone.  P0/M0 NUSIZ 0 and 1, BL; RES on line 1 at c0, pair on line 2 at c1, c1 + 1.
-  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f] [--rtl-dir DIR] [--model-only]
+  G  (--part g, #354): RESMP release whose window opens in the lock's 2nd clock: M0 lands at P0 + 3/5/9 (one early), see part_g.
+  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g] [--rtl-dir DIR] [--model-only]
 """
 import sys, os, argparse
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -146,8 +147,34 @@ def part_f(vvp):
     print("part F: %d cases, %d with a difference" % (n, bad)); return bad
 
 
+def part_g(vvp):
+    """G (#354, spec 6.5 "RESMP is a level gate"): the release's window opens in the lock's 2nd clock n + 1 (RESMPx = 1 in n only): the reset is asserted in n only and
+    the advance of n + 1 is kept, so M0 lands one pixel BEFORE the contract: P0's first pixel + 3 / 5 / 9 (NUSIZ0 = 0 / 5 / 7, window at s - P0 = 6 / 8 / 12), not
+    + 4 / 6 / 10.  Every other release phase keeps the contract (checked on the model, absolute; rtl compared per pixel).  P0 is shifted by HMP0 = 0 / $F0 / $E0 + HMOVE
+    so that the window reaches the 2nd clock at every size.  The lock is held since line 1; release on line 3; M0 (GRP0 = 0) read on line 4."""
+    bad = n = hit = 0
+    first = lambda v: next((x for x in range(160) if v[x]), None)
+    for nz, c4, wo in ((0, 4, 6), (5, 6, 8), (7, 10, 12)):
+        for hm in (0, 0xF0, 0xE0):
+            base = {1: (0x06, 0x0E), 2: (0x09, 0), 3: (0x04, nz), 4: (0x0A, 0), 6: (0x1D, 0x02), 7: (0x28, 0x02), 137: (0x10, 0), 140: (0x20, hm), 156: (0x2A, 0)}
+            stim, mod = run({**base, 5: (0x1B, 0xFF), 6: (0x1D, 0)}, 6)
+            P = first(px(mod, line_start(mod, 4), 0))
+            for c2 in range(56, 71):
+                stim, mod = run({**base, 5: (0x1B, 0), 228 + c2: (0x28, 0)}, 6); n += 1
+                F = line_start(mod, 4); m = px(mod, F, 0); off = first(m) - P
+                want = c4 - 1 if 3 * c2 - 65 - P == wo else c4
+                hit += want != c4
+                if off != want:
+                    bad += 1; print("G DIFF model nusiz=%d hmp0=%02X release c=%d: M0 at P0%+d, ruling %+d" % (nz, hm, c2, off, want)); continue
+                if vvp:
+                    r = px(R.sim(vvp, stim, "ig"), F, 1)
+                    if r != m:
+                        bad += 1; print("G DIFF rtl nusiz=%d hmp0=%02X release c=%d: M0 at P0%+d (rtl), model %+d" % (nz, hm, c2, first(r) - P, off))
+    print("part G: %d cases (%d on the early-landing window), %d with a difference" % (n, hit, bad)); return bad
+
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdef"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdefg"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
     o = ap.parse_args()
     vvp = None if o.model_only else R.build(o.rtl_dir)
     f = 0
@@ -157,4 +184,5 @@ if __name__ == "__main__":
     if "d" in o.part: f += part_d(vvp)
     if "e" in o.part: f += part_e(vvp)
     if "f" in o.part: f += part_f(vvp)
+    if "g" in o.part: f += part_g(vvp)
     sys.exit(1 if f else 0)
