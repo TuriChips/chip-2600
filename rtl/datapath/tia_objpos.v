@@ -100,7 +100,8 @@ module tia_objpos #(
 
     // advance count of this update
     // Reset wins: an advance in any colour clock that overlaps the strobe window (s, and the first tick of s + 1) is lost.
-    wire [1:0] nadv = (rs | lose) ? 2'd0 :
+    wire lose_e = lose & ~(lkd & ~resmp);   // lock's 2nd clock: the advance is lost only if RESMPx is still 1 there (level gate, spec 6.5; #369)
+    wire [1:0] nadv = (rs | lose_e) ? 2'd0 :
                       ~motck ? {1'b0, ec} :
                       sk ? 2'd0 :
                       ec ? 2'd2 : 2'd1;

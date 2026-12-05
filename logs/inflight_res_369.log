@@ -1,0 +1,18 @@
+part a:
+part A: 33 cases, 0 differences
+part b:
+part B: 154 cases, 0 with a difference
+part c:
+part C: 504 cases, 0 with a difference
+part d:
+part D: 224 cases, 0 with a difference
+part e:
+part E: 672 cases, 0 with a difference
+part f:
+part F: 105 cases, 0 with a difference
+part g:
+part G: 135 cases (3 on the early-landing window), 0 with a difference
+part h:
+  model ..........#######.......
+  rtl   ...........######.......
+part H: 16 cases (8 with the late start on line 4), 3 differences
