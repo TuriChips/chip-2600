@@ -570,6 +570,71 @@ module tb_top;
     $display("T5R (3) player start due at s + 1 / s + 2: checks %0d  fails=%0d checks=%0d", nsc, fails, nchk);
 
 
+    // ------------------------------------------------------------------ T5C: NUSIZ copy enable at the step-out boundary (spec 6.5 "Start", chip-2600#342, #360)
+    // Player P0, GRP0 = $80 (one pixel per copy), RESP0 never strobed: after rst the main copy is at pixel 3 on every line and the NUSIZ copies are at
+    // 19, 35, 67 (counts 3, 7, 15), each 6 advances (= 6 pixels at 1x) after its step-out: step-out pixel so = 13, 29, 61.  A write in cycle c on line 1
+    // holds from pixel s = 3c - 65 (4.3 C4).  Spec: which copies start is decided by NUSIZ D2-D0 in the step-out's own colour clock, in both directions,
+    // so copy k is present iff the value held in pixel so_k enables it: B if s <= so_k, else A.  Copy enables: count 3 <- 001, 011; count 7 <- 010, 011, 110;
+    // count 15 <- 100, 110.  All ordered pairs (A, B), A != B, over {000, 001, 010, 011, 100, 110, 101}, every cycle c with s within 5 of some so_k.
+    // Exact column check when neither A nor B is 101.  With a 101 side the stretched start (+1) and width are not what is under test (6.5 "Start"
+    // leaves the width to the live NUSIZ): there each copy region [f, f+2] must be lit iff the copy is expected, and nothing outside the main copy
+    // region (3-7) and the copy regions may be lit.  Merged HMOVE pair on the step-out clock: not covered here (needs a pulse-pair hand derivation).
+    begin : t5c
+      integer ia, ib, kc, so, f, ok, cwn, sw, ex, nn, anyl, outl, xx2, bad2, ci, covg [0:2][0:2];
+      reg [2:0] va, vb;
+      reg ea, eb;
+      reg [0:2] expc;
+      nsc = 0;
+      for (kc = 0; kc < 3; kc = kc + 1) for (ci = 0; ci < 3; ci = ci + 1) covg[kc][ci] = 0;
+      for (ia = 0; ia < 7; ia = ia + 1) for (ib = 0; ib < 7; ib = ib + 1) if (ia != ib) begin
+        case (ia) 0: va = 3'b000; 1: va = 3'b001; 2: va = 3'b010; 3: va = 3'b011; 4: va = 3'b100; 5: va = 3'b110; default: va = 3'b101; endcase
+        case (ib) 0: vb = 3'b000; 1: vb = 3'b001; 2: vb = 3'b010; 3: vb = 3'b011; 4: vb = 3'b100; 5: vb = 3'b110; default: vb = 3'b101; endcase
+        for (cwn = 22; cwn <= 52; cwn = cwn + 1) begin
+          sw = 3 * cwn - 65; ok = 0;
+          for (kc = 0; kc < 3; kc = kc + 1) begin so = (kc == 0) ? 13 : (kc == 1) ? 29 : 61; if (sw >= so - 5 && sw <= so + 5) ok = 1; end
+          if (ok) begin
+            clear_ops; mode = 0; junk_en = 0; setup_common;
+            W(7, A_NUSIZ0, {5'b0, va}); W(8, A_GRP0, 8'h80); W(76 + cwn, A_NUSIZ0, {5'b0, vb});
+            run_scene(4 * 456);
+            for (nn = 1; nn <= 2; nn = nn + 1) begin
+              clear_sets; st[3 + 8] = 1;
+              for (kc = 0; kc < 3; kc = kc + 1) begin
+                so = (kc == 0) ? 13 : (kc == 1) ? 29 : 61; f = so + 6;
+                case (kc) 0: begin ea = (va == 3'b001 || va == 3'b011); eb = (vb == 3'b001 || vb == 3'b011); end
+                          1: begin ea = (va == 3'b010 || va == 3'b011 || va == 3'b110); eb = (vb == 3'b010 || vb == 3'b011 || vb == 3'b110); end
+                          default: begin ea = (va == 3'b100 || va == 3'b110); eb = (vb == 3'b100 || vb == 3'b110); end endcase
+                ex = (nn == 2) ? eb : ((sw <= so) ? eb : ea);
+                expc[kc] = ex[0];
+                if (ex != 0) st[f + 8] = 1;
+                if (nn == 1 && sw >= so - 3 && sw <= so + 3 && eb != ea && (kc == 0 || sw != so)) begin
+                  ci = (sw < so) ? 0 : (sw == so ? 1 : 2);
+                  covg[kc][ci] = covg[kc][ci] + 1;
+                end
+              end
+              if (va != 3'b101 && vb != 3'b101) check_row(nn, -1, "T5C copy enable", ia * 10 + ib, cwn);
+              else begin
+                bad2 = 0;
+                for (xx2 = 0; xx2 < 160; xx2 = xx2 + 1) begin
+                  outl = lit(nn, xx2);
+                  if (!(xx2 >= 3 && xx2 <= 7) && !(xx2 >= 19 && xx2 <= 21) && !(xx2 >= 35 && xx2 <= 37) && !(xx2 >= 67 && xx2 <= 69) && outl) bad2 = bad2 + 1;
+                end
+                for (kc = 0; kc < 3; kc = kc + 1) begin
+                  f = ((kc == 0) ? 13 : (kc == 1) ? 29 : 61) + 6;
+                  anyl = lit(nn, f) | lit(nn, f + 1) | lit(nn, f + 2);
+                  if ((anyl != 0) != expc[kc]) bad2 = bad2 + 1;
+                end
+                nchk = nchk + 1;
+                if (bad2 != 0) begin fails = fails + 1; if (fails <= 80) $display("FAIL: T5C copy enable (101 side) line %0d A=%0d B=%0d c=%0d: %0d region(s) wrong", nn, va, vb, cwn, bad2); end
+              end
+            end
+            nsc = nsc + 1;
+          end
+        end
+      end
+      for (kc = 0; kc < 3; kc = kc + 1) for (ci = 0; ci < 3; ci = ci + 1) ck(covg[kc][ci] > 0 || (kc != 0 && ci == 1), "T5C: window position (before/at/after step-out; at only for copy 3, s = 3c - 65 never hits 29, 61) never reached");
+      $display("T5C copy-enable scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+    end
+
     $display("checks: %0d  failures: %0d", nchk, fails);
     if (fails == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", fails, nchk);
     $finish;
