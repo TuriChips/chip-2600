@@ -55,13 +55,18 @@ def build(rtl_dir):
     rtl_dir = os.path.abspath(rtl_dir)
     out = os.path.join(BUILD, "tb_tia_cmp_%s.vvp" % hashlib.sha1(rtl_dir.encode()).hexdigest()[:10])
     files = [l.strip() for l in open(os.path.join(rtl_dir, "rtl", "files.f")) if l.strip() and not l.startswith("#")]
-    r = subprocess.run(["iverilog", "-g2012", "-o", out, os.path.join(HERE, "tb_tia_cmp.sv")] + [os.path.join(rtl_dir, f) for f in files], capture_output=True, text=True)
-    if r.returncode: print(r.stderr); sys.exit(2)
+    tmp = "%s.%d.tmp" % (out, os.getpid())  # build aside, os.replace below: a running sim keeps its old inode (#382)
+    r = subprocess.run(["iverilog", "-g2012", "-o", tmp, os.path.join(HERE, "tb_tia_cmp.sv")] + [os.path.join(rtl_dir, f) for f in files], capture_output=True, text=True)
+    if r.returncode:
+        print(r.stderr)
+        if os.path.exists(tmp): os.remove(tmp)
+        sys.exit(2)
+    os.replace(tmp, out)
     return out
 
 
 def sim(vvp, stim, tag):
-    sf, of = os.path.join(BUILD, "tia_%s.stim" % tag), os.path.join(BUILD, "tia_%s.out" % tag)
+    sf, of = os.path.join(BUILD, "tia_%s_%d.stim" % (tag, os.getpid())), os.path.join(BUILD, "tia_%s_%d.out" % (tag, os.getpid()))
     open(sf, "w").write("".join("%x\n" % ((s[0] << 22) | (s[1] << 21) | (s[2] << 20) | (s[3] << 14) | (s[4] << 6) | s[5]) for s in stim))
     r = subprocess.run(["vvp", vvp, "+STIM=" + sf, "+OUT=" + of, "+N=%d" % len(stim)], capture_output=True, text=True)
     if r.returncode or "need" in r.stdout: print(r.stdout, r.stderr); sys.exit(2)
@@ -69,6 +74,7 @@ def sim(vvp, stim, tag):
     for l in open(of):
         f = l.split()
         rows.append(tuple(int(x, 16) if 'x' not in x.lower() else -1 for x in f))
+    os.remove(sf); os.remove(of)
     return rows
 
 
