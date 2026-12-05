@@ -65,6 +65,7 @@ module tia_objpos #(
     reg        hold;        // RES in HBLANK: reset held (ec ignored) until blank ends
     reg        res_d;
     reg        mcur;        // motck of the previous update = visibility of THIS colour clock (a RES is classified by s, not by the lookahead s + 1; #255)
+    reg        frz;         // the first-visible-clock freeze (hz) has happened since the last strobe (the ring now lags the ref's by one advance)
     reg        lkd;         // the last update was a lock reset
     reg        off;         // last RES was visible: the ring runs one advance behind the ref's (ref resets at s, s+1; this at s+1, s+2)
     localparam [2:0] LC = (LAND == 7) ? 3'd4 : 3'd3;    // L = the LC-th advance after the window (4th player, 3rd missile/ball), spec 6.5 (#266)
@@ -142,7 +143,9 @@ module tia_objpos #(
     wire [LAND-1:0] dc_k = dc_e & ~((motck & off) ? lc : {LAND{1'b0}});
     reg [LAND-1:0] jm, jc, lm, lc, jA, jB; reg [2:0] kA, kB;   // start bits injected by the last update only (positions in dm/dc after it); a visible RES drops them (below)
     wire [1:0] smp = off ? 2'd0 : 2'd1;
-    wire [2:0] sd  = off ? 3'd1 : 3'd2;   // injection depth: same landing either way   // ph at which the ref's ring is at its stepping state
+    // injection depth: same landing either way. The ring is one advance behind the ref's after an HBLANK strobe only once the first-visible-clock freeze
+    // (hz) has taken place (`frz`); a start sampled before it (HMOVE pulses carry the decode to the comb's end, HM $60/$70, #391) has no lag: inject 1 deep.
+    wire [2:0] sd  = (off | ~frz) ? 3'd1 : 3'd2;
     wire hz = hold & motck;   // the held reset freezes the counter and ring only in the first visible clock; HMOVE pulses in HBLANK count (spec 6.5, #203)
     always @* begin
         stp = 1'b0; jm = {LAND{1'b0}}; jc = {LAND{1'b0}}; jA = {LAND{1'b0}}; jB = {LAND{1'b0}}; kA = 3'd0; kB = 3'd0;
@@ -242,6 +245,7 @@ module tia_objpos #(
         if (rst) begin res_d <= 1'b0; mcur <= 1'b0; nza <= 3'd0; gap <= 1'b0; end
         else if (cc) begin res_d <= res; mcur <= motck; gap <= ~|nadv; nza <= nz_s; end   // edge seen at cc ticks only: the level rises on a non-cc tick
         if (rst) begin
+            frz <= 1'b0;
             qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; rsk <= 1'b0; hold <= 1'b1; lose <= 1'b0; off <= 1'b0; lkd <= 1'b0;   // rst leaves the object as a RES in HBLANK (spec 5)
             act <= 1'b0; sm <= {LAND{1'b0}}; sc <= {LAND{1'b0}}; am <= 1'b0; ac <= 1'b0; kk <= 3'd0; eo <= 2'd1; dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}}; lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
             jcA <= {LAND{1'b0}}; jcB <= {LAND{1'b0}}; tA <= 3'd0; tB <= 3'd0;
@@ -250,7 +254,7 @@ module tia_objpos #(
             act <= act2; sm <= sm2; sc <= sc2; am <= am2; ac <= ac2; kk <= kk2; eo <= (e0 == 2'd3) ? 2'd3 : e0 + 2'd1;
             if (rs) begin
                 qr <= 6'd0; ph <= real_rs ? 2'd0 : 2'd2; sk <= 1'b0;
-                hold <= ~mcur; lose <= mcur; off <= mcur; lkd <= ~real_rs;
+                hold <= ~mcur; lose <= mcur; off <= mcur; lkd <= ~real_rs; frz <= 1'b0;
                 // A visible RES: the ref loses the advance of colour clock s, this block still takes it (it sees the RES one update late), so a start that advance
                 // injected is dropped; in HBLANK the ref's advance (an HMOVE pulse) really happened before the strobe and the start stays (#214 review).
                 lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}}; jcA <= {LAND{1'b0}}; jcB <= {LAND{1'b0}}; tA <= 3'd0; tB <= 3'd0;
@@ -262,7 +266,7 @@ module tia_objpos #(
                 if (BALL & real_rs) dm <= mcur ? INJ : (INJ >> 1);
             end else begin
                 qr <= q2; ph <= p2; dm <= m2; dc <= c2; lm <= jm; lc <= jc; jcA <= jA; jcB <= jB; tA <= kA; tB <= kB;
-                if (hold & motck) hold <= 1'b0;
+                if (hold & motck) begin hold <= 1'b0; frz <= 1'b1; end
                 lose <= 1'b0; lkd <= 1'b0;
                 // A lock whose first update was the last visible clock but one: the lost advance of its 2nd clock (the ref's s+1 reset) falls in HBLANK, where the
                 // ref has no advance to lose, so the ring is one advance further behind than the ph = 2 it was reset to (#233 review, lock at pixel 158).
