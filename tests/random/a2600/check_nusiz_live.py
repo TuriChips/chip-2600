@@ -33,8 +33,26 @@ for c, sol in ((23, 4), (24, 7), (25, 10)):
     ]
 for c in (26, 27, 28):
     CASES.append(("000>001 c=%d copy" % c, 0, 0x80, 1, c, {3, 19} if c == 26 else {3}))
-for c in (27, 28):
-    CASES.append(("001>000 c=%d copy" % c, 1, 0x80, 0, c, {3, 19}))
+for c in (26, 27, 28):
+    CASES.append(("001>000 c=%d copy" % c, 1, 0x80, 0, c, {3} if c == 26 else {3, 19}))
+
+# Far copy (spec 6.5 Start, chip-2600#342 seed 52, moved +1 clock because the Drive phase only gives s = 1 mod 3, #356 replay):
+# COLUP1 != 0, GRP1 = $E0, NUSIZ1 = 110 from the line start, RESP1 on line 1 at c = 29 (s = 22; main copy 27 on line 2), count-15 copy at 91,
+# step-out at s = 85 (c = 50).  A second NUSIZ1 write at c = 50 cancels the copy; at c = 51 (s = 88) it has started.
+def far_run(c2=None, nz2=0):
+    d = C.Drive()
+    d.ops[(1, 0)] = (0x07, 0xFF); d.ops[(1, 2)] = (0x1C, 0xE0); d.ops[(1, 4)] = (0x05, 6); d.ops[(1, 29)] = (0x11, 0)
+    if c2 is not None: d.ops[(2, c2)] = (0x05, nz2)
+    d.run(4)
+    row = d.pix[2]
+    return {x for x in row if 80 <= x < 160 and row[x][0] != 0}   # from 80 on: the main (27) and medium (59) copies are not under test
+
+
+FAR = [("far copy, no 2nd write", None, 0, {91, 92, 93}),
+       ("far copy 110>101 at step-out s=85", 50, 5, set()),
+       ("far copy 110>000 at step-out s=85", 50, 0, set()),
+       ("far copy 110>101 after start s=88", 51, 5, R(92, 97)),
+       ("far copy 110>000 after start s=88", 51, 0, {91, 92, 93})]
 
 
 def lock_case(c=24, nz_to=0, nz_from=7):
@@ -59,9 +77,14 @@ if __name__ == "__main__":
         ok = got == want
         bad += not ok
         print("%s %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "  got %s want %s" % (sorted(got), sorted(want))))
+    for name, c2, nz2, want in FAR:
+        got = far_run(c2, nz2)
+        ok = got == want
+        bad += not ok
+        print("%s %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "  got %s want %s" % (sorted(got), sorted(want))))
     px, mx = lock_case()
     ok = mx == 10
     bad += not ok
     print("%s RESMP lock after 111>000 at c=24: missile first pixel %s (player %s), want 10" % ("PASS" if ok else "FAIL", mx, px))
-    print("%d cases, %d failures" % (len(CASES) + 1, bad))
+    print("%d cases, %d failures" % (len(CASES) + len(FAR) + 1, bad))
     sys.exit(1 if bad else 0)
