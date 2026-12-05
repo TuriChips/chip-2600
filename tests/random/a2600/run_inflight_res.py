@@ -12,7 +12,8 @@ Same harness as run_res_landing.py (CPU cycle n -> write; COLUP0=$0E, COLUBK=0, 
   G  (--part g, #354): RESMP release whose window opens in the lock's 2nd clock: M0 lands at P0 + 3/5/9 (one early), see part_g.
   H  (--part h, #370): the RESMP lock's reset is a RES for the in-flight rules (spec 6.5 "RESMP is a level gate"): a release whose window opens just after the lock
      while the lock line's missile start (due at n + 2) is in flight re-phases that start to L = n + 4 (2 pixels later on that line only), see part_h.
-  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g|h] [--rtl-dir DIR] [--model-only]
+  I  (--part i, #381): RESMP release in n + 1 = the first HBLANK clock (lock at pixel 159), see part_i.
+  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g|h|i] [--rtl-dir DIR] [--model-only]
 """
 import sys, os, argparse
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -198,8 +199,32 @@ def part_h(vvp):
     print("part H: %d cases (%d with the late start on line 4), %d differences" % (n, late, bad)); return bad
 
 
+def part_i(vvp):
+    """I (#381, from the #379 review): RESMP release in n + 1 when n + 1 is the first HBLANK clock (the lock's n is the last visible clock, pixel 159).  There is
+    no advance in n + 1 to lose, so spec 6.5 "RESMP is a level gate" lands M0 as a lock in both clocks.  P0 is moved by RESP0 (line 1, c1 = 66..75) x HMP0 0/$F0/$E0
+    + HMOVE (2, 4); NUSIZ0 0/5/7; ENAM0 2, RESMP0 = 2 held from line 1 (1, 10); release at every c on line 3 and at (4, 0..2).  Reproducer: COLUP0 $0E, COLUBK 0,
+    NUSIZ0 0, CTRLPF 0, ENAM0 2, RESP0 (1,73), HMP0 $F0 (1,64), HMOVE (2,4), RESMP0 = 2 (3,50), RESMP0 = 0 (4,0).  Lines 4-6 compared per pixel, rtl vs model."""
+    bad = n = 0
+    rel = [3 * 76 + c for c in range(76)] + [4 * 76 + c for c in range(3)]
+    for nz in (0, 5, 7):
+        for hm in (0, 0xF0, 0xE0):
+            for c1 in range(66, 76):
+                for rn in rel:
+                    w = {1: (0x06, 0x0E), 2: (0x09, 0), 3: (0x04, nz), 4: (0x0A, 0), 6: (0x1D, 0x02), 10: (0x28, 2), 76 + 64: (0x20, hm), 76 + c1: (0x10, 0), 152 + 4: (0x2A, 0)}
+                    w[rn] = (0x28, 0)
+                    stim, mod = run(w, 7); n += 1
+                    if vvp:
+                        r = R.sim(vvp, stim, "ii")
+                        for L in (4, 5, 6):
+                            F = line_start(mod, L); m = px(mod, F, 0); rr = px(r, F, 1)
+                            if rr != m:
+                                bad += 1; f = lambda v: "".join(".#"[b] for b in v[:8]) + "..." + "".join(".#"[b] for b in v[-8:])
+                                print("I DIFF nusiz=%d hmp0=%02X resp0 c=%d release at cycle %d line %d\n  model %s\n  rtl   %s" % (nz, hm, c1, rn, L, f(m), f(rr)))
+    print("part I: %d cases, %d line differences" % (n, bad)); return bad
+
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdefgh"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdefghi"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
     o = ap.parse_args()
     vvp = None if o.model_only else R.build(o.rtl_dir)
     f = 0
@@ -211,4 +236,5 @@ if __name__ == "__main__":
     if "f" in o.part: f += part_f(vvp)
     if "g" in o.part: f += part_g(vvp)
     if "h" in o.part: f += part_h(vvp)
+    if "i" in o.part: f += part_i(vvp)
     sys.exit(1 if f else 0)
