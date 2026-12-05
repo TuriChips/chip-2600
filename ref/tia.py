@@ -61,7 +61,7 @@ class Tia:
         self.ht = H.TiaHtime()
         self.hm = HM.TiaHmove()
         self.r = {n: 0 for n, _ in FIELDS.values()}
-        self.gl = [(0, 0, 0, 0), (0, 0, 0, 0)]
+        self.gl = [(0, 0, 0, 0), (0, 0, 0, 0)]; self.el = (0, 0, 0, 0, 0)
         self.r.update(vblank=0, grp0_old=0, grp1_old=0, enabl_old=0)      # vblank packed {D7, D6, D1}
         self.oc = [K.ObjClock() for _ in OBJS]
         self.pend = [[] for _ in OBJS]
@@ -75,6 +75,7 @@ class Tia:
         self.pf_s1 = 0; self.right = 0
         self.al = self.dl = 0; self.sel_l = 0; self.rw_l = 1
         self.wr_prev = 0; self.phi2 = 1
+        self.el = (0, 0, 0, 0, 0)
         self.gl = [(0, 0, 0, 0), (0, 0, 0, 0)]      # GRPx new/old as the scan sees them: the registers one colour clock ago (midline-grp)
         self.lock = [0, 0]              # per missile: the lock's reset event of the previous clock (it spans two clocks like a strobe)
         self.mark_main = [False, False]; self.was_active = [False, False]
@@ -168,6 +169,8 @@ class Tia:
         r = self.r
         gprev = self.gl                 # the player scan reads GRP as it was one colour clock ago (midline-grp, hardware)
         self.gl = [(r['grp%d' % k], r['grp%d_old' % k], r['vdelp%d' % k], r['refp%d' % k]) for k in (0, 1)]
+        eprev = self.el                 # spec 6.5 Enable read latency (#345): EN as it was one colour clock ago
+        self.el = (r['enam0'], r['enam1'], r['enabl'], r['enabl_old'], r['vdelbl'])
         hb = ov['hblank']
         # playfield index
         if h1e:
@@ -274,7 +277,7 @@ class Tia:
                         self.lastidx[i] = sc.idx
             else:
                 size = (r['nusiz%d' % (i - 2)] >> 4) & 3 if i < 4 else (r['ctrlpf'] >> 4) & 3
-                en = (r['enam%d' % (i - 2)] and not r['resmp%d' % (i - 2)]) if i < 4 else (r['enabl_old'] if r['vdelbl'] else r['enabl'])
+                en = (eprev[i - 2] and not r['resmp%d' % (i - 2)]) if i < 4 else (eprev[3] if eprev[4] else eprev[2])
                 bit = 0; passed = 0
                 for j in range(max(adv, 1)):
                     st = fl[j][0] if j < adv else False
