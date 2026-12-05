@@ -10,7 +10,9 @@ Same harness as run_res_landing.py (CPU cycle n -> write; COLUP0=$0E, COLUBK=0, 
      in flight.  The second strobe is a strobe of its own: a start the first one re-phased to L1 is still in flight for it (s + 3 < L1 <= L2), so it draws at
      L2 = (s + 3) + 5 (P) / + 4 (M, BL), the same pixels as the second strobe alone.  P0/M0 NUSIZ 0 and 1, BL; RES on line 1 at c0, pair on line 2 at c1, c1 + 1.
   G  (--part g, #354): RESMP release whose window opens in the lock's 2nd clock: M0 lands at P0 + 3/5/9 (one early), see part_g.
-  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g] [--rtl-dir DIR] [--model-only]
+  H  (--part h, #370): the RESMP lock's reset is a RES for the in-flight rules (spec 6.5 "RESMP is a level gate"): a release whose window opens just after the lock
+     while the lock line's missile start (due at n + 2) is in flight re-phases that start to L = n + 4 (2 pixels later on that line only), see part_h.
+  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g|h] [--rtl-dir DIR] [--model-only]
 """
 import sys, os, argparse
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -173,8 +175,31 @@ def part_g(vvp):
     print("part G: %d cases (%d on the early-landing window), %d with a difference" % (n, hit, bad)); return bad
 
 
+def part_h(vvp):
+    """H (#370): M0 locked on every line (RESMP0 = 2), released by a write whose window opens just after the lock (line 4, c = 24..26) with the lock line's start in
+    flight.  The lock's reset is the RES strobe of "RES vs what is already in flight": the start due at n + 2 draws at L = n + 4.  Reproducer from the issue:
+    COLUBK 0, COLUP0 $FE, NUSIZ0 = w, ENAM0 2, RESMP0 2, HMOVE (1, 3), RESM0 (1, 30), RESMP0 = 0 at (4, c).  Compared per pixel of lines 4 and 5 (rtl vs model);
+    the model must show the late draw (line 4 later than line 5 for c = 24) at every size."""
+    bad = n = late = 0
+    first = lambda v: next((x for x in range(160) if v[x]), None)
+    for nzw, wd in ((0x00, 1), (0x10, 2), (0x20, 4), (0x30, 8)):
+        for c in range(23, 27):
+            w = {1: (0x09, 0), 2: (0x06, 0xFE), 3: (0x04, nzw), 4: (0x1D, 2), 5: (0x28, 2), 76 + 3: (0x2A, 0), 76 + 30: (0x12, 0), 304 + c: (0x28, 0)}
+            stim, mod = run(w, 6); n += 1
+            F4, F5 = line_start(mod, 4), line_start(mod, 5); m4, m5 = px(mod, F4, 0), px(mod, F5, 0)
+            late += first(m4) != first(m5)
+            if vvp:
+                r = R.sim(vvp, stim, "ih")
+                for F, m, ln in ((F4, m4, 4), (F5, m5, 5)):
+                    rr = px(r, F, 1)
+                    if rr != m:
+                        bad += 1; f = lambda v: "".join(".#"[b] for b in v[:24])
+                        print("H DIFF width=%d c=%d line %d\n  model %s\n  rtl   %s" % (wd, c, ln, f(m), f(rr)))
+    print("part H: %d cases (%d with the late start on line 4), %d differences" % (n, late, bad)); return bad
+
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdefg"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdefgh"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
     o = ap.parse_args()
     vvp = None if o.model_only else R.build(o.rtl_dir)
     f = 0
@@ -185,4 +210,5 @@ if __name__ == "__main__":
     if "e" in o.part: f += part_e(vvp)
     if "f" in o.part: f += part_f(vvp)
     if "g" in o.part: f += part_g(vvp)
+    if "h" in o.part: f += part_h(vvp)
     sys.exit(1 if f else 0)

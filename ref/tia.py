@@ -204,7 +204,7 @@ class Tia:
             # on with no strobe.  Each delivered advance belongs to a clock: the 1st to the clock it is delivered in, the 2nd of a merged pair to the next.
             # Advances belonging to <= s+1 (P) / <= s (M, BL) are unchanged.  The others are counted: the records due by the L-th (4th P / 3rd M, BL)
             # fire on it, later ones are dropped.  A strobe issues no start of its own for P and M (RESBL's, below, is a separate entry).
-            real = bool(s[RESN[i]])
+            real = bool(s[RESN[i]]) or (i in (2, 3) and bool(res[i]))   # the RESMP lock's reset is a RES for #266 (spec 6.5, #370)
             edge = real and not self.sprev[i]; self.sprev[i] = int(real)
             if edge:
                 recs = [[x[0], x[1]] for x in self.pend[i]]
