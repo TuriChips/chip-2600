@@ -112,6 +112,7 @@ Run: `tests/tia/run_tia.sh` (runs `pgfx` once `rtl/datapath/tia_pgfx.v` exists; 
 
 | Spec | Behaviour | Test | Status |
 |------|-----------|------|--------|
+| §6.5 RESMP level gate (T5) | RESMP0 write window at n-3..n+4 around the bit-2 entry clock n (n = contract landing - 2), lock (0 to 1, HBLANK release) and release (1 to 0), NUSIZ0 000/101/111, 3 HMOVE phases; lock at d <= 1, none at d >= 2; release: no lock d <= 0, contract-1 at d = 1 [check], contract d >= 2; every d in -1..2 reached per NUSIZ code | `tb_top` T5L (`logs/tia-t5l-top.log`) | written; 6 fails at d = 1 until #353 (RTL) |
 | §6.5 | All 8 NUSIZ D2-D0 codes: 101 = 2, 111 = 4, the other six = 1 clock per bit; each of the 8 bits alone, all ones, all zeros, both bit orders | `tb_pgfx` T5 "bit n", "all ones/zeros" | written |
 | §6.5 | REFPx D3 = 0 scans D7 first, = 1 D0 first | `tb_pgfx` T5 (every scan, `refp` 0/1) | written |
 | §6.5 | VDELPx D0 = 1 selects old, 0 new (walking-bit patterns that differ between new and old) | `tb_pgfx` T5 "vdel walking" | written |

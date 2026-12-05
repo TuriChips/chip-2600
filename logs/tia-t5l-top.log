@@ -1,0 +1,37 @@
+heavy: another heavy job is running; waiting for it to finish...
+calibration: blk first falls 131 ticks after rst, origin -5 ticks after rst, scenes start 907 ticks after rst
+CS done: fails=0 checks=49
+C2/C4 done: fails=0 checks=314
+C3 done: fails=0 checks=374
+DOE done: fails=0 checks=378
+C6 done: fails=0 checks=382
+PER done: fails=0 checks=441
+T6M single-pulse scenes: 76  fails=0 checks=593
+T6M 15-pulse scenes: 156  fails=0 checks=905
+T6P scenes: 242  fails=0 checks=1353
+T6R scenes: 30  fails=0 checks=1413
+T5R (1) HBLANK RES with nothing in flight: scenes 32  fails=0 checks=1509
+T5R (2) HBLANK RES over a start in flight: scenes 96  fails=0 checks=1797
+T5R (3) player start due at s + 1 / s + 2: checks 5  fails=0 checks=1802
+FAIL: T5L lock window line 3 (a=24 b=42) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 58 
+   exp 58 62 
+FAIL: T5L release window line 3 (a=24 b=42) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 58 62 
+   exp 58 61 
+FAIL: T5L lock window line 3 (a=124 b=43) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 59 60 
+   exp 59 60 65 
+FAIL: T5L release window line 3 (a=124 b=43) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 59 60 65 
+   exp 59 60 64 
+FAIL: T5L lock window line 3 (a=204 b=45) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 61 62 63 64 
+   exp 61 62 63 64 71 
+FAIL: T5L release window line 3 (a=204 b=45) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 61 62 63 64 71 
+   exp 61 62 63 64 70 
+T5L RESMP window scenes: 48  fails=6 checks=1871
+checks: 1871  failures: 6
+FAIL: 6 of 1871 checks
+tb/tia/tb_top.sv:629: $finish called at 18965705500 (1ps)
