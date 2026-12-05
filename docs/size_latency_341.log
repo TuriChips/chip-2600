@@ -15,5 +15,15 @@
    BL w2->4 c=23 ref [2, 3, 4, 5] rtl [2, 3, 5]
    BL w2->4 c=24 ref [2, 3] rtl [2, 3]
 # 2. Detector sanity (docs/size_latency_341.py condition on the ref model): the w1->8 c=23 stimulus reports 1 event (tick 1508, M0, size 0 -> 3, k = 2).
+# 2b. The 7 seeds of #341, docs/size_latency_341_seeds.py, full captured stimulus, RTL on this branch (main a663096 merged):
+#    seed: (mode, differing ticks, first) for ref as on main / EN late (#345) / EN and size late (#341)
+#    73: 10 @3801 / 10 @3801 / 0     162: 2 @6993 / 2 @6993 / 0     37: 6 @15747 / 6 @15747 / 0
+#    77: 4 @32973 / 4 @32973 / 0     150: 2 @1815 / 2 @1815 / 0
+#    19: 32 @16165 in all three modes. RTL draws M1 (COLUP1) at a close copy the ref does not: NUSIZ1 $c1 (001) then $82 (010) in consecutive
+#        cycles, the second window before the copy's step-out, so the copy is cancelled (spec 6.5 Start, #342). RTL bug #358, not the size lines.
+#    44: 10 @49609 in all three modes. First difference is P0 at pixel ~112 after NUSIZ0 $33 (011) -> $51 (001): ref keeps the +32 copy, RTL
+#        drops it, i.e. the RTL reads the new NUSIZ one colour clock early at the step-out. Same #358, not the size lines.
+#    (On the 5-write minimal set of seed 44 the RTL also lights M0 at k = 2 one pixel after a width 8 -> 2 write, ref dark: that pixel is the
+#     size-latency rule, and the RTL is right under it.)
 # 3. MVT sweep, docs/size_latency_341.py, all 81 in-scope NTSC ROMs (sw/fetch_mvt.sh, hash-checked), 12 frames or 3 lines past a self-test verdict (heavy):
 #    (running; result appended here when the heavy queue reaches it)
