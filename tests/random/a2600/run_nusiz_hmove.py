@@ -7,10 +7,10 @@ only c2 = 4..22; T5C uses lines without HMOVE).
   setup  line 0: COLU (c1), GRP/ENAM = visible (c2), NUSIZ = n (c3), HM (c4), CTRLPF = 0 (c5); line 1: RES at c1 (20 = HBLANK, 50 = visible);
          line 2: HMOVE at hc (3 = the HBLANK case, 40 / 73 mid-line; 'pair' = HMOVE at hc and hc+1, merged by spec 6.6), then NUSIZ = n2 at c2.
          Compared: line 0 start .. line 3 start.  A c2 that equals an HMOVE cycle is moved to the next free cycle (as in the #371 helper).
-  grid   objs p0 p1 m0 m1; c1 {20, 50}; HMOVE (3,$80) (3,$70) (3,$F0) (40,$80) (73,$70) pair(3,$70) pair(40,$70) pair(73,$70); 14 NUSIZ pairs (copies at 16/32/64 px, both directions);
+  grid   objs p0 p1 m0 m1; c1 {20, 50}; HMOVE (3,$80) (0/1,$60) (0/1,$70) [--full: hc 0/1 x all 16 HM] (3,$70) (3,$F0) (40,$80) (73,$70) pair(3,$70) pair(40,$70) pair(73,$70); 14 NUSIZ pairs (copies at 16/32/64 px, both directions);
          c2 = 0..75.  Default is a stepped subset (--c2-step 8, p0 + m1, 4 pairs) plus the PINNED cases (always run, all c2 around the known cases).
          Full grid: `heavy python3 tests/random/a2600/run_nusiz_hmove.py --full` (~0.4 s per case, ~1 hour).
-  python3 tests/random/a2600/run_nusiz_hmove.py [--rtl-dir DIR] [--full] [--objs ..] [--c1 ..] [--c2-step N] [--pairs 0:1 6:5 ..] [--no-pinned] [--show]
+  python3 tests/random/a2600/run_nusiz_hmove.py [--rtl-dir DIR] [--full] [--objs ..] [--c1 ..] [--c2-step N] [--hc 0 1] [--pairs 0:1 6:5 ..] [--no-pinned] [--show]
 Exit 0 only if no diffs; failing cases are listed, not hidden.
 """
 import argparse, os, sys, itertools
@@ -23,6 +23,9 @@ OBJ = {"p0": (0x06, 0x1B, 0xFF, 0x10, 0x20, 0x04), "p1": (0x07, 0x1C, 0xFF, 0x11
        "m0": (0x06, 0x1D, 0x02, 0x12, 0x22, 0x04), "m1": (0x07, 0x1E, 0x02, 0x13, 0x23, 0x05)}
 L = 76
 HMOVES = [("h", 3, 0x80), ("h", 3, 0x70), ("h", 3, 0xF0), ("h", 40, 0x80), ("h", 73, 0x70), ("pair", 3, 0x70), ("pair", 40, 0x70), ("pair", 73, 0x70)]
+# #385: HMOVE at hc = 0 / 1 (the step-out clock lines up with a NUSIZ write window only here); the default grid runs the $60/$70 subset, --full all 16 HM values
+HMOVES += [("h", hc, hm) for hc in (0, 1) for hm in (0x60, 0x70)]
+HMOVES_FULL = HMOVES + [("h", hc, hm << 4) for hc in (0, 1) for hm in range(16) if (hm << 4) not in (0x60, 0x70)]
 PAIRS = [(0, 1), (1, 0), (0, 2), (2, 0), (0, 4), (4, 0), (3, 0), (0, 3), (6, 5), (5, 6), (6, 0), (4, 6), (1, 2), (2, 6)]
 DEF_PAIRS = [(0, 1), (1, 0), (6, 5), (0, 4)]
 # pinned: (obj, c1, hmove kind, hc, hm, n, n2, c2s): #371 (HMP0 = $70, c2 = 24, both directions) and #367 (HMP0 = $80: c2 = 29 for 0<->1, 45 for 6->5 and 0->4)
@@ -31,6 +34,8 @@ PINNED = [("p0", 20, "h", 3, 0x70, 0, 1, (23, 24, 25)), ("p0", 20, "h", 3, 0x70,
           ("p0", 20, "h", 3, 0x80, 6, 5, (44, 45, 46)), ("p0", 20, "h", 3, 0x80, 0, 4, (44, 45, 46)),
           ("m1", 20, "h", 3, 0x70, 0, 1, (23, 24, 25)), ("m1", 20, "h", 3, 0x70, 1, 0, (23, 24, 25)),
           ("m1", 20, "h", 3, 0x80, 0, 1, (28, 29, 30)), ("m1", 20, "h", 3, 0x80, 6, 5, (44, 45, 46))]
+# #380 / #385: p0 and m1, c1=20, HM $60 and $70, NUSIZ 0<->1, c2=20..24 at hc=0 and hc=1 (#380 at b8fc58e fails c2=21; main 30a9a7e fails c2=22 HM $70 and c2=22-24 HM $60)
+PINNED += [(ob, 20, "h", hc, hm, n, n2, tuple(range(20, 25))) for ob in ("p0", "m1") for hm in (0x60, 0x70) for hc in (0, 1) for (n, n2) in ((0, 1), (1, 0))]
 
 
 def case(obj, c1, kind, hc, hm, n, n2, c2):
@@ -46,13 +51,13 @@ def case(obj, c1, kind, hc, hm, n, n2, c2):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--full", action="store_true")
     ap.add_argument("--objs", nargs="*", choices=list(OBJ)); ap.add_argument("--c1", nargs="*", type=int, default=[20, 50])
-    ap.add_argument("--c2-step", type=int); ap.add_argument("--pairs", nargs="*"); ap.add_argument("--no-pinned", action="store_true"); ap.add_argument("--show", action="store_true")
+    ap.add_argument("--c2-step", type=int); ap.add_argument("--pairs", nargs="*"); ap.add_argument("--hc", nargs="*", type=int, help="only HMOVE kinds at these hc"); ap.add_argument("--no-pinned", action="store_true"); ap.add_argument("--show", action="store_true")
     o = ap.parse_args(); vvp = R.build(o.rtl_dir)
     objs = o.objs or (list(OBJ) if o.full else ["p0", "m1"]); step = o.c2_step or (1 if o.full else 8)
     pairs = [tuple(int(x) for x in p.split(":")) for p in o.pairs] if o.pairs else (PAIRS if o.full else DEF_PAIRS)
     jobs = []
     if not o.no_pinned: jobs += [(ob, c1, k, hc, hm, n, n2, c2) for ob, c1, k, hc, hm, n, n2, cs in PINNED for c2 in cs]
-    jobs += [(ob, c1, k, hc, hm, n, n2, c2) for ob in objs for c1 in o.c1 for (k, hc, hm) in HMOVES for (n, n2) in pairs for c2 in range(0, 76, step)]
+    jobs += [(ob, c1, k, hc, hm, n, n2, c2) for ob in objs for c1 in o.c1 for (k, hc, hm) in (HMOVES_FULL if o.full else HMOVES) if o.hc is None or hc in o.hc for (n, n2) in pairs for c2 in range(0, 76, step)]
     seen = set(); bad = []; nrun = 0
     for j in jobs:
         if j in seen: continue
