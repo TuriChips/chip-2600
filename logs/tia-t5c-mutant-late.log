@@ -13,6 +13,25 @@ T6R scenes: 30  fails=0 checks=1413
 T5R (1) HBLANK RES with nothing in flight: scenes 32  fails=0 checks=1509
 T5R (2) HBLANK RES over a start in flight: scenes 96  fails=0 checks=1797
 T5R (3) player start due at s + 1 / s + 2: checks 5  fails=0 checks=1802
+FAIL: T5L lock window line 3 (a=24 b=42) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 58 
+   exp 58 62 
+FAIL: T5L release window line 3 (a=24 b=42) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 58 62 
+   exp 58 61 
+FAIL: T5L lock window line 3 (a=124 b=43) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 59 60 
+   exp 59 60 65 
+FAIL: T5L release window line 3 (a=124 b=43) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 59 60 65 
+   exp 59 60 64 
+FAIL: T5L lock window line 3 (a=204 b=45) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 2 61 62 63 64 
+   exp 61 62 63 64 71 
+FAIL: T5L release window line 3 (a=204 b=45) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 61 62 63 64 71 
+   exp 61 62 63 64 70 
+T5L RESMP window scenes: 48  fails=6 checks=1871
 FAIL: T5C copy enable line 1 (a=1 b=26) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
    got 3 
    exp 3 19 
@@ -117,7 +136,67 @@ FAIL: T5C copy enable (101 side) line 1 A=5 B=1 c=26: 1 region(s) wrong
 FAIL: T5C copy enable (101 side) line 1 A=5 B=3 c=26: 1 region(s) wrong
 FAIL: T5C copy enable (101 side) line 1 A=5 B=4 c=42: 1 region(s) wrong
 FAIL: T5C copy enable (101 side) line 1 A=5 B=6 c=42: 1 region(s) wrong
-T5C copy-enable scenes: 420  fails=40 checks=2651
-checks: 2651  failures: 40
-FAIL: 40 of 2651 checks
-tb/tia/tb_top.sv:640: $finish called at 28633835500 (1ps)
+FAIL: T5C copy enable line 1 (a=202 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 
+   exp 5 37 
+FAIL: T5C copy enable line 1 (a=203 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 
+   exp 5 37 
+FAIL: T5C copy enable line 1 (a=205 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 69 
+   exp 5 37 69 
+FAIL: T5C copy enable line 1 (a=212 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 21 
+   exp 5 21 37 
+FAIL: T5C copy enable line 1 (a=213 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 21 
+   exp 5 21 37 
+FAIL: T5C copy enable line 1 (a=215 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 21 69 
+   exp 5 21 37 69 
+FAIL: T5C copy enable line 1 (a=220 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 37 
+   exp 5 
+FAIL: T5C copy enable line 1 (a=221 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 37 
+   exp 5 
+FAIL: T5C copy enable line 1 (a=224 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 37 69 
+   exp 5 69 
+FAIL: T5C copy enable (101 side) line 1 A=2 B=5 c=32: 1 region(s) wrong
+FAIL: T5C copy enable line 1 (a=230 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 21 37 
+   exp 5 21 
+FAIL: T5C copy enable line 1 (a=231 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 21 37 
+   exp 5 21 
+FAIL: T5C copy enable line 1 (a=234 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 21 37 69 
+   exp 5 21 69 
+FAIL: T5C copy enable (101 side) line 1 A=3 B=5 c=32: 1 region(s) wrong
+FAIL: T5C copy enable line 1 (a=242 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 
+   exp 5 37 
+FAIL: T5C copy enable line 1 (a=243 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 
+   exp 5 37 
+FAIL: T5C copy enable line 1 (a=245 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 69 
+   exp 5 37 69 
+FAIL: T5C copy enable line 1 (a=250 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 37 
+   exp 5 
+FAIL: T5C copy enable line 1 (a=251 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 37 
+   exp 5 
+FAIL: T5C copy enable line 1 (a=254 b=32) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+   got 5 37 69 
+   exp 5 69 
+FAIL: T5C copy enable (101 side) line 1 A=6 B=5 c=32: 1 region(s) wrong
+FAIL: T5C copy enable (101 side) line 1 A=5 B=2 c=32: 1 region(s) wrong
+FAIL: T5C copy enable (101 side) line 1 A=5 B=3 c=32: 1 region(s) wrong
+FAIL: T5C copy enable (101 side) line 1 A=5 B=6 c=32: 1 region(s) wrong
+T5C copy-enable scenes: 1386  fails=70 checks=4652
+checks: 4652  failures: 70
+FAIL: 70 of 4652 checks
+tb/tia/tb_top.sv:696: $finish called at 56872805500 (1ps)
