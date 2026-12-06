@@ -1,0 +1,13 @@
+calibration: blk first falls 131 ticks after rst, origin -5 ticks after rst, scenes start 907 ticks after rst
+T5E (1) visible pixel scenes: 96  fails=0 checks=129
+T5E (2) collision scenes: 48  fails=0 checks=201
+T5E (3) HBLANK-held scenes: 96  fails=0 checks=313
+   T5E (4) GRP1 = $60 at line 3 c17: CXP1FB D7 D6 = 00
+   T5E (4) GRP1 = $60 at line 3 c18: CXP1FB D7 D6 = 00
+   T5E (4) GRP1 = $60 at line 3 c19: CXP1FB D7 D6 = 00
+   T5E (4) GRP1 = $60 at line 3 c20: CXP1FB D7 D6 = 00
+   T5E (4) GRP1 = $60 at line 3 c21: CXP1FB D7 D6 = 00
+T5E (4) seed-185 scenes: 5  fails=0 checks=314
+checks: 314  failures: 0
+PASS
+tb/tia/tb_top.sv:351: $finish called at 8694185500 (1ps)
