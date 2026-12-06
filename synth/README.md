@@ -21,7 +21,7 @@ Run on chip-2600 main d7b1f1e (RTL that passes MVT 81/81), toolchain v0.10.2. Fu
 | tia_prio | 53 | 0 | 0 | 316.6 | 1.813 | `logs/tia_prio.*` |
 | tia_objpos | 674 | 84 | 0 | 5051.1 | 4.032 | `logs/tia_objpos.*` |
 | tia_htime | 165 | 37 | 0 | 1466.4 | 2.013 | `logs/tia_htime.*` |
-| tia_hmove | 122 | 26 | 0 | 1152.4 | 1.087 | `logs/tia_hmove.*` |
+| tia_hmove | 122 | 26 | 0 | 1167.4 | 1.087 | `logs/tia_hmove.*` |
 | tia_audio | 249 | 47 | 0 | 2054.5 | 1.459 | `logs/tia_audio.*` |
 | m6502 (6507 core, `ce` copy) | 2041 | 119 | 0 | 13725.7 | 10.360 | `logs/m6502.*` |
 | tia (top: 18 blocks flattened) | 5160 | 795 | 0 | 40204.8 | 19.497 | `logs/tia.*` |
@@ -35,7 +35,7 @@ Notes:
 - Yosys "warnings" in the report are the liberty reader skipping scan-flop cells and an ABC multi-output note; none concern the RTL.
 - tia_htime, tia_objpos and tia_audio are synthesised with their sub-blocks flattened in (tia_hdec/poly6/objdec; tia_audio_ch x2), so their numbers include them.
 - tia and a2600 rows: both pass `check -assert`, 0 latches. Run on main d7b1f1e. Worst a2600 path is flop to flop at 55.3 ns (gates only, ABC target 100 ns); cell names are lost after flatten, so the endpoint registers are not named.
-- Against the previous table (main 2a67130): tia_pgfx, tia_objpos and tia_htime changed with the RTL (tia_objpos 213 → 674 cells, the RESMP and in-flight work up to #409); new block tia_pfsamp (120 cells); `run.sh` had to list `rtl/datapath/tia_pfsamp.v` for the tia and a2600 rows (the first run on d7b1f1e failed there, fixed in this PR). The other rows are unchanged.
+- Against the previous table (main 2a67130): tia_pgfx, tia_objpos and tia_htime changed with the RTL (tia_objpos 213 → 674 cells, the RESMP and in-flight work up to #409); new block tia_pfsamp (120 cells); `run.sh` had to list `rtl/datapath/tia_pfsamp.v` for the tia and a2600 rows (the first run on d7b1f1e failed there, fixed in this PR). tia_hmove cells, flops and path are unchanged but its area moved 1152.4 → 1167.4 um2 with ABC (stat.txt wires changed). The other rows are unchanged.
 - m6502 (6507 core): worst path 10.36 ns is a path to `d_out[6]` through the ALU and data mux, gates only. Against the spec's clocks (model clock 2 x 3.58 MHz = 139.7 ns, CPU cycle 3 colour clocks = 839 ns, spec §2/§4) it has about 13x margin before wires; the 100 ns stand-in is tighter than the spec. This is not a closure claim: no placement, no wire load.
 
 ## Layout of the a2600 board (OpenROAD, sky130, `synth/layout.sh`)
