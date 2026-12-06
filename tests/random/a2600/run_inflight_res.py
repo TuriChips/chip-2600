@@ -14,9 +14,10 @@ Same harness as run_res_landing.py (CPU cycle n -> write; COLUP0=$0E, COLUBK=0, 
      while the lock line's missile start (due at n + 2) is in flight re-phases that start to L = n + 4 (2 pixels later on that line only), see part_h.
   I  (--part i, #381): RESMP release in n + 1 = the first HBLANK clock (lock at pixel 159), see part_i.
   J  (--part j, #398, from the #395 review): part I with the start in flight swept over the due column, see part_j.
+  K  (--part k, #383, wider sweep from the #376 comment): RESMPx held since line 1, released on line 3 within -9..+10 colour clocks of the lock window, M0 and M1 x NUSIZ 0/5/7 x P at every pixel, see part_k.
   L  (--part l, #403, from the #402 review): RESMP release at the line wrap, P0's RESP0 at line 1 c1 = 72..75, release at (3,18..33), see part_l.  in the default parts since #415 (RTL fixed by #409, 0 differences).
   M  (--part m, #410): a re-phased start whose L is the first advance of a merged pair (late HMOVE at (4,21/22)); NOT in the default parts until spec 6.5 rules it.
-  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g|h|i|j|l|m] [--rtl-dir DIR] [--model-only]
+  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g|h|i|j|k|l|m] [--rtl-dir DIR] [--model-only]
 """
 import sys, os, argparse
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -307,8 +308,37 @@ def part_m(vvp):
     print("part M: %d cases, %d line differences" % (n, bad)); return bad
 
 
+def part_k(vvp):
+    """K (#383, from the #376 comment's wider sweep): RESMPx held since line 1, released on line 3 at every phase within about +-9 colour clocks of the lock
+    window relative to the player's first pixel P (3 * c2 - 65 - P = nz-window - 9 .. + 10), P at every pixel (RESPx c1 = 23..75 x HMPx 0/$F0/$E0 + HMOVE),
+    NUSIZ 0/5/7, M0 and M1.  Lines 3-5 compared per pixel, rtl vs model."""
+    bad = n = 0
+    first = lambda v: next((x for x in range(160) if v[x]), None)
+    objs = (dict(nm="M0", col=0x06, nus=0x04, en=0x1D, rm=0x28, res=0x10, hmp=0x20, grp=0x1B),
+            dict(nm="M1", col=0x07, nus=0x05, en=0x1E, rm=0x29, res=0x11, hmp=0x21, grp=0x1C))
+    for o in objs:
+        for nz, wo in ((0, 6), (5, 8), (7, 12)):
+            for hm in (0, 0xF0, 0xE0):
+                for c1 in range(23, 76):
+                    base = {1: (0x06, 0x0E), 2: (0x09, 0), 3: (o["nus"], nz), 4: (0x0A, 0), 6: (o["en"], 0x02), 7: (o["rm"], 0x02), 8: (0x07, 0x0E), 76 + c1: (o["res"], 0), 76 + 64: (o["hmp"], hm), 152 + 4: (0x2A, 0)}
+                    stim, mod = run({**base, 5: (o["grp"], 0xFF), 6: (o["en"], 0), 7: (0x09, 0)}, 6)
+                    P = first(px(mod, line_start(mod, 4), 0))
+                    if P is None: continue
+                    for c2 in range(40, 77):
+                        if not wo - 9 <= 3 * c2 - 65 - P <= wo + 10: continue
+                        w = {**base, 228 + c2: (o["rm"], 0)}
+                        stim, mod = run(w, 6); n += 1
+                        if vvp:
+                            r = R.sim(vvp, stim, "ik")
+                            for L in (3, 4, 5):
+                                F = line_start(mod, L)
+                                if px(mod, F, 0) != px(r, F, 1):
+                                    bad += 1; print("K DIFF %s nusiz=%d hmp=%02X resp c=%d release (3,%d) line %d" % (o["nm"], nz, hm, c1, c2, L)); break
+    print("part K: %d cases, %d with a difference" % (n, bad)); return bad
+
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdefghijl"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdefghijkl"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
     o = ap.parse_args()
     vvp = None if o.model_only else R.build(o.rtl_dir)
     f = 0
@@ -322,6 +352,7 @@ if __name__ == "__main__":
     if "h" in o.part: f += part_h(vvp)
     if "i" in o.part: f += part_i(vvp)
     if "j" in o.part: f += part_j(vvp)
+    if "k" in o.part: f += part_k(vvp)
     if "l" in o.part: f += part_l(vvp)
     if "m" in o.part: f += part_m(vvp)
     sys.exit(1 if f else 0)
