@@ -1,0 +1,73 @@
+Board random triage of the 21 differing seeds of #332 (chip-2600#426), main d7b1f1e, 60000 ticks each
+Run: python3 tests/random/a2600/run_a2600.py --first S --seeds 1 --ticks 60000   (own worktree build/a2600)
+Bucket: python3 tests/random/a2600/bucket_332.py 37 73 77 150 162   (+ per-tick lum/col detail of the minimal write set)
+
+== Per seed ==
+seed 58: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+seed 98: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+seed 121: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+seed 157: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+seed 16: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+seed 35: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+seed 60: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+seed 82: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+seed 161: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+seed 192: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+seed 19: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+seed 37: 60000 ticks, 9999 cycles, 12 differing (tick, port) pairs; per port (count, first tick): {'lum': (6, 15747), 'col': (6, 15747)}
+seed 44: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+seed 73: 60000 ticks, 9999 cycles, 14 differing (tick, port) pairs; per port (count, first tick): {'lum': (4, 3801), 'col': (10, 3801)}
+seed 77: 60000 ticks, 9999 cycles, 8 differing (tick, port) pairs; per port (count, first tick): {'lum': (4, 32973), 'col': (4, 32973)}
+seed 150: 60000 ticks, 9999 cycles, 4 differing (tick, port) pairs; per port (count, first tick): {'lum': (2, 1815), 'col': (2, 1815)}
+seed 162: 60000 ticks, 9999 cycles, 2 differing (tick, port) pairs; per port (count, first tick): {'lum': (2, 6993)}
+seed 52: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+seed 145: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+seed 190: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+seed 185: 60000 ticks, 9999 cycles, 0 differing (tick, port) pairs
+
+16 of 21 seeds: 0 differences (58 98 121 157 16 35 60 82 161 192 19 44 52 145 190 185).
+5 survivors: 37 73 77 150 162, all one cause.
+
+== Survivors (bucket_332 minimal write sets; detail = first differing ticks, rtl vs model) ==
+seed 37: first diff tick 15747 (line 34 c 40); minimal writes (5):
+    line 27 c 26  RESM0   data 73
+    line 28 c 54  NUSIZ0  data d6
+    line 32 c 21  ENAM0   data 9f
+    line 32 c 68  COLUBK  data cd
+    line 34 c 39  NUSIZ0  data e3
+seed 73: first diff tick 3801 (line 8 c 25); minimal writes (5):
+    line 1 c  6  ENAM0   data b6
+    line 1 c 65  RESM0   data b2
+    line 7 c 48  NUSIZ0  data 8a
+    line 8 c  9  COLUP0  data 25
+    line 8 c 24  NUSIZ0  data 67
+seed 77: first diff tick 32973 (line 72 c 23); minimal writes (5):
+    line 65 c 63  NUSIZ0  data 9e
+    line 66 c  9  ENAM0   data 7f
+    line 67 c 10  COLUP0  data 73
+    line 70 c 52  RESM0   data 0e
+    line 72 c 22  NUSIZ0  data 62
+seed 150: first diff tick 1815 (line 3 c 74); minimal writes (4):
+    line 0 c 34  COLUP1  data d7
+    line 1 c 13  ENAM1   data bf
+    line 1 c 70  RESM1   data 48
+    line 3 c 73  NUSIZ1  data 38
+seed 162: first diff tick 6993 (line 15 c 25); minimal writes (3):
+    line 8 c 36  ENAM0   data 4b
+    line 15 c  9  COLUP0  data eb
+    line 15 c 24  NUSIZ0  data 3c
+
+First differing tick, object, cause (all differ in exactly 1 pixel = 2 ticks, 6c+3 and 6c+4 of the cycle after the NUSIZ write):
+ seed 37  tick 15747 line 34 c40  M0  rtl lum/col 6/12 model 0/0   NUSIZ0 = e3 at c39 (width D5-D4 changes), M0 lit
+ seed 73  tick 3801  line 8  c25  M0  rtl 0/0 model 2/2             NUSIZ0 = 67 at c24 (width 1 -> 4)   (the spec 6.5 worked case)
+ seed 77  tick 32973 line 72 c23  M0  rtl 0/0 model 1/7             NUSIZ0 = 62 at c22
+ seed 150 tick 1815  line 3  c74  M1  rtl 0/0 model 3/13            NUSIZ1 = 38 at c73
+ seed 162 tick 6993  line 15 c25  M0  rtl 0/0 model 5/14            NUSIZ0 = 3c at c24
+
+== Block ==
+Model, not RTL: ref/tia.py _colour_clock line ~286 reads the missile size lines NUSIZx D5-D4 (and CTRLPF D5-D4 for the ball) LIVE.
+Spec 6.5 "Size read latency" (#341, PR #364) says one colour clock late, as EN already is (eprev, #348); the RTL (tia_mbgfx) already does it.
+Check: a local, uncommitted patch of ref/tia.py that takes `size` from the previous colour clock's NUSIZ/CTRLPF (same pattern as eprev) gives
+0 differences on 37, 73, 77, 150, 162 (same run_a2600 command, 60000 ticks). Not committed: ref/ is Beru's.
+Seeds 19 and 44 (#358 in #341's notes) are 0 now: fixed on main.
+No RTL block is implicated. Issue filed for Beru: chip-2600#429.
