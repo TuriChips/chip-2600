@@ -66,8 +66,8 @@ That log was run on main e1d9535 (after #353, #358, #369, #371, #376, #391, #396
 | TIA top bench on the RTL (T5) | **FAIL: 103 of 1802 checks** | `logs/tia-top-t5r-full.log` |
 | TIA random vs reference model per block, RTL: player graphics, priority and missile/ball graphics (200 seeds, 1,000,000 vectors or clocks each), player scan (600 lines) | 0 differences | `logs/tia-pgfx-random-rtl.log`, `logs/tia-prio-rtl-random.log`, `logs/tia-mbgfx-rtl-random.log`, `logs/tia_pscan_rtl.log` |
 | RES landing sweep, in-flight RES and RSYNC benches (model against spec, and RTL where the logs say so) | see logs | `logs/a2600_res_landing_225.log`, `logs/a2600_inflight_res_229.log`, `logs/a2600_rsync.log` |
-| **TIA vs reference model, whole TIA on the RTL, random** (#289) | **Not clean:** differences in `rdy`, `d_out`, `lum`, `col` in every seed shown. Beru is triaging by cause | `logs/a2600_tia_random_289.log` |
-| **System random, whole board, RTL** | **Not clean.** The only RTL run is on a scratch copy of the top (3 of 3 seeds differ) and is not a conformance claim for main | `logs/a2600_system_random_scratch_rtl.log` |
+| **TIA vs reference model, whole TIA on the RTL, random** (main dc32bbc) | **Not clean:** 3 of 6 seeds differ (seeds 1, 3, 4; `lum`/`col` only, 2 to 12 differing (tick, port) pairs each), 40,000 ticks per seed. Six seeds is a small sample. Triage is #444; a 50-seed rerun is #443 | `logs/a2600_tia_random_dc32bbc.log` |
+| **System random, whole board, RTL** (main dc32bbc) | 0 of 200 seeds differ, 60,000 ticks each, run through `run_a2600.py` | `logs/a2600_system_random_rtl_dc32bbc.log` |
 
 The block benches pass on their RTL while the integrated checks still fail. Two causes are already named: tests that are older than a spec change (Titus is classifying the 108 failing `tb_objpos`/`tb_top` checks, one by one, as outdated check or RTL bug) and real timing bugs in the TIA that the MVT failures above show.
 
@@ -111,11 +111,11 @@ Source for every row: `synth/README.md` and `synth/logs/layout.openroad.log`. Th
 ![Our Atari 2600 board layout](synth/layout/layout.png)
 
 ## Not done
-- **Not released yet.** MVT acceptance (spec §9 item 1) passes, 81 of 81 (`logs/mvt-rtl.log`, main e1d9535). The release gaps are the ones listed below: the whole-TIA and board random runs are not yet at 0 differences, and a rerun is open.
+- **Not released yet.** MVT acceptance (spec §9 item 1) passes, 81 of 81 (`logs/mvt-rtl.log`, main e1d9535). The release gaps are the ones listed below: the whole-TIA random run is not yet at 0 differences (below).
 - **Spec §9 item 2 (SingleStepTests) is run, with one limit:** `logs/sst-rtl-8534432.log` covers `rtl/cpu` at 8534432: 153 opcodes, 1,520,048 tests, 0 opcodes with differences, at up to 10,000 tests per opcode (not every vector). It was not rerun on later commits.
 - **Layout claims are narrow:** hold (+0.153 ns) and setup (+122.313 ns) are timed at the tt corner only, with global-route RC estimates (`synth/README.md`). No ss/ff corners, no RCX, no power, no signoff DRC or LVS, and no speed claim.
 - **D7, random power-on, is not covered on the RTL.** The models take it; the RTL can only be given the same state by hierarchical deposit (`tests/random/a2600/README.md`).
-- **Random testing of the whole TIA and the whole board against the reference model has no clean RTL run** (see Results); KPI 0 differences is not met.
+- **Random testing of the whole TIA against the reference model has no clean RTL run:** on main dc32bbc 3 of 6 seeds differ (`lum`/`col`; `logs/a2600_tia_random_dc32bbc.log`). Six seeds is a small sample; triage is #444 and a 50-seed rerun is #443. KPI 0 differences is not met for the whole TIA. The board run is clean (0 of 200 seeds).
 - **The demo's sound has not been listened to.**
 - **Open `[check]` items in spec §10** (behaviour no primary source settled, so unverified):
   - the CO10444 part number and the 1976 MOS 6532 printing;
