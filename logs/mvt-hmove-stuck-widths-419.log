@@ -1,0 +1,21 @@
+# chip-2600#419 triage: tia-timing/hmove-stuck-widths (Zura)
+# ROM fetched with sw/fetch_mvt.sh (pinned), RTL = rtl/ at the commit named on each line, run: scripts/run_mvt.sh tia-timing/hmove-stuck-widths
+## main (b4adfa5)
+tia-timing/hmove-stuck-widths: SHOT PASS mismatches=0 of 41440 px (259 rows compared), height ok (FRAME OK lines=259 width=160 frame_number=8 frames_seen=8) [RTL]
+## model: python3 tests/random/run_mvt_model.py build/mvt tia-timing/hmove-stuck-widths
+tia-timing/hmove-stuck-widths: lines ours=259 ref=259 mismatches=0
+## RTL bisect over the 16 rtl commits after 8534432 (first = 75c70a3, #261/#272; all later ones pass too)
+8534432: SHOT FAIL mismatches=5
+75c70a3: SHOT PASS mismatches=0
+0e1dbe5: SHOT PASS mismatches=0
+30a79ad: SHOT PASS mismatches=0
+508f64c: SHOT PASS mismatches=0
+7036232: SHOT PASS mismatches=0
+b8fc58e: SHOT PASS mismatches=0
+## the 5 pixels at 8534432 (x y ours ref; frame rows; band 1 = M0 NUSIZ0=$10, width 2, rows 61-84)
+78 66 00 07
+10 70 00 07
+102 74 00 07
+34 78 00 07
+126 82 00 07
+## row 66: ref pixels 77,78 ours 77 (second pixel missing); same shape at 70,74,78,82 (every 4th row = residue 1)
