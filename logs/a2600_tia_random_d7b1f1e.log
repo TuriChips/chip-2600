@@ -1,0 +1,8 @@
+main d7b1f1e7415096c56c79070e82b59b3c8e001323
+heavy: another heavy job is running; waiting for it to finish...
+seed 1: 40000 ticks, 8 differing (tick, port) pairs; first at tick 8822; per port: {'lum': (2, 23870), 'col': (6, 8822)}
+seed 2: 40000 ticks, 0 differing (tick, port) pairs
+seed 3: 40000 ticks, 12 differing (tick, port) pairs; first at tick 15768; per port: {'lum': (6, 15768), 'col': (6, 15768)}
+seed 4: 40000 ticks, 10 differing (tick, port) pairs; first at tick 20646; per port: {'lum': (4, 20646), 'col': (6, 20646)}
+seed 5: 40000 ticks, 0 differing (tick, port) pairs
+seed 6: 40000 ticks, 4 differing (tick, port) pairs; first at tick 10274; per port: {'lum': (2, 10274), 'col': (2, 10274)}
