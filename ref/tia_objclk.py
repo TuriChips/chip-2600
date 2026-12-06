@@ -52,6 +52,7 @@ class ObjClock:
         """-> (adv, ring, q, start_main, start_copy, adv_total): state after this colour clock."""
         a = self.advances(hblank, ec)
         self.events = []
+        self.scan_adv = a       # what the lit run / player scan takes in this clock: all of the clock's advances (no hold, spec 6.5 'RES vs what is already in flight')
         self.res_adv = a        # what a strobe's clock took away from the counter (the scan keeps this one, spec 6.5 'RES vs what is already in flight')
         pres = getattr(self, '_pres', 0); self._pres = int(bool(res and not rst))
         if rst or res:

@@ -1,0 +1,6 @@
+PASS width 8 (the reproducer)   model lit pixels (118, 125, 8)
+PASS width 4                    model lit pixels (118, 121, 4)
+PASS width 2                    model lit pixels (118, 120, 3)
+PASS RESM1 one cycle earlier [OPEN] model lit pixels (122, 129, 8)
+PASS RESM1 one cycle later      model lit pixels (118, 125, 8)
+PASS RESM1 two cycles later     model lit pixels (118, 125, 8)
