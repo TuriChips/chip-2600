@@ -22,13 +22,13 @@
  Yosys 0.33 (git sha1 2584903a060)
 
 
--- Running command `read_liberty -lib /tmp/tmp.sdKufHiw7H/f.lib; read_verilog -I rtl/control rtl/datapath/tia_hmove.v;
+-- Running command `read_liberty -lib /tmp/tmp.OwD4BOm71e/f.lib; read_verilog -I rtl/control rtl/datapath/tia_hmove.v;
    hierarchy -check -top tia_hmove; proc; flatten; opt; wreduce; alumacc; opt; memory -nomap -nordff; memory_map; opt -full; techmap; opt -fast;
    dfflegalize -cell $_DFF_P_ 01 -cell $_DLATCH_P_ x;
-   dfflibmap -liberty /tmp/tmp.sdKufHiw7H/f.lib; abc -D 100000 -liberty /tmp/tmp.sdKufHiw7H/f.lib; opt_clean -purge; check -assert;
-   tee -o synth/logs/tia_hmove.stat.txt stat -liberty /tmp/tmp.sdKufHiw7H/f.lib; write_verilog -noattr -noexpr /tmp/tmp.sdKufHiw7H/tia_hmove.v' --
+   dfflibmap -liberty /tmp/tmp.OwD4BOm71e/f.lib; abc -D 100000 -liberty /tmp/tmp.OwD4BOm71e/f.lib; opt_clean -purge; check -assert;
+   tee -o synth/logs/tia_hmove.stat.txt stat -liberty /tmp/tmp.OwD4BOm71e/f.lib; write_verilog -noattr -noexpr /tmp/tmp.OwD4BOm71e/tia_hmove.v' --
 
-1. Executing Liberty frontend: /tmp/tmp.sdKufHiw7H/f.lib
+1. Executing Liberty frontend: /tmp/tmp.OwD4BOm71e/f.lib
 Imported 363 cell types from liberty file.
 
 2. Executing Verilog-2005 frontend: rtl/datapath/tia_hmove.v
@@ -51,7 +51,7 @@ Removed 0 unused modules.
 Cleaned up 0 empty switches.
 
 4.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
-Marked 1 switch rules as full_case in process $proc$rtl/datapath/tia_hmove.v:62$12 in module tia_hmove.
+Marked 1 switch rules as full_case in process $proc$rtl/datapath/tia_hmove.v:64$12 in module tia_hmove.
 Removed a total of 0 dead cases.
 
 4.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
@@ -67,7 +67,7 @@ Converted 0 switches.
 <suppressed ~3 debug messages>
 
 4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
-Creating decoders for process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:62$12'.
+Creating decoders for process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:64$12'.
      1/8: $0\sl[0:0]
      2/8: $0\md[4:0]
      3/8: $0\nor2[4:0]
@@ -80,28 +80,28 @@ Creating decoders for process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:62$12'.
 4.8. Executing PROC_DLATCH pass (convert process syncs to latches).
 
 4.9. Executing PROC_DFF pass (convert process syncs to FFs).
-Creating register for signal `\tia_hmove.\sl' using process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:62$12'.
-  created $dff cell `$procdff$69' with positive edge clock.
-Creating register for signal `\tia_hmove.\d1' using process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:62$12'.
-  created $dff cell `$procdff$70' with positive edge clock.
-Creating register for signal `\tia_hmove.\x' using process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:62$12'.
-  created $dff cell `$procdff$71' with positive edge clock.
-Creating register for signal `\tia_hmove.\q' using process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:62$12'.
-  created $dff cell `$procdff$72' with positive edge clock.
-Creating register for signal `\tia_hmove.\qm' using process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:62$12'.
-  created $dff cell `$procdff$73' with positive edge clock.
-Creating register for signal `\tia_hmove.\l' using process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:62$12'.
+Creating register for signal `\tia_hmove.\sl' using process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:64$12'.
   created $dff cell `$procdff$74' with positive edge clock.
-Creating register for signal `\tia_hmove.\nor2' using process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:62$12'.
+Creating register for signal `\tia_hmove.\d1' using process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:64$12'.
   created $dff cell `$procdff$75' with positive edge clock.
-Creating register for signal `\tia_hmove.\md' using process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:62$12'.
+Creating register for signal `\tia_hmove.\x' using process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:64$12'.
   created $dff cell `$procdff$76' with positive edge clock.
+Creating register for signal `\tia_hmove.\q' using process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:64$12'.
+  created $dff cell `$procdff$77' with positive edge clock.
+Creating register for signal `\tia_hmove.\qm' using process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:64$12'.
+  created $dff cell `$procdff$78' with positive edge clock.
+Creating register for signal `\tia_hmove.\l' using process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:64$12'.
+  created $dff cell `$procdff$79' with positive edge clock.
+Creating register for signal `\tia_hmove.\nor2' using process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:64$12'.
+  created $dff cell `$procdff$80' with positive edge clock.
+Creating register for signal `\tia_hmove.\md' using process `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:64$12'.
+  created $dff cell `$procdff$81' with positive edge clock.
 
 4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
 
 4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
-Found and cleaned up 3 empty switches in `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:62$12'.
-Removing empty process `tia_hmove.$proc$rtl/datapath/tia_hmove.v:62$12'.
+Found and cleaned up 3 empty switches in `\tia_hmove.$proc$rtl/datapath/tia_hmove.v:64$12'.
+Removing empty process `tia_hmove.$proc$rtl/datapath/tia_hmove.v:64$12'.
 Cleaned up 3 empty switches.
 
 4.12. Executing OPT_EXPR pass (perform const folding).
@@ -117,8 +117,8 @@ Optimizing module tia_hmove.
 
 6.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\tia_hmove'.
-<suppressed ~3 debug messages>
-Removed a total of 1 cells.
+<suppressed ~9 debug messages>
+Removed a total of 3 cells.
 
 6.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
 Running muxtree optimizer on module \tia_hmove..
@@ -126,7 +126,7 @@ Running muxtree optimizer on module \tia_hmove..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~9 debug messages>
+<suppressed ~10 debug messages>
 
 6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_hmove.
@@ -134,29 +134,28 @@ Performed a total of 0 changes.
 
 6.5. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\tia_hmove'.
-<suppressed ~3 debug messages>
-Removed a total of 1 cells.
+<suppressed ~6 debug messages>
+Removed a total of 2 cells.
 
 6.6. Executing OPT_DFF pass (perform DFF optimizations).
-Adding SRST signal on $procdff$75 ($dff) from module tia_hmove (D = $procmux$39_Y, Q = \nor2, rval = 5'11111).
-Adding EN signal on $auto$ff.cc:266:slice$87 ($sdff) from module tia_hmove (D = $not$rtl/datapath/tia_hmove.v:77$19_Y, Q = \nor2).
-Adding SRST signal on $procdff$76 ($dff) from module tia_hmove (D = $procmux$34_Y, Q = \md, rval = 5'00000).
-Adding EN signal on $auto$ff.cc:266:slice$89 ($sdff) from module tia_hmove (D = { $eq$rtl/datapath/tia_hmove.v:48$30_Y $eq$rtl/datapath/tia_hmove.v:48$28_Y $eq$rtl/datapath/tia_hmove.v:48$26_Y $eq$rtl/datapath/tia_hmove.v:48$24_Y $eq$rtl/datapath/tia_hmove.v:48$22_Y }, Q = \md).
-Adding SRST signal on $procdff$69 ($dff) from module tia_hmove (D = $or$rtl/datapath/tia_hmove.v:68$13_Y, Q = \sl, rval = 1'0).
-Adding SRST signal on $procdff$70 ($dff) from module tia_hmove (D = $procmux$64_Y, Q = \d1, rval = 1'0).
-Adding EN signal on $auto$ff.cc:266:slice$94 ($sdff) from module tia_hmove (D = $or$rtl/datapath/tia_hmove.v:75$17_Y, Q = \d1).
-Adding SRST signal on $procdff$71 ($dff) from module tia_hmove (D = $procmux$59_Y, Q = \x, rval = 1'0).
-Adding SRST signal on $procdff$72 ($dff) from module tia_hmove (D = $procmux$54_Y, Q = \q, rval = 4'1111).
-Adding EN signal on $auto$ff.cc:266:slice$97 ($sdff) from module tia_hmove (D = \qm, Q = \q).
-Adding SRST signal on $procdff$73 ($dff) from module tia_hmove (D = $procmux$49_Y, Q = \qm, rval = 4'1111).
-Adding EN signal on $auto$ff.cc:266:slice$99 ($sdff) from module tia_hmove (D = $xor$rtl/datapath/tia_hmove.v:60$11_Y, Q = \qm).
-Adding SRST signal on $procdff$74 ($dff) from module tia_hmove (D = $procmux$44_Y, Q = \l, rval = 5'00000).
-Adding EN signal on $auto$ff.cc:266:slice$101 ($sdff) from module tia_hmove (D = $not$rtl/datapath/tia_hmove.v:72$16_Y, Q = \l).
+Adding SRST signal on $procdff$77 ($dff) from module tia_hmove (D = $procmux$59_Y, Q = \q, rval = 4'1111).
+Adding EN signal on $auto$ff.cc:266:slice$92 ($sdff) from module tia_hmove (D = \qm, Q = \q).
+Adding SRST signal on $procdff$80 ($dff) from module tia_hmove (D = $procmux$44_Y, Q = \nor2, rval = 5'11111).
+Adding EN signal on $auto$ff.cc:266:slice$94 ($sdff) from module tia_hmove (D = $not$rtl/datapath/tia_hmove.v:79$21_Y, Q = \nor2).
+Adding SRST signal on $procdff$81 ($dff) from module tia_hmove (D = $procmux$39_Y, Q = \md, rval = 5'00000).
+Adding EN signal on $auto$ff.cc:266:slice$96 ($sdff) from module tia_hmove (D = { $eq$rtl/datapath/tia_hmove.v:50$35_Y $eq$rtl/datapath/tia_hmove.v:50$33_Y $eq$rtl/datapath/tia_hmove.v:50$31_Y $eq$rtl/datapath/tia_hmove.v:50$29_Y $eq$rtl/datapath/tia_hmove.v:50$27_Y }, Q = \md).
+Adding SRST signal on $procdff$79 ($dff) from module tia_hmove (D = $procmux$49_Y, Q = \l, rval = 5'00000).
+Adding SRST signal on $procdff$78 ($dff) from module tia_hmove (D = $procmux$54_Y, Q = \qm, rval = 4'1111).
+Adding EN signal on $auto$ff.cc:266:slice$99 ($sdff) from module tia_hmove (D = $xor$rtl/datapath/tia_hmove.v:62$11_Y, Q = \qm).
+Adding SRST signal on $procdff$74 ($dff) from module tia_hmove (D = $or$rtl/datapath/tia_hmove.v:70$13_Y, Q = \sl, rval = 1'0).
+Adding SRST signal on $procdff$75 ($dff) from module tia_hmove (D = $procmux$69_Y, Q = \d1, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$104 ($sdff) from module tia_hmove (D = $and$rtl/datapath/tia_hmove.v:77$19_Y, Q = \d1).
+Adding SRST signal on $procdff$76 ($dff) from module tia_hmove (D = $procmux$64_Y, Q = \x, rval = 1'0).
 
 6.7. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \tia_hmove..
-Removed 15 unused cells and 58 unused wires.
-<suppressed ~16 debug messages>
+Removed 14 unused cells and 61 unused wires.
+<suppressed ~15 debug messages>
 
 6.8. Executing OPT_EXPR pass (perform const folding).
 Optimizing module tia_hmove.
@@ -169,7 +168,7 @@ Running muxtree optimizer on module \tia_hmove..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~1 debug messages>
+<suppressed ~2 debug messages>
 
 6.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_hmove.
@@ -210,7 +209,7 @@ Running muxtree optimizer on module \tia_hmove..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~1 debug messages>
+<suppressed ~2 debug messages>
 
 9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_hmove.
@@ -272,7 +271,7 @@ Running muxtree optimizer on module \tia_hmove..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~1 debug messages>
+<suppressed ~2 debug messages>
 
 12.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_hmove.
@@ -335,7 +334,7 @@ Using extmapper simplemap for cells of type $reduce_or.
 Using extmapper simplemap for cells of type $mux.
 Using extmapper simplemap for cells of type $sdffe.
 No more expansions possible.
-<suppressed ~109 debug messages>
+<suppressed ~112 debug messages>
 
 14. Executing OPT pass (performing simple optimizations).
 
@@ -627,14 +626,14 @@ Mapping DFF cells in module `\tia_hmove':
 17. Executing ABC pass (technology mapping using ABC).
 
 17.1. Extracting gate netlist of module `\tia_hmove' to `<abc-temp-dir>/input.blif'..
-Extracted 148 gates and 200 wires to a netlist network with 50 inputs and 31 outputs.
+Extracted 150 gates and 202 wires to a netlist network with 50 inputs and 36 outputs.
 
 17.1.1. Executing ABC.
 Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
 ABC: ABC command line: "source <abc-temp-dir>/abc.script".
 ABC: 
 ABC: + read_blif <abc-temp-dir>/input.blif 
-ABC: + read_lib -w /tmp/tmp.sdKufHiw7H/f.lib 
+ABC: + read_lib -w /tmp/tmp.OwD4BOm71e/f.lib 
 ABC: Parsing finished successfully.  Parsing time =     0.08 sec
 ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_12" without logic function.
 ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_3" without logic function.
@@ -710,7 +709,7 @@ ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxbp_2
 ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_1".
 ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_2".
 ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_4".
-ABC: Library "sky130_fd_sc_hd__tt_025C_1v80" from "/tmp/tmp.sdKufHiw7H/f.lib" has 289 cells (74 skipped: 62 seq; 0 tri-state; 12 no func; 0 dont_use).  Time =     0.12 sec
+ABC: Library "sky130_fd_sc_hd__tt_025C_1v80" from "/tmp/tmp.OwD4BOm71e/f.lib" has 289 cells (74 skipped: 62 seq; 0 tri-state; 12 no func; 0 dont_use).  Time =     0.12 sec
 ABC: Memory =   18.56 MB. Time =     0.12 sec
 ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
 ABC: + strash 
@@ -731,31 +730,32 @@ ABC: + write_blif <abc-temp-dir>/output.blif
 
 17.1.2. Re-integrating ABC results.
 ABC RESULTS:   sky130_fd_sc_hd__clkinv_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__o21a_1 cells:        5
+ABC RESULTS:   sky130_fd_sc_hd__nor2b_1 cells:        5
 ABC RESULTS:   sky130_fd_sc_hd__nand2_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o211ai_1 cells:        1
 ABC RESULTS:   sky130_fd_sc_hd__mux2i_1 cells:        5
 ABC RESULTS:   sky130_fd_sc_hd__nand2b_1 cells:        4
 ABC RESULTS:   sky130_fd_sc_hd__a41oi_1 cells:        1
 ABC RESULTS:   sky130_fd_sc_hd__or3_1 cells:        1
 ABC RESULTS:   sky130_fd_sc_hd__a211o_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__o21ai_0 cells:        6
-ABC RESULTS:   sky130_fd_sc_hd__o21a_1 cells:        5
-ABC RESULTS:   sky130_fd_sc_hd__nor3_1 cells:        5
+ABC RESULTS:   sky130_fd_sc_hd__o21ai_0 cells:       10
 ABC RESULTS:   sky130_fd_sc_hd__a21oi_1 cells:       10
 ABC RESULTS:   sky130_fd_sc_hd__o31ai_1 cells:        5
 ABC RESULTS:   sky130_fd_sc_hd__xnor2_1 cells:        5
 ABC RESULTS:   sky130_fd_sc_hd__xor2_1 cells:       17
 ABC RESULTS:   sky130_fd_sc_hd__nand4_1 cells:        5
-ABC RESULTS:   sky130_fd_sc_hd__nor2_1 cells:       12
+ABC RESULTS:   sky130_fd_sc_hd__nor2_1 cells:        7
 ABC RESULTS:   sky130_fd_sc_hd__a211oi_1 cells:        5
 ABC RESULTS:   sky130_fd_sc_hd__and2_0 cells:        5
-ABC RESULTS:        internal signals:      119
+ABC RESULTS:        internal signals:      116
 ABC RESULTS:           input signals:       50
-ABC RESULTS:          output signals:       31
+ABC RESULTS:          output signals:       36
 Removing temp directory.
 
 18. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \tia_hmove..
-Removed 0 unused cells and 147 unused wires.
+Removed 0 unused cells and 149 unused wires.
 <suppressed ~11 debug messages>
 
 19. Executing CHECK pass (checking for obvious problems).
@@ -766,10 +766,10 @@ Found and reported 0 problems.
 
 === tia_hmove ===
 
-   Number of wires:                110
+   Number of wires:                106
    Number of wire bits:            147
-   Number of public wires:          19
-   Number of public wire bits:      56
+   Number of public wires:          20
+   Number of public wire bits:      61
    Number of memories:               0
    Number of memory bits:            0
    Number of processes:              0
@@ -785,21 +785,22 @@ Found and reported 0 problems.
      sky130_fd_sc_hd__nand2_1        1
      sky130_fd_sc_hd__nand2b_1       4
      sky130_fd_sc_hd__nand4_1        5
-     sky130_fd_sc_hd__nor2_1        12
-     sky130_fd_sc_hd__nor3_1         5
+     sky130_fd_sc_hd__nor2_1         7
+     sky130_fd_sc_hd__nor2b_1        5
+     sky130_fd_sc_hd__o211ai_1       1
      sky130_fd_sc_hd__o21a_1         5
-     sky130_fd_sc_hd__o21ai_0        6
+     sky130_fd_sc_hd__o21ai_0       10
      sky130_fd_sc_hd__o31ai_1        5
      sky130_fd_sc_hd__or3_1          1
      sky130_fd_sc_hd__xnor2_1        5
      sky130_fd_sc_hd__xor2_1        17
 
-   Chip area for module '\tia_hmove': 1152.355200
+   Chip area for module '\tia_hmove': 1167.369600
 
 21. Executing Verilog backend.
 Dumping module `\tia_hmove'.
 
 Warnings: 26 unique messages, 234 total
-End of script. Logfile hash: 69ec93342e, CPU: user 0.54s system 0.02s, MEM: 36.66 MB peak
+End of script. Logfile hash: 70a49cb193, CPU: user 0.55s system 0.02s, MEM: 36.83 MB peak
 Yosys 0.33 (git sha1 2584903a060)
-Time spent: 29% 1x abc (0 sec), 19% 2x read_liberty (0 sec), ...
+Time spent: 28% 1x abc (0 sec), 20% 2x read_liberty (0 sec), ...

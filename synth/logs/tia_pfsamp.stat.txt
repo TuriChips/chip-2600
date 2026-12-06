@@ -1,0 +1,19 @@
+
+20. Printing statistics.
+
+=== tia_pfsamp ===
+
+   Number of wires:                 93
+   Number of wire bits:            144
+   Number of public wires:          13
+   Number of public wire bits:      64
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                120
+     sky130_fd_sc_hd__dfxtp_1       40
+     sky130_fd_sc_hd__mux2i_1       40
+     sky130_fd_sc_hd__nor2_1        40
+
+   Chip area for module '\tia_pfsamp': 1351.296000
+

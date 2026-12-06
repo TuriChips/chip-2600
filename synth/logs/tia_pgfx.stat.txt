@@ -3,62 +3,51 @@
 
 === tia_pgfx ===
 
-   Number of wires:                251
-   Number of wire bits:            272
-   Number of public wires:          23
-   Number of public wire bits:      44
+   Number of wires:                233
+   Number of wire bits:            259
+   Number of public wires:          30
+   Number of public wire bits:      56
    Number of memories:               0
    Number of memory bits:            0
    Number of processes:              0
-   Number of cells:                242
-     sky130_fd_sc_hd__a211o_1        1
-     sky130_fd_sc_hd__a211oi_1       2
+   Number of cells:                229
+     sky130_fd_sc_hd__a211oi_1       1
      sky130_fd_sc_hd__a21bo_1        1
      sky130_fd_sc_hd__a21boi_0       1
-     sky130_fd_sc_hd__a21oi_1       25
-     sky130_fd_sc_hd__a2bb2oi_1      1
-     sky130_fd_sc_hd__a31o_1         1
-     sky130_fd_sc_hd__a31oi_1        1
-     sky130_fd_sc_hd__a32o_1         2
-     sky130_fd_sc_hd__a32oi_1        4
-     sky130_fd_sc_hd__and2_0         8
-     sky130_fd_sc_hd__and3_1         3
-     sky130_fd_sc_hd__and4_1         1
-     sky130_fd_sc_hd__clkinv_1       5
-     sky130_fd_sc_hd__dfxtp_1       14
-     sky130_fd_sc_hd__mux2i_1        9
-     sky130_fd_sc_hd__mux4_2         5
-     sky130_fd_sc_hd__nand2_1       22
-     sky130_fd_sc_hd__nand2b_1       4
-     sky130_fd_sc_hd__nand3_1        9
-     sky130_fd_sc_hd__nand3b_1       1
-     sky130_fd_sc_hd__nand4_1        2
-     sky130_fd_sc_hd__nand4b_1       2
-     sky130_fd_sc_hd__nor2_1        29
+     sky130_fd_sc_hd__a21oi_1       18
+     sky130_fd_sc_hd__a22o_1         1
+     sky130_fd_sc_hd__a22oi_1        1
+     sky130_fd_sc_hd__a31oi_1        9
+     sky130_fd_sc_hd__a32oi_1        3
+     sky130_fd_sc_hd__a41oi_1        1
+     sky130_fd_sc_hd__and2_0         5
+     sky130_fd_sc_hd__and3_1         2
+     sky130_fd_sc_hd__clkinv_1       6
+     sky130_fd_sc_hd__dfxtp_1       24
+     sky130_fd_sc_hd__maj3_1         2
+     sky130_fd_sc_hd__mux2i_1       24
+     sky130_fd_sc_hd__mux4_2         1
+     sky130_fd_sc_hd__nand2_1       21
+     sky130_fd_sc_hd__nand2b_1       2
+     sky130_fd_sc_hd__nand3_1        4
+     sky130_fd_sc_hd__nand4_1        1
+     sky130_fd_sc_hd__nor2_1        46
      sky130_fd_sc_hd__nor2b_1        3
-     sky130_fd_sc_hd__nor3_1        10
-     sky130_fd_sc_hd__nor4_1         1
-     sky130_fd_sc_hd__nor4b_1        1
-     sky130_fd_sc_hd__o2111a_1       1
-     sky130_fd_sc_hd__o2111ai_1      2
-     sky130_fd_sc_hd__o211a_1        1
-     sky130_fd_sc_hd__o211ai_1       2
-     sky130_fd_sc_hd__o21a_1         3
-     sky130_fd_sc_hd__o21ai_0       19
-     sky130_fd_sc_hd__o21ba_1        1
-     sky130_fd_sc_hd__o221ai_1       3
-     sky130_fd_sc_hd__o22a_1         6
-     sky130_fd_sc_hd__o22ai_1        9
-     sky130_fd_sc_hd__o31a_1         1
-     sky130_fd_sc_hd__o31ai_1        3
-     sky130_fd_sc_hd__o32a_1         3
-     sky130_fd_sc_hd__o32ai_1        3
-     sky130_fd_sc_hd__o41ai_1        1
+     sky130_fd_sc_hd__nor3_1         6
+     sky130_fd_sc_hd__nor4_1         2
+     sky130_fd_sc_hd__o2111ai_1      1
+     sky130_fd_sc_hd__o211ai_1       1
+     sky130_fd_sc_hd__o21a_1         1
+     sky130_fd_sc_hd__o21ai_0       10
+     sky130_fd_sc_hd__o21bai_1       2
+     sky130_fd_sc_hd__o22a_1         3
+     sky130_fd_sc_hd__o22ai_1        8
+     sky130_fd_sc_hd__o311ai_0       1
+     sky130_fd_sc_hd__o31ai_1        4
      sky130_fd_sc_hd__or2_0          1
-     sky130_fd_sc_hd__or3_1          2
-     sky130_fd_sc_hd__or4_1          1
-     sky130_fd_sc_hd__xnor2_1        7
-     sky130_fd_sc_hd__xor2_1         5
+     sky130_fd_sc_hd__or3_1          1
+     sky130_fd_sc_hd__xnor2_1        5
+     sky130_fd_sc_hd__xor2_1         6
 
-   Chip area for module '\tia_pgfx': 1751.680000
+   Chip area for module '\tia_pgfx': 1716.646400
 

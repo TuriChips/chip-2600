@@ -22,13 +22,13 @@
  Yosys 0.33 (git sha1 2584903a060)
 
 
--- Running command `read_liberty -lib /tmp/tmp.sdKufHiw7H/f.lib; read_verilog -I rtl/control rtl/datapath/tia_objpos.v rtl/datapath/tia_poly6.v rtl/datapath/tia_objdec.v;
+-- Running command `read_liberty -lib /tmp/tmp.OwD4BOm71e/f.lib; read_verilog -I rtl/control rtl/datapath/tia_objpos.v rtl/datapath/tia_poly6.v rtl/datapath/tia_objdec.v;
    hierarchy -check -top tia_objpos; proc; flatten; opt; wreduce; alumacc; opt; memory -nomap -nordff; memory_map; opt -full; techmap; opt -fast;
    dfflegalize -cell $_DFF_P_ 01 -cell $_DLATCH_P_ x;
-   dfflibmap -liberty /tmp/tmp.sdKufHiw7H/f.lib; abc -D 100000 -liberty /tmp/tmp.sdKufHiw7H/f.lib; opt_clean -purge; check -assert;
-   tee -o synth/logs/tia_objpos.stat.txt stat -liberty /tmp/tmp.sdKufHiw7H/f.lib; write_verilog -noattr -noexpr /tmp/tmp.sdKufHiw7H/tia_objpos.v' --
+   dfflibmap -liberty /tmp/tmp.OwD4BOm71e/f.lib; abc -D 100000 -liberty /tmp/tmp.OwD4BOm71e/f.lib; opt_clean -purge; check -assert;
+   tee -o synth/logs/tia_objpos.stat.txt stat -liberty /tmp/tmp.OwD4BOm71e/f.lib; write_verilog -noattr -noexpr /tmp/tmp.OwD4BOm71e/tia_objpos.v' --
 
-1. Executing Liberty frontend: /tmp/tmp.sdKufHiw7H/f.lib
+1. Executing Liberty frontend: /tmp/tmp.OwD4BOm71e/f.lib
 Imported 363 cell types from liberty file.
 
 2. Executing Verilog-2005 frontend: rtl/datapath/tia_objpos.v
@@ -61,17 +61,17 @@ Removed 1 unused modules.
 6. Executing PROC pass (convert processes to netlists).
 
 6.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
-Found and cleaned up 1 empty switch in `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:141$145'.
-Cleaned up 1 empty switch.
+Cleaned up 0 empty switches.
 
 6.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
-Marked 4 switch rules as full_case in process $proc$rtl/datapath/tia_objpos.v:141$145 in module tia_objpos.
-Marked 8 switch rules as full_case in process $proc$rtl/datapath/tia_objpos.v:107$34 in module tia_objpos.
+Marked 4 switch rules as full_case in process $proc$rtl/datapath/tia_objpos.v:257$715 in module tia_objpos.
+Marked 8 switch rules as full_case in process $proc$rtl/datapath/tia_objpos.v:222$684 in module tia_objpos.
+Marked 10 switch rules as full_case in process $proc$rtl/datapath/tia_objpos.v:161$116 in module tia_objpos.
 Removed a total of 0 dead cases.
 
 6.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
 Removed 0 redundant assignments.
-Promoted 29 assignments to connections.
+Promoted 135 assignments to connections.
 
 6.4. Executing PROC_INIT pass (extract init attributes).
 
@@ -79,141 +79,535 @@ Promoted 29 assignments to connections.
 
 6.6. Executing PROC_ROM pass (convert switches to ROMs).
 Converted 0 switches.
-<suppressed ~15 debug messages>
+<suppressed ~27 debug messages>
 
 6.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
-Creating decoders for process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:141$145'.
-     1/8: $0\dc[6:0]
-     2/8: $0\dm[6:0]
-     3/8: $0\res_d[0:0]
-     4/8: $0\hold[0:0]
-     5/8: $0\lose[0:0]
-     6/8: $0\sk[0:0]
-     7/8: $0\ph[1:0]
-     8/8: $0\qr[5:0]
-Creating decoders for process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-     1/59: $1\c2[6:0] [6:1]
-     2/59: $3\m2[0:0]
-     3/59: $2\c2[0:0]
-     4/59: $2\ev_copy$func$rtl/datapath/tia_objpos.v:129$6.$result[0:0]$110
-     5/59: $2\ev_copy$func$rtl/datapath/tia_objpos.v:129$6.r[5:0]$113
-     6/59: $2\ev_copy$func$rtl/datapath/tia_objpos.v:129$6.n[2:0]$112
-     7/59: $2\ev_copy$func$rtl/datapath/tia_objpos.v:129$6.s[5:0]$111
-     8/59: $2\m2[0:0]
-     9/59: $2\ev_main$func$rtl/datapath/tia_objpos.v:128$5.$result[0:0]$108
-    10/59: $2\ev_main$func$rtl/datapath/tia_objpos.v:128$5.s[5:0]$109
-    11/59: $2\q2[5:0]
-    12/59: $2\nxt$func$rtl/datapath/tia_objpos.v:127$4.$result[5:0]$106
-    13/59: $2\nxt$func$rtl/datapath/tia_objpos.v:127$4.s[5:0]$107
-    14/59: $1\p2[1:0]
-    15/59: $1\ev_copy$func$rtl/datapath/tia_objpos.v:129$6.r[5:0]$104
-    16/59: $1\ev_copy$func$rtl/datapath/tia_objpos.v:129$6.n[2:0]$103
-    17/59: $1\ev_copy$func$rtl/datapath/tia_objpos.v:129$6.s[5:0]$102
-    18/59: $1\ev_copy$func$rtl/datapath/tia_objpos.v:129$6.$result[0:0]$101
-    19/59: $1\ev_main$func$rtl/datapath/tia_objpos.v:128$5.s[5:0]$100
-    20/59: $1\ev_main$func$rtl/datapath/tia_objpos.v:128$5.$result[0:0]$99
-    21/59: $1\nxt$func$rtl/datapath/tia_objpos.v:127$4.s[5:0]$98
-    22/59: $1\nxt$func$rtl/datapath/tia_objpos.v:127$4.$result[5:0]$97
-    23/59: $1\m2[6:0] [6:1]
-    24/59: $3\c2[0:0]
-    25/59: $1\q2[5:0]
-    26/59: $1\c2[6:0] [0]
-    27/59: $1\m2[6:0] [0]
-    28/59: $1\fc2[0:0]
-    29/59: $1\fm2[0:0]
-    30/59: $1\c1[6:0] [6:1]
-    31/59: $3\m1[0:0]
-    32/59: $2\c1[0:0]
-    33/59: $2\ev_copy$func$rtl/datapath/tia_objpos.v:118$3.$result[0:0]$66
-    34/59: $2\ev_copy$func$rtl/datapath/tia_objpos.v:118$3.r[5:0]$69
-    35/59: $2\ev_copy$func$rtl/datapath/tia_objpos.v:118$3.n[2:0]$68
-    36/59: $2\ev_copy$func$rtl/datapath/tia_objpos.v:118$3.s[5:0]$67
-    37/59: $2\m1[0:0]
-    38/59: $2\ev_main$func$rtl/datapath/tia_objpos.v:117$2.$result[0:0]$64
-    39/59: $2\ev_main$func$rtl/datapath/tia_objpos.v:117$2.s[5:0]$65
-    40/59: $2\q1[5:0]
-    41/59: $2\nxt$func$rtl/datapath/tia_objpos.v:116$1.$result[5:0]$62
-    42/59: $2\nxt$func$rtl/datapath/tia_objpos.v:116$1.s[5:0]$63
-    43/59: $1\ev_copy$func$rtl/datapath/tia_objpos.v:118$3.r[5:0]$59
-    44/59: $1\ev_copy$func$rtl/datapath/tia_objpos.v:118$3.n[2:0]$58
-    45/59: $1\ev_copy$func$rtl/datapath/tia_objpos.v:118$3.s[5:0]$57
-    46/59: $1\ev_copy$func$rtl/datapath/tia_objpos.v:118$3.$result[0:0]$56
-    47/59: $1\ev_main$func$rtl/datapath/tia_objpos.v:117$2.s[5:0]$55
-    48/59: $1\ev_main$func$rtl/datapath/tia_objpos.v:117$2.$result[0:0]$54
-    49/59: $1\nxt$func$rtl/datapath/tia_objpos.v:116$1.s[5:0]$53
-    50/59: $1\nxt$func$rtl/datapath/tia_objpos.v:116$1.$result[5:0]$52
-    51/59: $1\m1[6:0] [6:1]
-    52/59: $3\c1[0:0]
-    53/59: $1\q1[5:0]
-    54/59: $1\p1[1:0]
-    55/59: $1\stp[0:0]
-    56/59: $1\c1[6:0] [0]
-    57/59: $1\m1[6:0] [0]
-    58/59: $1\fc1[0:0]
-    59/59: $1\fm1[0:0]
+Creating decoders for process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:0$765'.
+Creating decoders for process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:0$744'.
+Creating decoders for process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+     1/30: $0\lc[6:0]
+     2/30: $0\lm[6:0]
+     3/30: $0\gap[0:0]
+     4/30: $0\nza[2:0]
+     5/30: $0\tB[2:0]
+     6/30: $0\tA[2:0]
+     7/30: $0\jcB[6:0]
+     8/30: $0\jcA[6:0]
+     9/30: $0\lkc[0:0]
+    10/30: $0\lock_d[0:0]
+    11/30: $0\dc[6:0]
+    12/30: $0\dm[6:0]
+    13/30: $0\eo[1:0]
+    14/30: $0\kk[2:0]
+    15/30: $0\ac[0:0]
+    16/30: $0\am[0:0]
+    17/30: $0\sc[6:0]
+    18/30: $0\sm[6:0]
+    19/30: $0\act[0:0]
+    20/30: $0\off[0:0]
+    21/30: $0\lkd[0:0]
+    22/30: $0\frz[0:0]
+    23/30: $0\mcur[0:0]
+    24/30: $0\res_d[0:0]
+    25/30: $0\hold[0:0]
+    26/30: $0\lose[0:0]
+    27/30: $0\rsk[0:0]
+    28/30: $0\sk[0:0]
+    29/30: $0\ph[1:0]
+    30/30: $0\qr[5:0]
+Creating decoders for process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+     1/42: $4\act2[0:0]
+     2/42: $4\shB_c[0:0]
+     3/42: $4\shB_m[0:0]
+     4/42: $3\shB_c[0:0]
+     5/42: $3\shB_m[0:0]
+     6/42: $3\act2[0:0]
+     7/42: $3\kk2[2:0]
+     8/42: $2\shB_c[0:0]
+     9/42: $2\shB_m[0:0]
+    10/42: $2\kk2[2:0]
+    11/42: $2\act2[0:0]
+    12/42: $2\ac2[0:0]
+    13/42: $2\am2[0:0]
+    14/42: $1\shB_c[0:0]
+    15/42: $1\shB_m[0:0]
+    16/42: $1\kk2[2:0]
+    17/42: $1\act2[0:0]
+    18/42: $1\ac2[0:0]
+    19/42: $1\am2[0:0]
+    20/42: $1\sc2[6:0]
+    21/42: $1\sm2[6:0]
+    22/42: $4\act1[0:0]
+    23/42: $4\shA_c[0:0]
+    24/42: $4\shA_m[0:0]
+    25/42: $3\shA_c[0:0]
+    26/42: $3\shA_m[0:0]
+    27/42: $3\act1[0:0]
+    28/42: $3\kk1[2:0]
+    29/42: $2\shA_c[0:0]
+    30/42: $2\shA_m[0:0]
+    31/42: $2\kk1[2:0]
+    32/42: $2\act1[0:0]
+    33/42: $2\ac1[0:0]
+    34/42: $2\am1[0:0]
+    35/42: $1\shA_c[0:0]
+    36/42: $1\shA_m[0:0]
+    37/42: $1\kk1[2:0]
+    38/42: $1\act1[0:0]
+    39/42: $1\ac1[0:0]
+    40/42: $1\am1[0:0]
+    41/42: $1\sc1[6:0]
+    42/42: $1\sm1[6:0]
+Creating decoders for process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+     1/232: $3\c2[6:0]
+     2/232: $3$bitselwrite$data$rtl/datapath/tia_objpos.v:185$38[6:0]$567
+     3/232: $3$bitselwrite$mask$rtl/datapath/tia_objpos.v:185$37[6:0]$566
+     4/232: $3$bitselwrite$sel$rtl/datapath/tia_objpos.v:185$39[2:0]$568
+     5/232: $3\m2[6:0]
+     6/232: $3$bitselwrite$data$rtl/datapath/tia_objpos.v:184$32[6:0]$531
+     7/232: $3$bitselwrite$mask$rtl/datapath/tia_objpos.v:184$31[6:0]$530
+     8/232: $3$bitselwrite$sel$rtl/datapath/tia_objpos.v:184$33[2:0]$532
+     9/232: $2\kB[2:0]
+    10/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:186$54.$result[2:0]$526
+    11/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:186$54.r[5:0]$528
+    12/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:186$54.s[5:0]$527
+    13/232: $2\jB[6:0]
+    14/232: $2$bitselwrite$data$rtl/datapath/tia_objpos.v:186$52[6:0]$524
+    15/232: $2$bitselwrite$mask$rtl/datapath/tia_objpos.v:186$51[6:0]$523
+    16/232: $2$bitselwrite$sel$rtl/datapath/tia_objpos.v:186$53[2:0]$525
+    17/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:186$50.$result[2:0]$520
+    18/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:186$50.r[5:0]$522
+    19/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:186$50.s[5:0]$521
+    20/232: $4\jc[6:0]
+    21/232: $2$bitselwrite$data$rtl/datapath/tia_objpos.v:186$48[6:0]$518
+    22/232: $2$bitselwrite$mask$rtl/datapath/tia_objpos.v:186$47[6:0]$517
+    23/232: $2$bitselwrite$sel$rtl/datapath/tia_objpos.v:186$49[2:0]$519
+    24/232: $2\en_t$func$rtl/datapath/tia_objpos.v:186$46.$result[0:0]$514
+    25/232: $2\en_t$func$rtl/datapath/tia_objpos.v:186$46.n[2:0]$516
+    26/232: $2\en_t$func$rtl/datapath/tia_objpos.v:186$46.t[2:0]$515
+    27/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:186$45.$result[2:0]$511
+    28/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:186$45.r[5:0]$513
+    29/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:186$45.s[5:0]$512
+    30/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:186$44.$result[2:0]$508
+    31/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:186$44.r[5:0]$510
+    32/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:186$44.s[5:0]$509
+    33/232: $4\jm[6:0]
+    34/232: $2$bitselwrite$data$rtl/datapath/tia_objpos.v:186$42[6:0]$506
+    35/232: $2$bitselwrite$mask$rtl/datapath/tia_objpos.v:186$41[6:0]$505
+    36/232: $2$bitselwrite$sel$rtl/datapath/tia_objpos.v:186$43[2:0]$507
+    37/232: $2\ev_main$func$rtl/datapath/tia_objpos.v:186$40.$result[0:0]$503
+    38/232: $2\ev_main$func$rtl/datapath/tia_objpos.v:186$40.s[5:0]$504
+    39/232: $2$bitselwrite$sel$rtl/datapath/tia_objpos.v:185$39[2:0]$502
+    40/232: $2$bitselwrite$data$rtl/datapath/tia_objpos.v:185$38[6:0]$501
+    41/232: $2$bitselwrite$mask$rtl/datapath/tia_objpos.v:185$37[6:0]$500
+    42/232: $2\c2[6:0]
+    43/232: $2\en_t$func$rtl/datapath/tia_objpos.v:185$36.$result[0:0]$497
+    44/232: $2\en_t$func$rtl/datapath/tia_objpos.v:185$36.n[2:0]$499
+    45/232: $2\en_t$func$rtl/datapath/tia_objpos.v:185$36.t[2:0]$498
+    46/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:185$35.$result[2:0]$494
+    47/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:185$35.r[5:0]$496
+    48/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:185$35.s[5:0]$495
+    49/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:185$34.$result[2:0]$491
+    50/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:185$34.r[5:0]$493
+    51/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:185$34.s[5:0]$492
+    52/232: $2$bitselwrite$sel$rtl/datapath/tia_objpos.v:184$33[2:0]$490
+    53/232: $2$bitselwrite$data$rtl/datapath/tia_objpos.v:184$32[6:0]$489
+    54/232: $2$bitselwrite$mask$rtl/datapath/tia_objpos.v:184$31[6:0]$488
+    55/232: $2\m2[6:0]
+    56/232: $2\ev_main$func$rtl/datapath/tia_objpos.v:184$30.$result[0:0]$486
+    57/232: $2\ev_main$func$rtl/datapath/tia_objpos.v:184$30.s[5:0]$487
+    58/232: $2\q2[5:0]
+    59/232: $2\nxt$func$rtl/datapath/tia_objpos.v:182$29.$result[5:0]$475
+    60/232: $2\nxt$func$rtl/datapath/tia_objpos.v:182$29.s[5:0]$476
+    61/232: $1\p2[1:0]
+    62/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:186$54.r[5:0]$471
+    63/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:186$54.s[5:0]$470
+    64/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:186$54.$result[2:0]$469
+    65/232: $1$bitselwrite$sel$rtl/datapath/tia_objpos.v:186$53[2:0]$468
+    66/232: $1$bitselwrite$data$rtl/datapath/tia_objpos.v:186$52[6:0]$467
+    67/232: $1$bitselwrite$mask$rtl/datapath/tia_objpos.v:186$51[6:0]$466
+    68/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:186$50.r[5:0]$465
+    69/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:186$50.s[5:0]$464
+    70/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:186$50.$result[2:0]$463
+    71/232: $1$bitselwrite$sel$rtl/datapath/tia_objpos.v:186$49[2:0]$462
+    72/232: $1$bitselwrite$data$rtl/datapath/tia_objpos.v:186$48[6:0]$461
+    73/232: $1$bitselwrite$mask$rtl/datapath/tia_objpos.v:186$47[6:0]$460
+    74/232: $1\en_t$func$rtl/datapath/tia_objpos.v:186$46.n[2:0]$459
+    75/232: $1\en_t$func$rtl/datapath/tia_objpos.v:186$46.t[2:0]$458
+    76/232: $1\en_t$func$rtl/datapath/tia_objpos.v:186$46.$result[0:0]$457
+    77/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:186$45.r[5:0]$456
+    78/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:186$45.s[5:0]$455
+    79/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:186$45.$result[2:0]$454
+    80/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:186$44.r[5:0]$453
+    81/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:186$44.s[5:0]$452
+    82/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:186$44.$result[2:0]$451
+    83/232: $1$bitselwrite$sel$rtl/datapath/tia_objpos.v:186$43[2:0]$450
+    84/232: $1$bitselwrite$data$rtl/datapath/tia_objpos.v:186$42[6:0]$449
+    85/232: $1$bitselwrite$mask$rtl/datapath/tia_objpos.v:186$41[6:0]$448
+    86/232: $1\ev_main$func$rtl/datapath/tia_objpos.v:186$40.s[5:0]$447
+    87/232: $1\ev_main$func$rtl/datapath/tia_objpos.v:186$40.$result[0:0]$446
+    88/232: $1$bitselwrite$sel$rtl/datapath/tia_objpos.v:185$39[2:0]$445
+    89/232: $1$bitselwrite$data$rtl/datapath/tia_objpos.v:185$38[6:0]$444
+    90/232: $1$bitselwrite$mask$rtl/datapath/tia_objpos.v:185$37[6:0]$443
+    91/232: $1\en_t$func$rtl/datapath/tia_objpos.v:185$36.n[2:0]$442
+    92/232: $1\en_t$func$rtl/datapath/tia_objpos.v:185$36.t[2:0]$441
+    93/232: $1\en_t$func$rtl/datapath/tia_objpos.v:185$36.$result[0:0]$440
+    94/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:185$35.r[5:0]$439
+    95/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:185$35.s[5:0]$438
+    96/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:185$35.$result[2:0]$437
+    97/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:185$34.r[5:0]$436
+    98/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:185$34.s[5:0]$435
+    99/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:185$34.$result[2:0]$434
+   100/232: $1$bitselwrite$sel$rtl/datapath/tia_objpos.v:184$33[2:0]$433
+   101/232: $1$bitselwrite$data$rtl/datapath/tia_objpos.v:184$32[6:0]$432
+   102/232: $1$bitselwrite$mask$rtl/datapath/tia_objpos.v:184$31[6:0]$431
+   103/232: $1\ev_main$func$rtl/datapath/tia_objpos.v:184$30.s[5:0]$430
+   104/232: $1\ev_main$func$rtl/datapath/tia_objpos.v:184$30.$result[0:0]$429
+   105/232: $1\kB[2:0]
+   106/232: $1\jB[6:0]
+   107/232: $3\jc[6:0]
+   108/232: $3\jm[6:0]
+   109/232: $1\c2[6:0]
+   110/232: $1\m2[6:0]
+   111/232: $1\nxt$func$rtl/datapath/tia_objpos.v:182$29.s[5:0]$428
+   112/232: $1\nxt$func$rtl/datapath/tia_objpos.v:182$29.$result[5:0]$427
+   113/232: $1\q2[5:0]
+   114/232: $3\jA[6:0]
+   115/232: $1\fc2[0:0]
+   116/232: $1\fm2[0:0]
+   117/232: $3\c1[6:0]
+   118/232: $3$bitselwrite$data$rtl/datapath/tia_objpos.v:172$12[6:0]$350
+   119/232: $3$bitselwrite$mask$rtl/datapath/tia_objpos.v:172$11[6:0]$349
+   120/232: $3$bitselwrite$sel$rtl/datapath/tia_objpos.v:172$13[2:0]$351
+   121/232: $3\m1[6:0]
+   122/232: $3$bitselwrite$data$rtl/datapath/tia_objpos.v:171$6[6:0]$314
+   123/232: $3$bitselwrite$mask$rtl/datapath/tia_objpos.v:171$5[6:0]$313
+   124/232: $3$bitselwrite$sel$rtl/datapath/tia_objpos.v:171$7[2:0]$315
+   125/232: $2\kA[2:0]
+   126/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:173$28.$result[2:0]$309
+   127/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:173$28.r[5:0]$311
+   128/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:173$28.s[5:0]$310
+   129/232: $2\jA[6:0]
+   130/232: $2$bitselwrite$data$rtl/datapath/tia_objpos.v:173$26[6:0]$307
+   131/232: $2$bitselwrite$mask$rtl/datapath/tia_objpos.v:173$25[6:0]$306
+   132/232: $2$bitselwrite$sel$rtl/datapath/tia_objpos.v:173$27[2:0]$308
+   133/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:173$24.$result[2:0]$303
+   134/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:173$24.r[5:0]$305
+   135/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:173$24.s[5:0]$304
+   136/232: $2\jc[6:0]
+   137/232: $2$bitselwrite$data$rtl/datapath/tia_objpos.v:173$22[6:0]$301
+   138/232: $2$bitselwrite$mask$rtl/datapath/tia_objpos.v:173$21[6:0]$300
+   139/232: $2$bitselwrite$sel$rtl/datapath/tia_objpos.v:173$23[2:0]$302
+   140/232: $2\en_t$func$rtl/datapath/tia_objpos.v:173$20.$result[0:0]$297
+   141/232: $2\en_t$func$rtl/datapath/tia_objpos.v:173$20.n[2:0]$299
+   142/232: $2\en_t$func$rtl/datapath/tia_objpos.v:173$20.t[2:0]$298
+   143/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:173$19.$result[2:0]$294
+   144/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:173$19.r[5:0]$296
+   145/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:173$19.s[5:0]$295
+   146/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:173$18.$result[2:0]$291
+   147/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:173$18.r[5:0]$293
+   148/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:173$18.s[5:0]$292
+   149/232: $2\jm[6:0]
+   150/232: $2$bitselwrite$data$rtl/datapath/tia_objpos.v:173$16[6:0]$289
+   151/232: $2$bitselwrite$mask$rtl/datapath/tia_objpos.v:173$15[6:0]$288
+   152/232: $2$bitselwrite$sel$rtl/datapath/tia_objpos.v:173$17[2:0]$290
+   153/232: $2\ev_main$func$rtl/datapath/tia_objpos.v:173$14.$result[0:0]$286
+   154/232: $2\ev_main$func$rtl/datapath/tia_objpos.v:173$14.s[5:0]$287
+   155/232: $2$bitselwrite$sel$rtl/datapath/tia_objpos.v:172$13[2:0]$285
+   156/232: $2$bitselwrite$data$rtl/datapath/tia_objpos.v:172$12[6:0]$284
+   157/232: $2$bitselwrite$mask$rtl/datapath/tia_objpos.v:172$11[6:0]$283
+   158/232: $2\c1[6:0]
+   159/232: $2\en_t$func$rtl/datapath/tia_objpos.v:172$10.$result[0:0]$280
+   160/232: $2\en_t$func$rtl/datapath/tia_objpos.v:172$10.n[2:0]$282
+   161/232: $2\en_t$func$rtl/datapath/tia_objpos.v:172$10.t[2:0]$281
+   162/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:172$9.$result[2:0]$277
+   163/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:172$9.r[5:0]$279
+   164/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:172$9.s[5:0]$278
+   165/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:172$8.$result[2:0]$274
+   166/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:172$8.r[5:0]$276
+   167/232: $2\ev_copy$func$rtl/datapath/tia_objpos.v:172$8.s[5:0]$275
+   168/232: $2$bitselwrite$sel$rtl/datapath/tia_objpos.v:171$7[2:0]$273
+   169/232: $2$bitselwrite$data$rtl/datapath/tia_objpos.v:171$6[6:0]$272
+   170/232: $2$bitselwrite$mask$rtl/datapath/tia_objpos.v:171$5[6:0]$271
+   171/232: $2\m1[6:0]
+   172/232: $2\ev_main$func$rtl/datapath/tia_objpos.v:171$4.$result[0:0]$269
+   173/232: $2\ev_main$func$rtl/datapath/tia_objpos.v:171$4.s[5:0]$270
+   174/232: $2\q1[5:0]
+   175/232: $2\nxt$func$rtl/datapath/tia_objpos.v:169$3.$result[5:0]$258
+   176/232: $2\nxt$func$rtl/datapath/tia_objpos.v:169$3.s[5:0]$259
+   177/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:173$28.r[5:0]$252
+   178/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:173$28.s[5:0]$251
+   179/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:173$28.$result[2:0]$250
+   180/232: $1$bitselwrite$sel$rtl/datapath/tia_objpos.v:173$27[2:0]$249
+   181/232: $1$bitselwrite$data$rtl/datapath/tia_objpos.v:173$26[6:0]$248
+   182/232: $1$bitselwrite$mask$rtl/datapath/tia_objpos.v:173$25[6:0]$247
+   183/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:173$24.r[5:0]$246
+   184/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:173$24.s[5:0]$245
+   185/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:173$24.$result[2:0]$244
+   186/232: $1$bitselwrite$sel$rtl/datapath/tia_objpos.v:173$23[2:0]$243
+   187/232: $1$bitselwrite$data$rtl/datapath/tia_objpos.v:173$22[6:0]$242
+   188/232: $1$bitselwrite$mask$rtl/datapath/tia_objpos.v:173$21[6:0]$241
+   189/232: $1\en_t$func$rtl/datapath/tia_objpos.v:173$20.n[2:0]$240
+   190/232: $1\en_t$func$rtl/datapath/tia_objpos.v:173$20.t[2:0]$239
+   191/232: $1\en_t$func$rtl/datapath/tia_objpos.v:173$20.$result[0:0]$238
+   192/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:173$19.r[5:0]$237
+   193/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:173$19.s[5:0]$236
+   194/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:173$19.$result[2:0]$235
+   195/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:173$18.r[5:0]$234
+   196/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:173$18.s[5:0]$233
+   197/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:173$18.$result[2:0]$232
+   198/232: $1$bitselwrite$sel$rtl/datapath/tia_objpos.v:173$17[2:0]$231
+   199/232: $1$bitselwrite$data$rtl/datapath/tia_objpos.v:173$16[6:0]$230
+   200/232: $1$bitselwrite$mask$rtl/datapath/tia_objpos.v:173$15[6:0]$229
+   201/232: $1\ev_main$func$rtl/datapath/tia_objpos.v:173$14.s[5:0]$228
+   202/232: $1\ev_main$func$rtl/datapath/tia_objpos.v:173$14.$result[0:0]$227
+   203/232: $1$bitselwrite$sel$rtl/datapath/tia_objpos.v:172$13[2:0]$226
+   204/232: $1$bitselwrite$data$rtl/datapath/tia_objpos.v:172$12[6:0]$225
+   205/232: $1$bitselwrite$mask$rtl/datapath/tia_objpos.v:172$11[6:0]$224
+   206/232: $1\en_t$func$rtl/datapath/tia_objpos.v:172$10.n[2:0]$223
+   207/232: $1\en_t$func$rtl/datapath/tia_objpos.v:172$10.t[2:0]$222
+   208/232: $1\en_t$func$rtl/datapath/tia_objpos.v:172$10.$result[0:0]$221
+   209/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:172$9.r[5:0]$220
+   210/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:172$9.s[5:0]$219
+   211/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:172$9.$result[2:0]$218
+   212/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:172$8.r[5:0]$217
+   213/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:172$8.s[5:0]$216
+   214/232: $1\ev_copy$func$rtl/datapath/tia_objpos.v:172$8.$result[2:0]$215
+   215/232: $1$bitselwrite$sel$rtl/datapath/tia_objpos.v:171$7[2:0]$214
+   216/232: $1$bitselwrite$data$rtl/datapath/tia_objpos.v:171$6[6:0]$213
+   217/232: $1$bitselwrite$mask$rtl/datapath/tia_objpos.v:171$5[6:0]$212
+   218/232: $1\ev_main$func$rtl/datapath/tia_objpos.v:171$4.s[5:0]$211
+   219/232: $1\ev_main$func$rtl/datapath/tia_objpos.v:171$4.$result[0:0]$210
+   220/232: $1\kA[2:0]
+   221/232: $1\jA[6:0]
+   222/232: $1\jc[6:0]
+   223/232: $1\jm[6:0]
+   224/232: $1\c1[6:0]
+   225/232: $1\m1[6:0]
+   226/232: $1\nxt$func$rtl/datapath/tia_objpos.v:169$3.s[5:0]$209
+   227/232: $1\nxt$func$rtl/datapath/tia_objpos.v:169$3.$result[5:0]$208
+   228/232: $1\q1[5:0]
+   229/232: $1\p1[1:0]
+   230/232: $1\stp[0:0]
+   231/232: $1\fc1[0:0]
+   232/232: $1\fm1[0:0]
 
 6.8. Executing PROC_DLATCH pass (convert process syncs to latches).
-No latch inferred for signal `\tia_objpos.\q1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\q2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\p1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\p2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\m1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\m2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\c1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\c2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\fm1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\fc1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\fm2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\fc2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\stp' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\nxt$func$rtl/datapath/tia_objpos.v:116$1.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\nxt$func$rtl/datapath/tia_objpos.v:116$1.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\ev_main$func$rtl/datapath/tia_objpos.v:117$2.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\ev_main$func$rtl/datapath/tia_objpos.v:117$2.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:118$3.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:118$3.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:118$3.n' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:118$3.r' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\nxt$func$rtl/datapath/tia_objpos.v:127$4.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\nxt$func$rtl/datapath/tia_objpos.v:127$4.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\ev_main$func$rtl/datapath/tia_objpos.v:128$5.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\ev_main$func$rtl/datapath/tia_objpos.v:128$5.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:129$6.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:129$6.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:129$6.n' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:129$6.r' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:147$2.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:0$765'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:147$56.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:0$765'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:147$56.t' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:0$765'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:147$56.n' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:0$765'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:147$1.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:0$744'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:147$55.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:0$744'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:147$55.t' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:0$744'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:147$55.n' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:0$744'.
+No latch inferred for signal `\tia_objpos.\sm1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\sc1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\sm2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\sc2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\am1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\ac1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\am2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\ac2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\act1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\act2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\kk1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\kk2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\shA_m' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\shA_c' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\shB_m' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\shB_c' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\omb' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\ocb' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+No latch inferred for signal `\tia_objpos.\q1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\q2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\p1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\p2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\m1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\m2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\c1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\c2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\fm1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\fc1' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\fm2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\fc2' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\stp' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\jm' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\jc' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\jA' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\jB' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\kA' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\kB' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\nxt$func$rtl/datapath/tia_objpos.v:169$3.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\nxt$func$rtl/datapath/tia_objpos.v:169$3.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_main$func$rtl/datapath/tia_objpos.v:171$4.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_main$func$rtl/datapath/tia_objpos.v:171$4.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$mask$rtl/datapath/tia_objpos.v:171$5' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$data$rtl/datapath/tia_objpos.v:171$6' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$sel$rtl/datapath/tia_objpos.v:171$7' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:172$8.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:172$8.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:172$8.r' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:172$9.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:172$9.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:172$9.r' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:172$10.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:172$10.t' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:172$10.n' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$mask$rtl/datapath/tia_objpos.v:172$11' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$data$rtl/datapath/tia_objpos.v:172$12' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$sel$rtl/datapath/tia_objpos.v:172$13' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_main$func$rtl/datapath/tia_objpos.v:173$14.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_main$func$rtl/datapath/tia_objpos.v:173$14.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$mask$rtl/datapath/tia_objpos.v:173$15' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$data$rtl/datapath/tia_objpos.v:173$16' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$sel$rtl/datapath/tia_objpos.v:173$17' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:173$18.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:173$18.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:173$18.r' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:173$19.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:173$19.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:173$19.r' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:173$20.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:173$20.t' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:173$20.n' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$mask$rtl/datapath/tia_objpos.v:173$21' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$data$rtl/datapath/tia_objpos.v:173$22' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$sel$rtl/datapath/tia_objpos.v:173$23' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:173$24.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:173$24.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:173$24.r' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$mask$rtl/datapath/tia_objpos.v:173$25' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$data$rtl/datapath/tia_objpos.v:173$26' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$sel$rtl/datapath/tia_objpos.v:173$27' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:173$28.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:173$28.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:173$28.r' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\nxt$func$rtl/datapath/tia_objpos.v:182$29.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\nxt$func$rtl/datapath/tia_objpos.v:182$29.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_main$func$rtl/datapath/tia_objpos.v:184$30.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_main$func$rtl/datapath/tia_objpos.v:184$30.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$mask$rtl/datapath/tia_objpos.v:184$31' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$data$rtl/datapath/tia_objpos.v:184$32' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$sel$rtl/datapath/tia_objpos.v:184$33' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:185$34.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:185$34.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:185$34.r' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:185$35.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:185$35.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:185$35.r' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:185$36.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:185$36.t' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:185$36.n' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$mask$rtl/datapath/tia_objpos.v:185$37' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$data$rtl/datapath/tia_objpos.v:185$38' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$sel$rtl/datapath/tia_objpos.v:185$39' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_main$func$rtl/datapath/tia_objpos.v:186$40.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_main$func$rtl/datapath/tia_objpos.v:186$40.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$mask$rtl/datapath/tia_objpos.v:186$41' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$data$rtl/datapath/tia_objpos.v:186$42' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$sel$rtl/datapath/tia_objpos.v:186$43' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:186$44.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:186$44.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:186$44.r' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:186$45.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:186$45.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:186$45.r' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:186$46.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:186$46.t' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\en_t$func$rtl/datapath/tia_objpos.v:186$46.n' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$mask$rtl/datapath/tia_objpos.v:186$47' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$data$rtl/datapath/tia_objpos.v:186$48' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$sel$rtl/datapath/tia_objpos.v:186$49' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:186$50.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:186$50.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:186$50.r' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$mask$rtl/datapath/tia_objpos.v:186$51' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$data$rtl/datapath/tia_objpos.v:186$52' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.$bitselwrite$sel$rtl/datapath/tia_objpos.v:186$53' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:186$54.$result' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:186$54.s' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+No latch inferred for signal `\tia_objpos.\ev_copy$func$rtl/datapath/tia_objpos.v:186$54.r' from process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
 
 6.9. Executing PROC_DFF pass (convert process syncs to FFs).
-Creating register for signal `\tia_objpos.\qr' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:141$145'.
-  created $dff cell `$procdff$492' with positive edge clock.
-Creating register for signal `\tia_objpos.\ph' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:141$145'.
-  created $dff cell `$procdff$493' with positive edge clock.
-Creating register for signal `\tia_objpos.\sk' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:141$145'.
-  created $dff cell `$procdff$494' with positive edge clock.
-Creating register for signal `\tia_objpos.\lose' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:141$145'.
-  created $dff cell `$procdff$495' with positive edge clock.
-Creating register for signal `\tia_objpos.\hold' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:141$145'.
-  created $dff cell `$procdff$496' with positive edge clock.
-Creating register for signal `\tia_objpos.\res_d' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:141$145'.
-  created $dff cell `$procdff$497' with positive edge clock.
-Creating register for signal `\tia_objpos.\dm' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:141$145'.
-  created $dff cell `$procdff$498' with positive edge clock.
-Creating register for signal `\tia_objpos.\dc' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:141$145'.
-  created $dff cell `$procdff$499' with positive edge clock.
+Creating register for signal `\tia_objpos.\qr' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2371' with positive edge clock.
+Creating register for signal `\tia_objpos.\ph' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2372' with positive edge clock.
+Creating register for signal `\tia_objpos.\sk' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2373' with positive edge clock.
+Creating register for signal `\tia_objpos.\rsk' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2374' with positive edge clock.
+Creating register for signal `\tia_objpos.\lose' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2375' with positive edge clock.
+Creating register for signal `\tia_objpos.\hold' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2376' with positive edge clock.
+Creating register for signal `\tia_objpos.\res_d' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2377' with positive edge clock.
+Creating register for signal `\tia_objpos.\mcur' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2378' with positive edge clock.
+Creating register for signal `\tia_objpos.\frz' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2379' with positive edge clock.
+Creating register for signal `\tia_objpos.\lkd' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2380' with positive edge clock.
+Creating register for signal `\tia_objpos.\off' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2381' with positive edge clock.
+Creating register for signal `\tia_objpos.\act' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2382' with positive edge clock.
+Creating register for signal `\tia_objpos.\sm' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2383' with positive edge clock.
+Creating register for signal `\tia_objpos.\sc' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2384' with positive edge clock.
+Creating register for signal `\tia_objpos.\am' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2385' with positive edge clock.
+Creating register for signal `\tia_objpos.\ac' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2386' with positive edge clock.
+Creating register for signal `\tia_objpos.\kk' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2387' with positive edge clock.
+Creating register for signal `\tia_objpos.\eo' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2388' with positive edge clock.
+Creating register for signal `\tia_objpos.\dm' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2389' with positive edge clock.
+Creating register for signal `\tia_objpos.\dc' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2390' with positive edge clock.
+Creating register for signal `\tia_objpos.\lock_d' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2391' with positive edge clock.
+Creating register for signal `\tia_objpos.\lkc' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2392' with positive edge clock.
+Creating register for signal `\tia_objpos.\jcA' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2393' with positive edge clock.
+Creating register for signal `\tia_objpos.\jcB' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2394' with positive edge clock.
+Creating register for signal `\tia_objpos.\tA' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2395' with positive edge clock.
+Creating register for signal `\tia_objpos.\tB' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2396' with positive edge clock.
+Creating register for signal `\tia_objpos.\nza' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2397' with positive edge clock.
+Creating register for signal `\tia_objpos.\gap' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2398' with positive edge clock.
+Creating register for signal `\tia_objpos.\lm' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2399' with positive edge clock.
+Creating register for signal `\tia_objpos.\lc' using process `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+  created $dff cell `$procdff$2400' with positive edge clock.
 
 6.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
 
 6.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
-Found and cleaned up 7 empty switches in `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:141$145'.
-Removing empty process `tia_objpos.$proc$rtl/datapath/tia_objpos.v:141$145'.
-Found and cleaned up 8 empty switches in `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-Removing empty process `tia_objpos.$proc$rtl/datapath/tia_objpos.v:107$34'.
-Cleaned up 15 empty switches.
+Removing empty process `tia_objpos.$proc$rtl/datapath/tia_objpos.v:0$765'.
+Removing empty process `tia_objpos.$proc$rtl/datapath/tia_objpos.v:0$744'.
+Found and cleaned up 9 empty switches in `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+Removing empty process `tia_objpos.$proc$rtl/datapath/tia_objpos.v:257$715'.
+Found and cleaned up 8 empty switches in `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+Removing empty process `tia_objpos.$proc$rtl/datapath/tia_objpos.v:222$684'.
+Found and cleaned up 10 empty switches in `\tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+Removing empty process `tia_objpos.$proc$rtl/datapath/tia_objpos.v:161$116'.
+Cleaned up 27 empty switches.
 
 6.12. Executing OPT_EXPR pass (perform const folding).
 Optimizing module tia_objdec.
 Optimizing module tia_objpos.
-<suppressed ~1 debug messages>
+<suppressed ~20 debug messages>
 
 7. Executing FLATTEN pass (flatten design).
 Deleting now unused module tia_objdec.
@@ -223,131 +617,704 @@ Deleting now unused module tia_objdec.
 
 8.1. Executing OPT_EXPR pass (perform const folding).
 Optimizing module tia_objpos.
+<suppressed ~20 debug messages>
 
 8.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\tia_objpos'.
-<suppressed ~72 debug messages>
-Removed a total of 24 cells.
+<suppressed ~552 debug messages>
+Removed a total of 184 cells.
 
 8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
 Running muxtree optimizer on module \tia_objpos..
   Creating internal representation of mux trees.
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
-    dead port 1/2 on $mux $procmux$454.
-    dead port 2/2 on $mux $procmux$454.
-    dead port 1/2 on $mux $procmux$451.
-    dead port 2/2 on $mux $procmux$451.
-    dead port 1/2 on $mux $procmux$448.
-    dead port 2/2 on $mux $procmux$448.
-    dead port 1/2 on $mux $procmux$445.
-    dead port 2/2 on $mux $procmux$445.
-    dead port 1/2 on $mux $procmux$442.
-    dead port 2/2 on $mux $procmux$442.
-    dead port 1/2 on $mux $procmux$439.
-    dead port 2/2 on $mux $procmux$439.
-    dead port 1/2 on $mux $procmux$436.
-    dead port 2/2 on $mux $procmux$436.
-    dead port 1/2 on $mux $procmux$433.
-    dead port 2/2 on $mux $procmux$433.
-    dead port 1/2 on $mux $procmux$431.
-    dead port 2/2 on $mux $procmux$431.
-    dead port 1/2 on $mux $procmux$427.
-    dead port 2/2 on $mux $procmux$427.
-    dead port 1/2 on $mux $procmux$425.
-    dead port 2/2 on $mux $procmux$425.
-    dead port 2/2 on $mux $procmux$421.
-    dead port 1/2 on $mux $procmux$415.
-    dead port 2/2 on $mux $procmux$415.
-    dead port 1/2 on $mux $procmux$413.
-    dead port 2/2 on $mux $procmux$413.
-    dead port 1/2 on $mux $procmux$409.
-    dead port 2/2 on $mux $procmux$409.
-    dead port 1/2 on $mux $procmux$407.
-    dead port 2/2 on $mux $procmux$407.
-    dead port 2/2 on $mux $procmux$403.
-    dead port 1/2 on $mux $procmux$397.
-    dead port 2/2 on $mux $procmux$397.
-    dead port 1/2 on $mux $procmux$395.
-    dead port 2/2 on $mux $procmux$395.
-    dead port 1/2 on $mux $procmux$391.
-    dead port 2/2 on $mux $procmux$391.
-    dead port 1/2 on $mux $procmux$389.
-    dead port 2/2 on $mux $procmux$389.
-    dead port 1/2 on $mux $procmux$385.
-    dead port 2/2 on $mux $procmux$385.
-    dead port 1/2 on $mux $procmux$383.
-    dead port 2/2 on $mux $procmux$383.
-    dead port 1/2 on $mux $procmux$379.
-    dead port 2/2 on $mux $procmux$379.
-    dead port 1/2 on $mux $procmux$377.
-    dead port 2/2 on $mux $procmux$377.
-    dead port 2/2 on $mux $procmux$373.
-    dead port 2/2 on $mux $procmux$367.
-    dead port 2/2 on $mux $procmux$365.
-    dead port 2/2 on $mux $procmux$340.
-    dead port 2/2 on $mux $procmux$338.
-    dead port 1/2 on $mux $procmux$328.
-    dead port 2/2 on $mux $procmux$328.
-    dead port 1/2 on $mux $procmux$325.
-    dead port 2/2 on $mux $procmux$325.
-    dead port 1/2 on $mux $procmux$322.
-    dead port 2/2 on $mux $procmux$322.
-    dead port 1/2 on $mux $procmux$319.
-    dead port 2/2 on $mux $procmux$319.
-    dead port 1/2 on $mux $procmux$316.
-    dead port 2/2 on $mux $procmux$316.
-    dead port 1/2 on $mux $procmux$313.
-    dead port 2/2 on $mux $procmux$313.
-    dead port 1/2 on $mux $procmux$310.
-    dead port 2/2 on $mux $procmux$310.
-    dead port 1/2 on $mux $procmux$307.
-    dead port 2/2 on $mux $procmux$307.
-    dead port 1/2 on $mux $procmux$301.
-    dead port 2/2 on $mux $procmux$301.
-    dead port 1/2 on $mux $procmux$299.
-    dead port 2/2 on $mux $procmux$299.
-    dead port 1/2 on $mux $procmux$295.
-    dead port 2/2 on $mux $procmux$295.
-    dead port 1/2 on $mux $procmux$293.
-    dead port 2/2 on $mux $procmux$293.
-    dead port 2/2 on $mux $procmux$289.
-    dead port 1/2 on $mux $procmux$283.
-    dead port 2/2 on $mux $procmux$283.
-    dead port 1/2 on $mux $procmux$281.
-    dead port 2/2 on $mux $procmux$281.
-    dead port 1/2 on $mux $procmux$277.
-    dead port 2/2 on $mux $procmux$277.
-    dead port 1/2 on $mux $procmux$275.
-    dead port 2/2 on $mux $procmux$275.
-    dead port 2/2 on $mux $procmux$271.
-    dead port 1/2 on $mux $procmux$265.
-    dead port 2/2 on $mux $procmux$265.
-    dead port 1/2 on $mux $procmux$263.
-    dead port 2/2 on $mux $procmux$263.
-    dead port 1/2 on $mux $procmux$259.
-    dead port 2/2 on $mux $procmux$259.
-    dead port 1/2 on $mux $procmux$257.
-    dead port 2/2 on $mux $procmux$257.
-    dead port 1/2 on $mux $procmux$253.
-    dead port 2/2 on $mux $procmux$253.
-    dead port 1/2 on $mux $procmux$251.
-    dead port 2/2 on $mux $procmux$251.
-    dead port 1/2 on $mux $procmux$247.
-    dead port 2/2 on $mux $procmux$247.
-    dead port 1/2 on $mux $procmux$245.
-    dead port 2/2 on $mux $procmux$245.
-    dead port 2/2 on $mux $procmux$241.
-    dead port 2/2 on $mux $procmux$235.
-    dead port 2/2 on $mux $procmux$233.
-    dead port 2/2 on $mux $procmux$467.
-    dead port 1/2 on $mux $procmux$457.
-    dead port 2/2 on $mux $procmux$457.
-    dead port 1/2 on $mux $procmux$478.
-    dead port 2/2 on $mux $procmux$478.
-    dead port 2/2 on $mux $procmux$469.
-Removed 112 multiplexer ports.
-<suppressed ~21 debug messages>
+    dead port 1/2 on $mux $procmux$1867.
+    dead port 2/2 on $mux $procmux$1867.
+    dead port 2/2 on $mux $procmux$1862.
+    dead port 2/2 on $mux $procmux$1860.
+    dead port 1/2 on $mux $procmux$1853.
+    dead port 2/2 on $mux $procmux$1853.
+    dead port 1/2 on $mux $procmux$1851.
+    dead port 2/2 on $mux $procmux$1851.
+    dead port 1/2 on $mux $procmux$1849.
+    dead port 2/2 on $mux $procmux$1849.
+    dead port 1/2 on $mux $procmux$1844.
+    dead port 2/2 on $mux $procmux$1844.
+    dead port 1/2 on $mux $procmux$1842.
+    dead port 2/2 on $mux $procmux$1842.
+    dead port 1/2 on $mux $procmux$1840.
+    dead port 2/2 on $mux $procmux$1840.
+    dead port 1/2 on $mux $procmux$1835.
+    dead port 2/2 on $mux $procmux$1835.
+    dead port 1/2 on $mux $procmux$1833.
+    dead port 2/2 on $mux $procmux$1833.
+    dead port 1/2 on $mux $procmux$1831.
+    dead port 2/2 on $mux $procmux$1831.
+    dead port 2/2 on $mux $procmux$1826.
+    dead port 2/2 on $mux $procmux$1824.
+    dead port 1/2 on $mux $procmux$1805.
+    dead port 2/2 on $mux $procmux$1805.
+    dead port 1/2 on $mux $procmux$1802.
+    dead port 2/2 on $mux $procmux$1802.
+    dead port 1/2 on $mux $procmux$1781.
+    dead port 2/2 on $mux $procmux$1781.
+    dead port 1/2 on $mux $procmux$1778.
+    dead port 2/2 on $mux $procmux$1778.
+    dead port 1/2 on $mux $procmux$1775.
+    dead port 2/2 on $mux $procmux$1775.
+    dead port 1/2 on $mux $procmux$1772.
+    dead port 2/2 on $mux $procmux$1772.
+    dead port 1/2 on $mux $procmux$1769.
+    dead port 2/2 on $mux $procmux$1769.
+    dead port 1/2 on $mux $procmux$1766.
+    dead port 2/2 on $mux $procmux$1766.
+    dead port 1/2 on $mux $procmux$1763.
+    dead port 2/2 on $mux $procmux$1763.
+    dead port 1/2 on $mux $procmux$1760.
+    dead port 2/2 on $mux $procmux$1760.
+    dead port 1/2 on $mux $procmux$1757.
+    dead port 2/2 on $mux $procmux$1757.
+    dead port 1/2 on $mux $procmux$1754.
+    dead port 2/2 on $mux $procmux$1754.
+    dead port 1/2 on $mux $procmux$1751.
+    dead port 2/2 on $mux $procmux$1751.
+    dead port 1/2 on $mux $procmux$1748.
+    dead port 2/2 on $mux $procmux$1748.
+    dead port 1/2 on $mux $procmux$1745.
+    dead port 2/2 on $mux $procmux$1745.
+    dead port 1/2 on $mux $procmux$1742.
+    dead port 2/2 on $mux $procmux$1742.
+    dead port 1/2 on $mux $procmux$1739.
+    dead port 2/2 on $mux $procmux$1739.
+    dead port 1/2 on $mux $procmux$1736.
+    dead port 2/2 on $mux $procmux$1736.
+    dead port 1/2 on $mux $procmux$1733.
+    dead port 2/2 on $mux $procmux$1733.
+    dead port 1/2 on $mux $procmux$1730.
+    dead port 2/2 on $mux $procmux$1730.
+    dead port 1/2 on $mux $procmux$1727.
+    dead port 2/2 on $mux $procmux$1727.
+    dead port 1/2 on $mux $procmux$1724.
+    dead port 2/2 on $mux $procmux$1724.
+    dead port 1/2 on $mux $procmux$1721.
+    dead port 2/2 on $mux $procmux$1721.
+    dead port 1/2 on $mux $procmux$1718.
+    dead port 2/2 on $mux $procmux$1718.
+    dead port 1/2 on $mux $procmux$1715.
+    dead port 2/2 on $mux $procmux$1715.
+    dead port 1/2 on $mux $procmux$1712.
+    dead port 2/2 on $mux $procmux$1712.
+    dead port 1/2 on $mux $procmux$1709.
+    dead port 2/2 on $mux $procmux$1709.
+    dead port 1/2 on $mux $procmux$1706.
+    dead port 2/2 on $mux $procmux$1706.
+    dead port 1/2 on $mux $procmux$1703.
+    dead port 2/2 on $mux $procmux$1703.
+    dead port 1/2 on $mux $procmux$1700.
+    dead port 2/2 on $mux $procmux$1700.
+    dead port 1/2 on $mux $procmux$1697.
+    dead port 2/2 on $mux $procmux$1697.
+    dead port 1/2 on $mux $procmux$1694.
+    dead port 2/2 on $mux $procmux$1694.
+    dead port 1/2 on $mux $procmux$1691.
+    dead port 2/2 on $mux $procmux$1691.
+    dead port 1/2 on $mux $procmux$1688.
+    dead port 2/2 on $mux $procmux$1688.
+    dead port 1/2 on $mux $procmux$1685.
+    dead port 2/2 on $mux $procmux$1685.
+    dead port 1/2 on $mux $procmux$1682.
+    dead port 2/2 on $mux $procmux$1682.
+    dead port 1/2 on $mux $procmux$1679.
+    dead port 2/2 on $mux $procmux$1679.
+    dead port 1/2 on $mux $procmux$1676.
+    dead port 2/2 on $mux $procmux$1676.
+    dead port 1/2 on $mux $procmux$1673.
+    dead port 2/2 on $mux $procmux$1673.
+    dead port 1/2 on $mux $procmux$1670.
+    dead port 2/2 on $mux $procmux$1670.
+    dead port 1/2 on $mux $procmux$1667.
+    dead port 2/2 on $mux $procmux$1667.
+    dead port 1/2 on $mux $procmux$1664.
+    dead port 2/2 on $mux $procmux$1664.
+    dead port 1/2 on $mux $procmux$1661.
+    dead port 2/2 on $mux $procmux$1661.
+    dead port 1/2 on $mux $procmux$1658.
+    dead port 2/2 on $mux $procmux$1658.
+    dead port 1/2 on $mux $procmux$1655.
+    dead port 2/2 on $mux $procmux$1655.
+    dead port 1/2 on $mux $procmux$1649.
+    dead port 2/2 on $mux $procmux$1649.
+    dead port 1/2 on $mux $procmux$1647.
+    dead port 2/2 on $mux $procmux$1647.
+    dead port 1/2 on $mux $procmux$1643.
+    dead port 2/2 on $mux $procmux$1643.
+    dead port 1/2 on $mux $procmux$1641.
+    dead port 2/2 on $mux $procmux$1641.
+    dead port 2/2 on $mux $procmux$1637.
+    dead port 1/2 on $mux $procmux$1631.
+    dead port 2/2 on $mux $procmux$1631.
+    dead port 1/2 on $mux $procmux$1629.
+    dead port 2/2 on $mux $procmux$1629.
+    dead port 1/2 on $mux $procmux$1625.
+    dead port 2/2 on $mux $procmux$1625.
+    dead port 1/2 on $mux $procmux$1623.
+    dead port 2/2 on $mux $procmux$1623.
+    dead port 2/2 on $mux $procmux$1619.
+    dead port 1/2 on $mux $procmux$1613.
+    dead port 2/2 on $mux $procmux$1613.
+    dead port 1/2 on $mux $procmux$1611.
+    dead port 2/2 on $mux $procmux$1611.
+    dead port 1/2 on $mux $procmux$1607.
+    dead port 2/2 on $mux $procmux$1607.
+    dead port 1/2 on $mux $procmux$1605.
+    dead port 2/2 on $mux $procmux$1605.
+    dead port 1/2 on $mux $procmux$1601.
+    dead port 2/2 on $mux $procmux$1601.
+    dead port 1/2 on $mux $procmux$1599.
+    dead port 2/2 on $mux $procmux$1599.
+    dead port 1/2 on $mux $procmux$1595.
+    dead port 2/2 on $mux $procmux$1595.
+    dead port 1/2 on $mux $procmux$1593.
+    dead port 2/2 on $mux $procmux$1593.
+    dead port 1/2 on $mux $procmux$1589.
+    dead port 2/2 on $mux $procmux$1589.
+    dead port 1/2 on $mux $procmux$1587.
+    dead port 2/2 on $mux $procmux$1587.
+    dead port 1/2 on $mux $procmux$1583.
+    dead port 2/2 on $mux $procmux$1583.
+    dead port 1/2 on $mux $procmux$1581.
+    dead port 2/2 on $mux $procmux$1581.
+    dead port 1/2 on $mux $procmux$1577.
+    dead port 2/2 on $mux $procmux$1577.
+    dead port 1/2 on $mux $procmux$1575.
+    dead port 2/2 on $mux $procmux$1575.
+    dead port 1/2 on $mux $procmux$1571.
+    dead port 2/2 on $mux $procmux$1571.
+    dead port 1/2 on $mux $procmux$1569.
+    dead port 2/2 on $mux $procmux$1569.
+    dead port 1/2 on $mux $procmux$1565.
+    dead port 2/2 on $mux $procmux$1565.
+    dead port 1/2 on $mux $procmux$1563.
+    dead port 2/2 on $mux $procmux$1563.
+    dead port 1/2 on $mux $procmux$1559.
+    dead port 2/2 on $mux $procmux$1559.
+    dead port 1/2 on $mux $procmux$1557.
+    dead port 2/2 on $mux $procmux$1557.
+    dead port 1/2 on $mux $procmux$1553.
+    dead port 2/2 on $mux $procmux$1553.
+    dead port 1/2 on $mux $procmux$1551.
+    dead port 2/2 on $mux $procmux$1551.
+    dead port 1/2 on $mux $procmux$1547.
+    dead port 2/2 on $mux $procmux$1547.
+    dead port 1/2 on $mux $procmux$1545.
+    dead port 2/2 on $mux $procmux$1545.
+    dead port 2/2 on $mux $procmux$1541.
+    dead port 1/2 on $mux $procmux$1535.
+    dead port 2/2 on $mux $procmux$1535.
+    dead port 1/2 on $mux $procmux$1533.
+    dead port 2/2 on $mux $procmux$1533.
+    dead port 1/2 on $mux $procmux$1529.
+    dead port 2/2 on $mux $procmux$1529.
+    dead port 1/2 on $mux $procmux$1527.
+    dead port 2/2 on $mux $procmux$1527.
+    dead port 1/2 on $mux $procmux$1523.
+    dead port 2/2 on $mux $procmux$1523.
+    dead port 1/2 on $mux $procmux$1521.
+    dead port 2/2 on $mux $procmux$1521.
+    dead port 1/2 on $mux $procmux$1517.
+    dead port 2/2 on $mux $procmux$1517.
+    dead port 1/2 on $mux $procmux$1515.
+    dead port 2/2 on $mux $procmux$1515.
+    dead port 1/2 on $mux $procmux$1511.
+    dead port 2/2 on $mux $procmux$1511.
+    dead port 1/2 on $mux $procmux$1509.
+    dead port 2/2 on $mux $procmux$1509.
+    dead port 1/2 on $mux $procmux$1505.
+    dead port 2/2 on $mux $procmux$1505.
+    dead port 1/2 on $mux $procmux$1503.
+    dead port 2/2 on $mux $procmux$1503.
+    dead port 1/2 on $mux $procmux$1499.
+    dead port 2/2 on $mux $procmux$1499.
+    dead port 1/2 on $mux $procmux$1497.
+    dead port 2/2 on $mux $procmux$1497.
+    dead port 1/2 on $mux $procmux$1493.
+    dead port 2/2 on $mux $procmux$1493.
+    dead port 1/2 on $mux $procmux$1491.
+    dead port 2/2 on $mux $procmux$1491.
+    dead port 2/2 on $mux $procmux$1487.
+    dead port 1/2 on $mux $procmux$1481.
+    dead port 2/2 on $mux $procmux$1481.
+    dead port 1/2 on $mux $procmux$1479.
+    dead port 2/2 on $mux $procmux$1479.
+    dead port 1/2 on $mux $procmux$1475.
+    dead port 2/2 on $mux $procmux$1475.
+    dead port 1/2 on $mux $procmux$1473.
+    dead port 2/2 on $mux $procmux$1473.
+    dead port 1/2 on $mux $procmux$1469.
+    dead port 2/2 on $mux $procmux$1469.
+    dead port 1/2 on $mux $procmux$1467.
+    dead port 2/2 on $mux $procmux$1467.
+    dead port 1/2 on $mux $procmux$1463.
+    dead port 2/2 on $mux $procmux$1463.
+    dead port 1/2 on $mux $procmux$1461.
+    dead port 2/2 on $mux $procmux$1461.
+    dead port 1/2 on $mux $procmux$1457.
+    dead port 2/2 on $mux $procmux$1457.
+    dead port 1/2 on $mux $procmux$1455.
+    dead port 2/2 on $mux $procmux$1455.
+    dead port 1/2 on $mux $procmux$1451.
+    dead port 2/2 on $mux $procmux$1451.
+    dead port 1/2 on $mux $procmux$1449.
+    dead port 2/2 on $mux $procmux$1449.
+    dead port 1/2 on $mux $procmux$1445.
+    dead port 2/2 on $mux $procmux$1445.
+    dead port 1/2 on $mux $procmux$1443.
+    dead port 2/2 on $mux $procmux$1443.
+    dead port 1/2 on $mux $procmux$1439.
+    dead port 2/2 on $mux $procmux$1439.
+    dead port 1/2 on $mux $procmux$1437.
+    dead port 2/2 on $mux $procmux$1437.
+    dead port 1/2 on $mux $procmux$1433.
+    dead port 2/2 on $mux $procmux$1433.
+    dead port 1/2 on $mux $procmux$1431.
+    dead port 2/2 on $mux $procmux$1431.
+    dead port 1/2 on $mux $procmux$1427.
+    dead port 2/2 on $mux $procmux$1427.
+    dead port 1/2 on $mux $procmux$1425.
+    dead port 2/2 on $mux $procmux$1425.
+    dead port 1/2 on $mux $procmux$1421.
+    dead port 2/2 on $mux $procmux$1421.
+    dead port 1/2 on $mux $procmux$1419.
+    dead port 2/2 on $mux $procmux$1419.
+    dead port 1/2 on $mux $procmux$1415.
+    dead port 2/2 on $mux $procmux$1415.
+    dead port 1/2 on $mux $procmux$1413.
+    dead port 2/2 on $mux $procmux$1413.
+    dead port 2/2 on $mux $procmux$1409.
+    dead port 1/2 on $mux $procmux$1403.
+    dead port 2/2 on $mux $procmux$1403.
+    dead port 1/2 on $mux $procmux$1401.
+    dead port 2/2 on $mux $procmux$1401.
+    dead port 1/2 on $mux $procmux$1397.
+    dead port 2/2 on $mux $procmux$1397.
+    dead port 1/2 on $mux $procmux$1395.
+    dead port 2/2 on $mux $procmux$1395.
+    dead port 1/2 on $mux $procmux$1391.
+    dead port 2/2 on $mux $procmux$1391.
+    dead port 1/2 on $mux $procmux$1389.
+    dead port 2/2 on $mux $procmux$1389.
+    dead port 1/2 on $mux $procmux$1385.
+    dead port 2/2 on $mux $procmux$1385.
+    dead port 1/2 on $mux $procmux$1383.
+    dead port 2/2 on $mux $procmux$1383.
+    dead port 1/2 on $mux $procmux$1379.
+    dead port 2/2 on $mux $procmux$1379.
+    dead port 1/2 on $mux $procmux$1377.
+    dead port 2/2 on $mux $procmux$1377.
+    dead port 1/2 on $mux $procmux$1373.
+    dead port 2/2 on $mux $procmux$1373.
+    dead port 1/2 on $mux $procmux$1371.
+    dead port 2/2 on $mux $procmux$1371.
+    dead port 2/2 on $mux $procmux$1367.
+    dead port 1/2 on $mux $procmux$1361.
+    dead port 2/2 on $mux $procmux$1361.
+    dead port 1/2 on $mux $procmux$1359.
+    dead port 2/2 on $mux $procmux$1359.
+    dead port 1/2 on $mux $procmux$1355.
+    dead port 2/2 on $mux $procmux$1355.
+    dead port 1/2 on $mux $procmux$1353.
+    dead port 2/2 on $mux $procmux$1353.
+    dead port 1/2 on $mux $procmux$1349.
+    dead port 2/2 on $mux $procmux$1349.
+    dead port 1/2 on $mux $procmux$1347.
+    dead port 2/2 on $mux $procmux$1347.
+    dead port 2/2 on $mux $procmux$1343.
+    dead port 1/2 on $mux $procmux$1337.
+    dead port 2/2 on $mux $procmux$1337.
+    dead port 1/2 on $mux $procmux$1335.
+    dead port 2/2 on $mux $procmux$1335.
+    dead port 1/2 on $mux $procmux$1333.
+    dead port 2/2 on $mux $procmux$1333.
+    dead port 1/2 on $mux $procmux$1328.
+    dead port 2/2 on $mux $procmux$1328.
+    dead port 1/2 on $mux $procmux$1326.
+    dead port 2/2 on $mux $procmux$1326.
+    dead port 1/2 on $mux $procmux$1324.
+    dead port 2/2 on $mux $procmux$1324.
+    dead port 1/2 on $mux $procmux$1319.
+    dead port 2/2 on $mux $procmux$1319.
+    dead port 1/2 on $mux $procmux$1317.
+    dead port 2/2 on $mux $procmux$1317.
+    dead port 1/2 on $mux $procmux$1315.
+    dead port 2/2 on $mux $procmux$1315.
+    dead port 2/2 on $mux $procmux$1310.
+    dead port 2/2 on $mux $procmux$1308.
+    dead port 1/2 on $mux $procmux$1301.
+    dead port 2/2 on $mux $procmux$1301.
+    dead port 1/2 on $mux $procmux$1299.
+    dead port 2/2 on $mux $procmux$1299.
+    dead port 1/2 on $mux $procmux$1297.
+    dead port 2/2 on $mux $procmux$1297.
+    dead port 1/2 on $mux $procmux$1292.
+    dead port 2/2 on $mux $procmux$1292.
+    dead port 1/2 on $mux $procmux$1290.
+    dead port 2/2 on $mux $procmux$1290.
+    dead port 1/2 on $mux $procmux$1288.
+    dead port 2/2 on $mux $procmux$1288.
+    dead port 1/2 on $mux $procmux$1283.
+    dead port 2/2 on $mux $procmux$1283.
+    dead port 1/2 on $mux $procmux$1281.
+    dead port 2/2 on $mux $procmux$1281.
+    dead port 1/2 on $mux $procmux$1279.
+    dead port 2/2 on $mux $procmux$1279.
+    dead port 2/2 on $mux $procmux$1274.
+    dead port 2/2 on $mux $procmux$1272.
+    dead port 2/2 on $mux $procmux$1241.
+    dead port 2/2 on $mux $procmux$1235.
+    dead port 2/2 on $mux $procmux$1229.
+    dead port 2/2 on $mux $procmux$1223.
+    dead port 2/2 on $mux $procmux$1217.
+    dead port 2/2 on $mux $procmux$1211.
+    dead port 2/2 on $mux $procmux$1205.
+    dead port 1/2 on $mux $procmux$1203.
+    dead port 2/2 on $mux $procmux$1196.
+    dead port 1/2 on $mux $procmux$1194.
+    dead port 2/2 on $mux $procmux$1187.
+    dead port 1/2 on $mux $procmux$1185.
+    dead port 2/2 on $mux $procmux$1178.
+    dead port 1/2 on $mux $procmux$1176.
+    dead port 2/2 on $mux $procmux$1169.
+    dead port 1/2 on $mux $procmux$1167.
+    dead port 2/2 on $mux $procmux$1164.
+    dead port 2/2 on $mux $procmux$1157.
+    dead port 1/2 on $mux $procmux$1155.
+    dead port 2/2 on $mux $procmux$1152.
+    dead port 2/2 on $mux $procmux$1145.
+    dead port 1/2 on $mux $procmux$1143.
+    dead port 2/2 on $mux $procmux$1140.
+    dead port 2/2 on $mux $procmux$1109.
+    dead port 2/2 on $mux $procmux$1103.
+    dead port 2/2 on $mux $procmux$1097.
+    dead port 2/2 on $mux $procmux$1091.
+    dead port 2/2 on $mux $procmux$1085.
+    dead port 2/2 on $mux $procmux$1079.
+    dead port 2/2 on $mux $procmux$1073.
+    dead port 1/2 on $mux $procmux$1071.
+    dead port 2/2 on $mux $procmux$1064.
+    dead port 1/2 on $mux $procmux$1062.
+    dead port 2/2 on $mux $procmux$1055.
+    dead port 1/2 on $mux $procmux$1053.
+    dead port 2/2 on $mux $procmux$1046.
+    dead port 1/2 on $mux $procmux$1044.
+    dead port 2/2 on $mux $procmux$1037.
+    dead port 1/2 on $mux $procmux$1035.
+    dead port 2/2 on $mux $procmux$1032.
+    dead port 2/2 on $mux $procmux$1025.
+    dead port 1/2 on $mux $procmux$1023.
+    dead port 2/2 on $mux $procmux$1020.
+    dead port 2/2 on $mux $procmux$1013.
+    dead port 1/2 on $mux $procmux$1011.
+    dead port 2/2 on $mux $procmux$1008.
+    dead port 1/2 on $mux $procmux$2081.
+    dead port 2/2 on $mux $procmux$2081.
+    dead port 1/2 on $mux $procmux$1973.
+    dead port 2/2 on $mux $procmux$1973.
+    dead port 1/2 on $mux $procmux$2079.
+    dead port 2/2 on $mux $procmux$2079.
+    dead port 1/2 on $mux $procmux$2075.
+    dead port 2/2 on $mux $procmux$2075.
+    dead port 1/2 on $mux $ternary$rtl/datapath/tia_objpos.v:280$736.
+    dead port 2/2 on $mux $ternary$rtl/datapath/tia_objpos.v:280$736.
+    dead port 1/2 on $mux $procmux$2073.
+    dead port 2/2 on $mux $procmux$2073.
+    dead port 1/2 on $mux $procmux$2069.
+    dead port 2/2 on $mux $procmux$2069.
+    dead port 1/2 on $mux $procmux$2067.
+    dead port 2/2 on $mux $procmux$2067.
+    dead port 1/2 on $mux $procmux$2363.
+    dead port 2/2 on $mux $procmux$2363.
+    dead port 1/2 on $mux $procmux$2063.
+    dead port 2/2 on $mux $procmux$2063.
+    dead port 1/2 on $mux $procmux$2354.
+    dead port 2/2 on $mux $procmux$2354.
+    dead port 1/2 on $mux $procmux$2351.
+    dead port 2/2 on $mux $procmux$2351.
+    dead port 1/2 on $mux $procmux$1911.
+    dead port 2/2 on $mux $procmux$1911.
+    dead port 1/2 on $mux $procmux$2061.
+    dead port 2/2 on $mux $procmux$2061.
+    dead port 1/2 on $mux $procmux$2057.
+    dead port 2/2 on $mux $procmux$2057.
+    dead port 1/2 on $mux $procmux$1971.
+    dead port 2/2 on $mux $procmux$1971.
+    dead port 1/2 on $mux $procmux$2055.
+    dead port 2/2 on $mux $procmux$2055.
+    dead port 1/2 on $mux $procmux$2051.
+    dead port 2/2 on $mux $procmux$2051.
+    dead port 1/2 on $mux $procmux$1967.
+    dead port 2/2 on $mux $procmux$1967.
+    dead port 1/2 on $mux $procmux$2049.
+    dead port 2/2 on $mux $procmux$2049.
+    dead port 1/2 on $mux $procmux$2330.
+    dead port 2/2 on $mux $procmux$2330.
+    dead port 1/2 on $mux $procmux$2045.
+    dead port 2/2 on $mux $procmux$2045.
+    dead port 1/2 on $mux $procmux$2327.
+    dead port 2/2 on $mux $procmux$2327.
+    dead port 1/2 on $mux $procmux$2324.
+    dead port 2/2 on $mux $procmux$2324.
+    dead port 1/2 on $mux $procmux$2321.
+    dead port 2/2 on $mux $procmux$2321.
+    dead port 1/2 on $mux $procmux$2318.
+    dead port 2/2 on $mux $procmux$2318.
+    dead port 1/2 on $mux $procmux$2315.
+    dead port 2/2 on $mux $procmux$2315.
+    dead port 1/2 on $mux $procmux$2312.
+    dead port 2/2 on $mux $procmux$2312.
+    dead port 1/2 on $mux $procmux$2309.
+    dead port 2/2 on $mux $procmux$2309.
+    dead port 1/2 on $mux $procmux$2306.
+    dead port 2/2 on $mux $procmux$2306.
+    dead port 1/2 on $mux $procmux$1907.
+    dead port 2/2 on $mux $procmux$1907.
+    dead port 1/2 on $mux $procmux$2043.
+    dead port 2/2 on $mux $procmux$2043.
+    dead port 1/2 on $mux $procmux$2303.
+    dead port 2/2 on $mux $procmux$2303.
+    dead port 1/2 on $mux $procmux$1965.
+    dead port 2/2 on $mux $procmux$1965.
+    dead port 2/2 on $mux $procmux$2039.
+    dead port 1/2 on $mux $procmux$2300.
+    dead port 2/2 on $mux $procmux$2300.
+    dead port 1/2 on $mux $procmux$1905.
+    dead port 2/2 on $mux $procmux$1905.
+    dead port 2/2 on $mux $procmux$1961.
+    dead port 1/2 on $mux $procmux$2297.
+    dead port 2/2 on $mux $procmux$2297.
+    dead port 1/2 on $mux $procmux$2033.
+    dead port 2/2 on $mux $procmux$2033.
+    dead port 1/2 on $mux $procmux$2294.
+    dead port 2/2 on $mux $procmux$2294.
+    dead port 1/2 on $mux $procmux$1871.
+    dead port 2/2 on $mux $procmux$1871.
+    dead port 1/2 on $mux $procmux$1955.
+    dead port 2/2 on $mux $procmux$1955.
+    dead port 1/2 on $mux $procmux$2031.
+    dead port 2/2 on $mux $procmux$2031.
+    dead port 1/2 on $mux $procmux$2291.
+    dead port 2/2 on $mux $procmux$2291.
+    dead port 1/2 on $mux $procmux$2288.
+    dead port 2/2 on $mux $procmux$2288.
+    dead port 1/2 on $mux $procmux$1878.
+    dead port 2/2 on $mux $procmux$1878.
+    dead port 1/2 on $mux $procmux$1901.
+    dead port 2/2 on $mux $procmux$1901.
+    dead port 1/2 on $mux $procmux$1953.
+    dead port 2/2 on $mux $procmux$1953.
+    dead port 1/2 on $mux $procmux$2285.
+    dead port 2/2 on $mux $procmux$2285.
+    dead port 1/2 on $mux $procmux$2027.
+    dead port 2/2 on $mux $procmux$2027.
+    dead port 1/2 on $mux $procmux$2282.
+    dead port 2/2 on $mux $procmux$2282.
+    dead port 1/2 on $mux $procmux$2279.
+    dead port 2/2 on $mux $procmux$2279.
+    dead port 1/2 on $mux $procmux$1949.
+    dead port 2/2 on $mux $procmux$1949.
+    dead port 1/2 on $mux $procmux$2025.
+    dead port 2/2 on $mux $procmux$2025.
+    dead port 1/2 on $mux $procmux$2276.
+    dead port 2/2 on $mux $procmux$2276.
+    dead port 1/2 on $mux $procmux$2273.
+    dead port 2/2 on $mux $procmux$2273.
+    dead port 1/2 on $mux $procmux$2270.
+    dead port 2/2 on $mux $procmux$2270.
+    dead port 1/2 on $mux $procmux$2267.
+    dead port 2/2 on $mux $procmux$2267.
+    dead port 1/2 on $mux $procmux$2264.
+    dead port 2/2 on $mux $procmux$2264.
+    dead port 1/2 on $mux $procmux$2261.
+    dead port 2/2 on $mux $procmux$2261.
+    dead port 1/2 on $mux $procmux$2258.
+    dead port 2/2 on $mux $procmux$2258.
+    dead port 1/2 on $mux $procmux$2255.
+    dead port 2/2 on $mux $procmux$2255.
+    dead port 1/2 on $mux $procmux$1899.
+    dead port 2/2 on $mux $procmux$1899.
+    dead port 1/2 on $mux $procmux$1947.
+    dead port 2/2 on $mux $procmux$1947.
+    dead port 1/2 on $mux $procmux$2021.
+    dead port 2/2 on $mux $procmux$2021.
+    dead port 1/2 on $mux $procmux$2252.
+    dead port 2/2 on $mux $procmux$2252.
+    dead port 1/2 on $mux $procmux$1943.
+    dead port 2/2 on $mux $procmux$1943.
+    dead port 1/2 on $mux $procmux$2019.
+    dead port 2/2 on $mux $procmux$2019.
+    dead port 1/2 on $mux $procmux$2249.
+    dead port 2/2 on $mux $procmux$2249.
+    dead port 1/2 on $mux $procmux$2246.
+    dead port 2/2 on $mux $procmux$2246.
+    dead port 1/2 on $mux $procmux$2243.
+    dead port 2/2 on $mux $procmux$2243.
+    dead port 1/2 on $mux $procmux$2240.
+    dead port 2/2 on $mux $procmux$2240.
+    dead port 1/2 on $mux $procmux$2237.
+    dead port 2/2 on $mux $procmux$2237.
+    dead port 1/2 on $mux $procmux$2234.
+    dead port 2/2 on $mux $procmux$2234.
+    dead port 1/2 on $mux $procmux$2231.
+    dead port 2/2 on $mux $procmux$2231.
+    dead port 2/2 on $mux $procmux$1895.
+    dead port 1/2 on $mux $procmux$2015.
+    dead port 2/2 on $mux $procmux$2015.
+    dead port 1/2 on $mux $procmux$2228.
+    dead port 2/2 on $mux $procmux$2228.
+    dead port 1/2 on $mux $procmux$1941.
+    dead port 2/2 on $mux $procmux$1941.
+    dead port 1/2 on $mux $procmux$2013.
+    dead port 2/2 on $mux $procmux$2013.
+    dead port 1/2 on $mux $procmux$2225.
+    dead port 2/2 on $mux $procmux$2225.
+    dead port 1/2 on $mux $procmux$2222.
+    dead port 2/2 on $mux $procmux$2222.
+    dead port 1/2 on $mux $procmux$2219.
+    dead port 2/2 on $mux $procmux$2219.
+    dead port 1/2 on $mux $procmux$2216.
+    dead port 2/2 on $mux $procmux$2216.
+    dead port 1/2 on $mux $procmux$2009.
+    dead port 2/2 on $mux $procmux$2009.
+    dead port 1/2 on $mux $procmux$2213.
+    dead port 2/2 on $mux $procmux$2213.
+    dead port 1/2 on $mux $procmux$2007.
+    dead port 2/2 on $mux $procmux$2007.
+    dead port 1/2 on $mux $procmux$1937.
+    dead port 2/2 on $mux $procmux$1937.
+    dead port 1/2 on $mux $procmux$2003.
+    dead port 2/2 on $mux $procmux$2003.
+    dead port 1/2 on $mux $procmux$2210.
+    dead port 2/2 on $mux $procmux$2210.
+    dead port 1/2 on $mux $procmux$2207.
+    dead port 2/2 on $mux $procmux$2207.
+    dead port 1/2 on $mux $procmux$2204.
+    dead port 2/2 on $mux $procmux$2204.
+    dead port 1/2 on $mux $procmux$2201.
+    dead port 2/2 on $mux $procmux$2201.
+    dead port 1/2 on $mux $procmux$2199.
+    dead port 2/2 on $mux $procmux$2199.
+    dead port 1/2 on $mux $procmux$2195.
+    dead port 2/2 on $mux $procmux$2195.
+    dead port 1/2 on $mux $procmux$2193.
+    dead port 2/2 on $mux $procmux$2193.
+    dead port 2/2 on $mux $procmux$2189.
+    dead port 1/2 on $mux $procmux$1889.
+    dead port 2/2 on $mux $procmux$1889.
+    dead port 1/2 on $mux $procmux$2001.
+    dead port 2/2 on $mux $procmux$2001.
+    dead port 1/2 on $mux $procmux$2183.
+    dead port 2/2 on $mux $procmux$2183.
+    dead port 1/2 on $mux $procmux$1935.
+    dead port 2/2 on $mux $procmux$1935.
+    dead port 1/2 on $mux $procmux$1997.
+    dead port 2/2 on $mux $procmux$1997.
+    dead port 1/2 on $mux $procmux$2181.
+    dead port 2/2 on $mux $procmux$2181.
+    dead port 1/2 on $mux $procmux$2177.
+    dead port 2/2 on $mux $procmux$2177.
+    dead port 1/2 on $mux $procmux$1887.
+    dead port 2/2 on $mux $procmux$1887.
+    dead port 1/2 on $mux $procmux$1931.
+    dead port 2/2 on $mux $procmux$1931.
+    dead port 1/2 on $mux $procmux$1995.
+    dead port 2/2 on $mux $procmux$1995.
+    dead port 1/2 on $mux $procmux$2175.
+    dead port 2/2 on $mux $procmux$2175.
+    dead port 1/2 on $mux $procmux$1929.
+    dead port 2/2 on $mux $procmux$1929.
+    dead port 1/2 on $mux $procmux$1991.
+    dead port 2/2 on $mux $procmux$1991.
+    dead port 2/2 on $mux $procmux$2171.
+    dead port 1/2 on $mux $procmux$1869.
+    dead port 2/2 on $mux $procmux$1869.
+    dead port 1/2 on $mux $procmux$1925.
+    dead port 2/2 on $mux $procmux$1925.
+    dead port 1/2 on $mux $procmux$1989.
+    dead port 2/2 on $mux $procmux$1989.
+    dead port 1/2 on $mux $procmux$2165.
+    dead port 2/2 on $mux $procmux$2165.
+    dead port 1/2 on $mux $procmux$1876.
+    dead port 2/2 on $mux $procmux$1876.
+    dead port 1/2 on $mux $procmux$1885.
+    dead port 2/2 on $mux $procmux$1885.
+    dead port 1/2 on $mux $procmux$1923.
+    dead port 2/2 on $mux $procmux$1923.
+    dead port 1/2 on $mux $procmux$2163.
+    dead port 2/2 on $mux $procmux$2163.
+    dead port 1/2 on $mux $procmux$1985.
+    dead port 2/2 on $mux $procmux$1985.
+    dead port 1/2 on $mux $procmux$2159.
+    dead port 2/2 on $mux $procmux$2159.
+    dead port 1/2 on $mux $procmux$2157.
+    dead port 2/2 on $mux $procmux$2157.
+    dead port 2/2 on $mux $procmux$1919.
+    dead port 1/2 on $mux $procmux$1983.
+    dead port 2/2 on $mux $procmux$1983.
+    dead port 1/2 on $mux $procmux$2153.
+    dead port 2/2 on $mux $procmux$2153.
+    dead port 1/2 on $mux $procmux$2151.
+    dead port 2/2 on $mux $procmux$2151.
+    dead port 1/2 on $mux $procmux$2147.
+    dead port 2/2 on $mux $procmux$2147.
+    dead port 1/2 on $mux $procmux$2145.
+    dead port 2/2 on $mux $procmux$2145.
+    dead port 1/2 on $mux $procmux$2141.
+    dead port 2/2 on $mux $procmux$2141.
+    dead port 1/2 on $mux $procmux$2139.
+    dead port 2/2 on $mux $procmux$2139.
+    dead port 1/2 on $mux $procmux$2135.
+    dead port 2/2 on $mux $procmux$2135.
+    dead port 1/2 on $mux $procmux$2133.
+    dead port 2/2 on $mux $procmux$2133.
+    dead port 1/2 on $mux $procmux$1880.
+    dead port 2/2 on $mux $procmux$1880.
+    dead port 1/2 on $mux $procmux$1979.
+    dead port 2/2 on $mux $procmux$1979.
+    dead port 1/2 on $mux $procmux$2129.
+    dead port 2/2 on $mux $procmux$2129.
+    dead port 1/2 on $mux $procmux$1913.
+    dead port 2/2 on $mux $procmux$1913.
+    dead port 1/2 on $mux $procmux$1977.
+    dead port 2/2 on $mux $procmux$1977.
+    dead port 1/2 on $mux $procmux$2127.
+    dead port 2/2 on $mux $procmux$2127.
+    dead port 1/2 on $mux $procmux$2123.
+    dead port 2/2 on $mux $procmux$2123.
+    dead port 1/2 on $mux $procmux$2121.
+    dead port 2/2 on $mux $procmux$2121.
+    dead port 1/2 on $mux $procmux$2117.
+    dead port 2/2 on $mux $procmux$2117.
+    dead port 1/2 on $mux $procmux$2115.
+    dead port 2/2 on $mux $procmux$2115.
+    dead port 1/2 on $mux $procmux$2111.
+    dead port 2/2 on $mux $procmux$2111.
+    dead port 1/2 on $mux $procmux$2109.
+    dead port 2/2 on $mux $procmux$2109.
+    dead port 1/2 on $mux $procmux$2105.
+    dead port 2/2 on $mux $procmux$2105.
+    dead port 1/2 on $mux $procmux$2103.
+    dead port 2/2 on $mux $procmux$2103.
+    dead port 1/2 on $mux $procmux$2099.
+    dead port 2/2 on $mux $procmux$2099.
+    dead port 1/2 on $mux $procmux$2097.
+    dead port 2/2 on $mux $procmux$2097.
+    dead port 2/2 on $mux $procmux$2093.
+    dead port 1/2 on $mux $procmux$2087.
+    dead port 2/2 on $mux $procmux$2087.
+    dead port 1/2 on $mux $procmux$2085.
+    dead port 2/2 on $mux $procmux$2085.
+Removed 684 multiplexer ports.
+<suppressed ~73 debug messages>
 
 8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_objpos.
@@ -355,34 +1322,79 @@ Performed a total of 0 changes.
 
 8.5. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\tia_objpos'.
-Removed a total of 0 cells.
+<suppressed ~3 debug messages>
+Removed a total of 1 cells.
 
 8.6. Executing OPT_DFF pass (perform DFF optimizations).
-Adding SRST signal on $procdff$492 ($dff) from module tia_objpos (D = $procmux$220_Y, Q = \qr, rval = 6'000000).
-Adding EN signal on $auto$ff.cc:266:slice$500 ($sdff) from module tia_objpos (D = $procmux$218_Y, Q = \qr).
-Adding SRST signal on $procdff$493 ($dff) from module tia_objpos (D = $procmux$212_Y, Q = \ph, rval = 2'00).
-Adding EN signal on $auto$ff.cc:266:slice$502 ($sdff) from module tia_objpos (D = $procmux$210_Y, Q = \ph).
-Adding SRST signal on $procdff$494 ($dff) from module tia_objpos (D = $procmux$204_Y, Q = \sk, rval = 1'0).
-Adding EN signal on $auto$ff.cc:266:slice$504 ($sdff) from module tia_objpos (D = $procmux$202_Y, Q = \sk).
-Adding SRST signal on $procdff$495 ($dff) from module tia_objpos (D = $procmux$193_Y, Q = \lose, rval = 1'0).
-Adding EN signal on $auto$ff.cc:266:slice$506 ($sdff) from module tia_objpos (D = $procmux$191_Y, Q = \lose).
-Adding SRST signal on $procdff$496 ($dff) from module tia_objpos (D = $procmux$185_Y, Q = \hold, rval = 1'1).
-Adding EN signal on $auto$ff.cc:266:slice$508 ($sdff) from module tia_objpos (D = $procmux$183_Y, Q = \hold).
-Adding SRST signal on $procdff$497 ($dff) from module tia_objpos (D = $procmux$175_Y, Q = \res_d, rval = 1'0).
-Adding EN signal on $auto$ff.cc:266:slice$514 ($sdff) from module tia_objpos (D = \res, Q = \res_d).
-Adding SRST signal on $procdff$498 ($dff) from module tia_objpos (D = $procmux$170_Y, Q = \dm, rval = 7'0000000).
-Adding EN signal on $auto$ff.cc:266:slice$516 ($sdff) from module tia_objpos (D = \m2, Q = \dm).
-Adding SRST signal on $procdff$499 ($dff) from module tia_objpos (D = $procmux$162_Y, Q = \dc, rval = 7'0000000).
-Adding EN signal on $auto$ff.cc:266:slice$522 ($sdff) from module tia_objpos (D = \c2, Q = \dc).
+Adding SRST signal on $procdff$2383 ($dff) from module tia_objpos (D = $procmux$905_Y, Q = \sm, rval = 7'0000000).
+Adding EN signal on $auto$ff.cc:266:slice$2401 ($sdff) from module tia_objpos (D = \sm2, Q = \sm).
+Adding SRST signal on $procdff$2400 ($dff) from module tia_objpos (D = $procmux$797_Y, Q = \lc, rval = 7'0000000).
+Adding EN signal on $auto$ff.cc:266:slice$2403 ($sdff) from module tia_objpos (D = $procmux$795_Y, Q = \lc).
+Adding SRST signal on $procdff$2399 ($dff) from module tia_objpos (D = $procmux$805_Y, Q = \lm, rval = 7'0000000).
+Adding EN signal on $auto$ff.cc:266:slice$2405 ($sdff) from module tia_objpos (D = $procmux$803_Y, Q = \lm).
+Adding SRST signal on $procdff$2398 ($dff) from module tia_objpos (D = $procmux$810_Y, Q = \gap, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$2407 ($sdff) from module tia_objpos (D = $logic_not$rtl/datapath/tia_objpos.v:259$717_Y, Q = \gap).
+Adding SRST signal on $procdff$2397 ($dff) from module tia_objpos (D = $procmux$815_Y, Q = \nza, rval = 3'000).
+Adding EN signal on $auto$ff.cc:266:slice$2409 ($sdff) from module tia_objpos (D = $ternary$rtl/datapath/tia_objpos.v:152$102_Y, Q = \nza).
+Adding SRST signal on $procdff$2396 ($dff) from module tia_objpos (D = $procmux$823_Y, Q = \tB, rval = 3'000).
+Adding EN signal on $auto$ff.cc:266:slice$2411 ($sdff) from module tia_objpos (D = $procmux$821_Y, Q = \tB).
+Adding SRST signal on $procdff$2395 ($dff) from module tia_objpos (D = $procmux$831_Y, Q = \tA, rval = 3'000).
+Adding EN signal on $auto$ff.cc:266:slice$2413 ($sdff) from module tia_objpos (D = $procmux$829_Y, Q = \tA).
+Adding SRST signal on $procdff$2394 ($dff) from module tia_objpos (D = $procmux$839_Y, Q = \jcB, rval = 7'0000000).
+Adding EN signal on $auto$ff.cc:266:slice$2415 ($sdff) from module tia_objpos (D = $procmux$837_Y, Q = \jcB).
+Adding SRST signal on $procdff$2393 ($dff) from module tia_objpos (D = $procmux$847_Y, Q = \jcA, rval = 7'0000000).
+Adding EN signal on $auto$ff.cc:266:slice$2417 ($sdff) from module tia_objpos (D = $procmux$845_Y, Q = \jcA).
+Adding SRST signal on $procdff$2392 ($dff) from module tia_objpos (D = $procmux$852_Y, Q = \lkc, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$2419 ($sdff) from module tia_objpos (D = $and$rtl/datapath/tia_objpos.v:110$84_Y, Q = \lkc).
+Adding SRST signal on $procdff$2391 ($dff) from module tia_objpos (D = $procmux$857_Y, Q = \lock_d, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$2421 ($sdff) from module tia_objpos (D = \lock_in, Q = \lock_d).
+Adding SRST signal on $procdff$2390 ($dff) from module tia_objpos (D = $procmux$865_Y, Q = \dc, rval = 7'0000000).
+Adding EN signal on $auto$ff.cc:266:slice$2423 ($sdff) from module tia_objpos (D = $procmux$863_Y, Q = \dc).
+Adding SRST signal on $procdff$2389 ($dff) from module tia_objpos (D = $procmux$875_Y, Q = \dm, rval = 7'0000000).
+Adding EN signal on $auto$ff.cc:266:slice$2425 ($sdff) from module tia_objpos (D = $procmux$873_Y, Q = \dm).
+Adding SRST signal on $procdff$2388 ($dff) from module tia_objpos (D = $procmux$880_Y, Q = \eo, rval = 2'01).
+Adding EN signal on $auto$ff.cc:266:slice$2427 ($sdff) from module tia_objpos (D = $ternary$rtl/datapath/tia_objpos.v:268$724_Y, Q = \eo).
+Adding SRST signal on $procdff$2387 ($dff) from module tia_objpos (D = $procmux$885_Y, Q = \kk, rval = 3'000).
+Adding EN signal on $auto$ff.cc:266:slice$2429 ($sdff) from module tia_objpos (D = \kk2, Q = \kk).
+Adding SRST signal on $procdff$2371 ($dff) from module tia_objpos (D = $procmux$998_Y, Q = \qr, rval = 6'000000).
+Adding EN signal on $auto$ff.cc:266:slice$2431 ($sdff) from module tia_objpos (D = $procmux$996_Y, Q = \qr).
+Adding SRST signal on $procdff$2372 ($dff) from module tia_objpos (D = $procmux$990_Y, Q = \ph, rval = 2'00).
+Adding EN signal on $auto$ff.cc:266:slice$2433 ($sdff) from module tia_objpos (D = $procmux$988_Y, Q = \ph).
+Adding SRST signal on $procdff$2386 ($dff) from module tia_objpos (D = $procmux$890_Y, Q = \ac, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$2435 ($sdff) from module tia_objpos (D = \ac2, Q = \ac).
+Adding SRST signal on $procdff$2373 ($dff) from module tia_objpos (D = $procmux$980_Y, Q = \sk, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$2437 ($sdff) from module tia_objpos (D = $procmux$978_Y, Q = \sk).
+Adding SRST signal on $procdff$2374 ($dff) from module tia_objpos (D = $procmux$969_Y, Q = \rsk, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$2439 ($sdff) from module tia_objpos (D = $and$rtl/datapath/tia_objpos.v:266$721_Y, Q = \rsk).
+Adding SRST signal on $procdff$2385 ($dff) from module tia_objpos (D = $procmux$895_Y, Q = \am, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$2441 ($sdff) from module tia_objpos (D = \am2, Q = \am).
+Adding SRST signal on $procdff$2375 ($dff) from module tia_objpos (D = $procmux$964_Y, Q = \lose, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$2443 ($sdff) from module tia_objpos (D = $procmux$962_Y, Q = \lose).
+Adding SRST signal on $procdff$2376 ($dff) from module tia_objpos (D = $procmux$956_Y, Q = \hold, rval = 1'1).
+Adding EN signal on $auto$ff.cc:266:slice$2445 ($sdff) from module tia_objpos (D = $procmux$954_Y, Q = \hold).
+Adding SRST signal on $procdff$2377 ($dff) from module tia_objpos (D = $procmux$946_Y, Q = \res_d, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$2451 ($sdff) from module tia_objpos (D = \res, Q = \res_d).
+Adding SRST signal on $procdff$2384 ($dff) from module tia_objpos (D = $procmux$900_Y, Q = \sc, rval = 7'0000000).
+Adding EN signal on $auto$ff.cc:266:slice$2453 ($sdff) from module tia_objpos (D = \sc2, Q = \sc).
+Adding SRST signal on $procdff$2378 ($dff) from module tia_objpos (D = $procmux$941_Y, Q = \mcur, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$2455 ($sdff) from module tia_objpos (D = \motck, Q = \mcur).
+Adding SRST signal on $procdff$2379 ($dff) from module tia_objpos (D = $procmux$936_Y, Q = \frz, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$2457 ($sdff) from module tia_objpos (D = $procmux$934_Y, Q = \frz).
+Adding SRST signal on $procdff$2380 ($dff) from module tia_objpos (D = $procmux$926_Y, Q = \lkd, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$2463 ($sdff) from module tia_objpos (D = $procmux$924_Y, Q = \lkd).
+Adding SRST signal on $procdff$2381 ($dff) from module tia_objpos (D = $procmux$918_Y, Q = \off, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$2465 ($sdff) from module tia_objpos (D = \mcur, Q = \off).
+Adding SRST signal on $procdff$2382 ($dff) from module tia_objpos (D = $procmux$910_Y, Q = \act, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$2469 ($sdff) from module tia_objpos (D = \act2, Q = \act).
 
 8.7. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \tia_objpos..
-Removed 19 unused cells and 351 unused wires.
-<suppressed ~23 debug messages>
+Removed 62 unused cells and 1757 unused wires.
+<suppressed ~69 debug messages>
 
 8.8. Executing OPT_EXPR pass (perform const folding).
 Optimizing module tia_objpos.
-<suppressed ~1 debug messages>
+<suppressed ~2 debug messages>
 
 8.9. Rerunning OPT passes. (Maybe there is more to do..)
 
@@ -392,7 +1404,7 @@ Running muxtree optimizer on module \tia_objpos..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~22 debug messages>
+<suppressed ~64 debug messages>
 
 8.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_objpos.
@@ -421,7 +1433,7 @@ Running muxtree optimizer on module \tia_objpos..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~22 debug messages>
+<suppressed ~64 debug messages>
 
 8.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_objpos.
@@ -442,24 +1454,100 @@ Optimizing module tia_objpos.
 8.23. Finished OPT passes. (There is nothing left to do.)
 
 9. Executing WREDUCE pass (reducing word size of cells).
-Removed top 1 bits (of 2) from port B of cell tia_objpos.$add$rtl/datapath/tia_objpos.v:114$61 ($add).
-Removed top 2 bits (of 3) from port B of cell tia_objpos.$eq$rtl/datapath/tia_objpos.v:101$122 ($eq).
-Removed top 1 bits (of 3) from port B of cell tia_objpos.$eq$rtl/datapath/tia_objpos.v:102$127 ($eq).
-Removed top 1 bits (of 3) from port B of cell tia_objpos.$eq$rtl/datapath/tia_objpos.v:102$128 ($eq).
-Removed top 1 bits (of 2) from port B of cell tia_objpos.$add$rtl/datapath/tia_objpos.v:131$140 ($add).
-Removed top 31 bits (of 32) from port B of cell tia_objpos.$ge$rtl/datapath/tia_objpos.v:134$141 ($ge).
+Removed top 1 bits (of 2) from mux cell tia_objpos.$ternary$rtl/datapath/tia_objpos.v:156$111 ($mux).
+Removed top 1 bits (of 3) from mux cell tia_objpos.$ternary$rtl/datapath/tia_objpos.v:159$114 ($mux).
+Removed top 31 bits (of 32) from port B of cell tia_objpos.$ge$rtl/datapath/tia_objpos.v:165$207 ($ge).
+Removed top 1 bits (of 2) from port B of cell tia_objpos.$add$rtl/datapath/tia_objpos.v:168$256 ($add).
+Removed top 1 bits (of 2) from port B of cell tia_objpos.$eq$rtl/datapath/tia_objpos.v:170$266 ($eq).
+Removed top 2 bits (of 3) from port B of cell tia_objpos.$eq$rtl/datapath/tia_objpos.v:140$378 ($eq).
+Removed top 1 bits (of 3) from port B of cell tia_objpos.$eq$rtl/datapath/tia_objpos.v:140$382 ($eq).
+Removed top 1 bits (of 3) from port B of cell tia_objpos.$eq$rtl/datapath/tia_objpos.v:140$383 ($eq).
+Removed top 6 bits (of 7) from mux cell tia_objpos.$ternary$rtl/datapath/tia_objpos.v:173$399 ($mux).
+Removed top 6 bits (of 7) from port B of cell tia_objpos.$and$rtl/datapath/tia_objpos.v:173$414 ($and).
+Removed top 6 bits (of 7) from port Y of cell tia_objpos.$and$rtl/datapath/tia_objpos.v:173$414 ($and).
+Removed top 1 bits (of 2) from port B of cell tia_objpos.$eq$rtl/datapath/tia_objpos.v:183$483 ($eq).
+Removed top 6 bits (of 7) from mux cell tia_objpos.$ternary$rtl/datapath/tia_objpos.v:186$616 ($mux).
+Removed top 6 bits (of 7) from port B of cell tia_objpos.$and$rtl/datapath/tia_objpos.v:186$631 ($and).
+Removed top 6 bits (of 7) from port Y of cell tia_objpos.$and$rtl/datapath/tia_objpos.v:186$631 ($and).
+Removed top 29 bits (of 32) from port A of cell tia_objpos.$neg$rtl/datapath/tia_objpos.v:0$634 ($neg).
+Converting cell tia_objpos.$neg$rtl/datapath/tia_objpos.v:0$634 ($neg) from signed to unsigned.
+Removed top 1 bits (of 3) from port A of cell tia_objpos.$neg$rtl/datapath/tia_objpos.v:0$634 ($neg).
+Removed top 1 bits (of 2) from port B of cell tia_objpos.$add$rtl/datapath/tia_objpos.v:188$643 ($add).
+Removed top 31 bits (of 32) from port B of cell tia_objpos.$ge$rtl/datapath/tia_objpos.v:194$649 ($ge).
+Removed top 29 bits (of 32) from port A of cell tia_objpos.$sub$rtl/datapath/tia_objpos.v:202$662 ($sub).
+Removed top 29 bits (of 32) from port B of cell tia_objpos.$sub$rtl/datapath/tia_objpos.v:202$662 ($sub).
+Removed top 28 bits (of 32) from port Y of cell tia_objpos.$sub$rtl/datapath/tia_objpos.v:202$662 ($sub).
+Removed top 6 bits (of 7) from port A of cell tia_objpos.$shl$rtl/datapath/tia_objpos.v:202$663 ($shl).
+Removed top 1 bits (of 3) from port A of cell tia_objpos.$add$rtl/datapath/tia_objpos.v:221$683 ($add).
+Removed top 2 bits (of 3) from port B of cell tia_objpos.$add$rtl/datapath/tia_objpos.v:221$683 ($add).
+Removed top 1 bits (of 2) from port B of cell tia_objpos.$ge$rtl/datapath/tia_objpos.v:225$685 ($ge).
+Removed top 1 bits (of 2) from port B of cell tia_objpos.$eq$rtl/datapath/tia_objpos.v:227$687 ($eq).
+Removed top 1 bits (of 3) from port A of cell tia_objpos.$ge$rtl/datapath/tia_objpos.v:231$691 ($ge).
+Removed top 1 bits (of 3) from port B of cell tia_objpos.$ge$rtl/datapath/tia_objpos.v:231$691 ($ge).
+Removed top 2 bits (of 3) from port B of cell tia_objpos.$add$rtl/datapath/tia_objpos.v:233$694 ($add).
+Removed top 2 bits (of 3) from port B of cell tia_objpos.$add$rtl/datapath/tia_objpos.v:233$695 ($add).
+Removed top 2 bits (of 3) from port B of cell tia_objpos.$eq$rtl/datapath/tia_objpos.v:241$699 ($eq).
+Removed top 1 bits (of 3) from port B of cell tia_objpos.$ge$rtl/datapath/tia_objpos.v:245$703 ($ge).
+Removed top 2 bits (of 3) from port B of cell tia_objpos.$add$rtl/datapath/tia_objpos.v:247$705 ($add).
+Removed top 1 bits (of 2) from port B of cell tia_objpos.$add$rtl/datapath/tia_objpos.v:268$723 ($add).
+Removed top 1 bits (of 2) from mux cell tia_objpos.$ternary$rtl/datapath/tia_objpos.v:270$725 ($mux).
+Removed top 2 bits (of 3) from port B of cell tia_objpos.$eq$rtl/datapath/tia_objpos.v:140$770 ($eq).
+Removed top 1 bits (of 3) from port B of cell tia_objpos.$eq$rtl/datapath/tia_objpos.v:140$774 ($eq).
+Removed top 1 bits (of 3) from port B of cell tia_objpos.$eq$rtl/datapath/tia_objpos.v:140$775 ($eq).
+Removed top 6 bits (of 7) from wire tia_objpos.$and$rtl/datapath/tia_objpos.v:0$400_Y.
+Removed top 6 bits (of 7) from wire tia_objpos.$and$rtl/datapath/tia_objpos.v:0$415_Y.
+Removed top 6 bits (of 7) from wire tia_objpos.$and$rtl/datapath/tia_objpos.v:0$582_Y.
+Removed top 6 bits (of 7) from wire tia_objpos.$and$rtl/datapath/tia_objpos.v:0$617_Y.
+Removed top 6 bits (of 7) from wire tia_objpos.$and$rtl/datapath/tia_objpos.v:0$632_Y.
+Removed top 6 bits (of 7) from wire tia_objpos.$extend$rtl/datapath/tia_objpos.v:173$398_Y.
+Removed top 6 bits (of 7) from wire tia_objpos.$extend$rtl/datapath/tia_objpos.v:186$615_Y.
+Removed top 6 bits (of 7) from wire tia_objpos.$reduce_or$rtl/datapath/tia_objpos.v:173$397_Y.
+Removed top 6 bits (of 7) from wire tia_objpos.$reduce_or$rtl/datapath/tia_objpos.v:186$614_Y.
+Removed top 1 bits (of 2) from wire tia_objpos.$ternary$rtl/datapath/tia_objpos.v:270$725_Y.
+Removed top 1 bits (of 3) from wire tia_objpos.sd.
+Removed top 1 bits (of 2) from wire tia_objpos.smp.
 
 10. Executing ALUMACC pass (create $alu and $macc cells).
 Extracting $alu and $macc cells in module tia_objpos:
-  creating $macc model for $add$rtl/datapath/tia_objpos.v:114$61 ($add).
-  creating $macc model for $add$rtl/datapath/tia_objpos.v:131$140 ($add).
-  creating $alu model for $macc $add$rtl/datapath/tia_objpos.v:131$140.
-  creating $alu model for $macc $add$rtl/datapath/tia_objpos.v:114$61.
-  creating $alu model for $ge$rtl/datapath/tia_objpos.v:134$141 ($ge): new $alu
-  creating $alu cell for $ge$rtl/datapath/tia_objpos.v:134$141: $auto$alumacc.cc:485:replace_alu$529
-  creating $alu cell for $add$rtl/datapath/tia_objpos.v:114$61: $auto$alumacc.cc:485:replace_alu$538
-  creating $alu cell for $add$rtl/datapath/tia_objpos.v:131$140: $auto$alumacc.cc:485:replace_alu$541
-  created 3 $alu and 0 $macc cells.
+  creating $macc model for $add$rtl/datapath/tia_objpos.v:168$256 ($add).
+  creating $macc model for $add$rtl/datapath/tia_objpos.v:188$643 ($add).
+  creating $macc model for $add$rtl/datapath/tia_objpos.v:221$683 ($add).
+  creating $macc model for $add$rtl/datapath/tia_objpos.v:233$694 ($add).
+  creating $macc model for $add$rtl/datapath/tia_objpos.v:233$695 ($add).
+  creating $macc model for $add$rtl/datapath/tia_objpos.v:247$705 ($add).
+  creating $macc model for $add$rtl/datapath/tia_objpos.v:268$723 ($add).
+  creating $macc model for $neg$rtl/datapath/tia_objpos.v:0$634 ($neg).
+  creating $macc model for $sub$rtl/datapath/tia_objpos.v:198$651 ($sub).
+  creating $macc model for $sub$rtl/datapath/tia_objpos.v:202$662 ($sub).
+  merging $macc model for $add$rtl/datapath/tia_objpos.v:233$694 into $add$rtl/datapath/tia_objpos.v:233$695.
+  creating $alu model for $macc $sub$rtl/datapath/tia_objpos.v:198$651.
+  creating $alu model for $macc $neg$rtl/datapath/tia_objpos.v:0$634.
+  creating $alu model for $macc $add$rtl/datapath/tia_objpos.v:268$723.
+  creating $alu model for $macc $add$rtl/datapath/tia_objpos.v:247$705.
+  creating $alu model for $macc $add$rtl/datapath/tia_objpos.v:233$695.
+  creating $alu model for $macc $sub$rtl/datapath/tia_objpos.v:202$662.
+  creating $alu model for $macc $add$rtl/datapath/tia_objpos.v:221$683.
+  creating $alu model for $macc $add$rtl/datapath/tia_objpos.v:188$643.
+  creating $alu model for $macc $add$rtl/datapath/tia_objpos.v:168$256.
+  creating $alu model for $ge$rtl/datapath/tia_objpos.v:165$207 ($ge): new $alu
+  creating $alu model for $ge$rtl/datapath/tia_objpos.v:194$649 ($ge): new $alu
+  creating $alu model for $ge$rtl/datapath/tia_objpos.v:225$685 ($ge): merged with $ge$rtl/datapath/tia_objpos.v:194$649.
+  creating $alu model for $ge$rtl/datapath/tia_objpos.v:231$691 ($ge): new $alu
+  creating $alu model for $ge$rtl/datapath/tia_objpos.v:245$703 ($ge): new $alu
+  creating $alu cell for $ge$rtl/datapath/tia_objpos.v:245$703: $auto$alumacc.cc:485:replace_alu$2487
+  creating $alu cell for $ge$rtl/datapath/tia_objpos.v:231$691: $auto$alumacc.cc:485:replace_alu$2496
+  creating $alu cell for $ge$rtl/datapath/tia_objpos.v:194$649, $ge$rtl/datapath/tia_objpos.v:225$685: $auto$alumacc.cc:485:replace_alu$2505
+  creating $alu cell for $ge$rtl/datapath/tia_objpos.v:165$207: $auto$alumacc.cc:485:replace_alu$2516
+  creating $alu cell for $add$rtl/datapath/tia_objpos.v:168$256: $auto$alumacc.cc:485:replace_alu$2525
+  creating $alu cell for $add$rtl/datapath/tia_objpos.v:188$643: $auto$alumacc.cc:485:replace_alu$2528
+  creating $alu cell for $sub$rtl/datapath/tia_objpos.v:202$662: $auto$alumacc.cc:485:replace_alu$2531
+  creating $alu cell for $add$rtl/datapath/tia_objpos.v:233$695: $auto$alumacc.cc:485:replace_alu$2534
+  creating $alu cell for $add$rtl/datapath/tia_objpos.v:247$705: $auto$alumacc.cc:485:replace_alu$2537
+  creating $alu cell for $add$rtl/datapath/tia_objpos.v:221$683: $auto$alumacc.cc:485:replace_alu$2540
+  creating $alu cell for $add$rtl/datapath/tia_objpos.v:268$723: $auto$alumacc.cc:485:replace_alu$2543
+  creating $alu cell for $neg$rtl/datapath/tia_objpos.v:0$634: $auto$alumacc.cc:485:replace_alu$2546
+  creating $alu cell for $sub$rtl/datapath/tia_objpos.v:198$651: $auto$alumacc.cc:485:replace_alu$2549
+  created 13 $alu and 0 $macc cells.
 
 11. Executing OPT pass (performing simple optimizations).
 
@@ -468,7 +1556,8 @@ Optimizing module tia_objpos.
 
 11.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\tia_objpos'.
-Removed a total of 0 cells.
+<suppressed ~9 debug messages>
+Removed a total of 3 cells.
 
 11.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
 Running muxtree optimizer on module \tia_objpos..
@@ -476,7 +1565,7 @@ Running muxtree optimizer on module \tia_objpos..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~22 debug messages>
+<suppressed ~64 debug messages>
 
 11.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_objpos.
@@ -484,14 +1573,15 @@ Performed a total of 0 changes.
 
 11.5. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\tia_objpos'.
-Removed a total of 0 cells.
+<suppressed ~6 debug messages>
+Removed a total of 2 cells.
 
 11.6. Executing OPT_DFF pass (perform DFF optimizations).
 
 11.7. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \tia_objpos..
-Removed 0 unused cells and 1 unused wires.
-<suppressed ~1 debug messages>
+Removed 1 unused cells and 27 unused wires.
+<suppressed ~2 debug messages>
 
 11.8. Executing OPT_EXPR pass (perform const folding).
 Optimizing module tia_objpos.
@@ -504,7 +1594,7 @@ Running muxtree optimizer on module \tia_objpos..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~22 debug messages>
+<suppressed ~62 debug messages>
 
 11.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_objpos.
@@ -555,7 +1645,7 @@ Finding unused cells or wires in module \tia_objpos..
 
 14.1. Executing OPT_EXPR pass (perform const folding).
 Optimizing module tia_objpos.
-<suppressed ~16 debug messages>
+<suppressed ~107 debug messages>
 
 14.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\tia_objpos'.
@@ -567,7 +1657,7 @@ Running muxtree optimizer on module \tia_objpos..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~17 debug messages>
+<suppressed ~55 debug messages>
 
 14.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_objpos.
@@ -583,12 +1673,12 @@ Removed a total of 0 cells.
 
 14.8. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \tia_objpos..
-Removed 1 unused cells and 6 unused wires.
-<suppressed ~2 debug messages>
+Removed 2 unused cells and 30 unused wires.
+<suppressed ~3 debug messages>
 
 14.9. Executing OPT_EXPR pass (perform const folding).
 Optimizing module tia_objpos.
-<suppressed ~1 debug messages>
+<suppressed ~2 debug messages>
 
 14.10. Rerunning OPT passes. (Maybe there is more to do..)
 
@@ -598,7 +1688,7 @@ Running muxtree optimizer on module \tia_objpos..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~16 debug messages>
+<suppressed ~53 debug messages>
 
 14.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \tia_objpos.
@@ -651,45 +1741,119 @@ Generating RTLIL representation for module `\_90_lut'.
 Successfully finished Verilog frontend.
 
 15.2. Continuing TECHMAP pass.
-Using extmapper simplemap for cells of type $not.
 Using extmapper simplemap for cells of type $or.
 Using extmapper simplemap for cells of type $and.
+Using extmapper simplemap for cells of type $not.
 Using extmapper simplemap for cells of type $mux.
 Using extmapper simplemap for cells of type $eq.
 Using template $paramod$175e67c02b86e96b1288b9dc100122520d7240d8\_90_alu for cells of type $alu.
 Using extmapper simplemap for cells of type $logic_or.
 Using extmapper simplemap for cells of type $xor.
-Using extmapper simplemap for cells of type $logic_and.
-Using extmapper simplemap for cells of type $reduce_and.
-Using template $paramod$adbaf76fa5a3091a329503792521395f8ff4d1a4\_90_alu for cells of type $alu.
-Using extmapper simplemap for cells of type $reduce_bool.
-Using extmapper simplemap for cells of type $sdffe.
 Using extmapper simplemap for cells of type $reduce_or.
+Using template $paramod$5b0ede14b4db92d138787fe354258a10340a14bd\_90_alu for cells of type $alu.
+Using template $paramod$constmap:13d07fc0f50cc3448162360ac03395b8375923ad$paramod$a48304ff463b3ed70ba362de60d6e30ca43778be\_90_shift_shiftx for cells of type $shift.
+Using extmapper simplemap for cells of type $logic_and.
+Using extmapper simplemap for cells of type $logic_not.
+Analyzing pattern of constant bits for this cell:
+  Constant input on bit 0 of port A: 1'1
+Creating constmapped module `$paramod$constmap:7e878be5346f6c5c1a7dcbfa7c72a40b38a6ebb5$paramod$a48304ff463b3ed70ba362de60d6e30ca43778be\_90_shift_shiftx'.
+
+15.12. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module $paramod$constmap:7e878be5346f6c5c1a7dcbfa7c72a40b38a6ebb5$paramod$a48304ff463b3ed70ba362de60d6e30ca43778be\_90_shift_shiftx..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $procmux$2976.
+    dead port 2/2 on $mux $procmux$2970.
+    dead port 2/2 on $mux $procmux$2964.
+    dead port 2/2 on $mux $procmux$2958.
+Removed 4 multiplexer ports.
+<suppressed ~453 debug messages>
+
+15.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod$constmap:7e878be5346f6c5c1a7dcbfa7c72a40b38a6ebb5$paramod$a48304ff463b3ed70ba362de60d6e30ca43778be\_90_shift_shiftx.
+<suppressed ~29 debug messages>
+Removed 0 unused cells and 9 unused wires.
+Using template $paramod$constmap:7e878be5346f6c5c1a7dcbfa7c72a40b38a6ebb5$paramod$a48304ff463b3ed70ba362de60d6e30ca43778be\_90_shift_shiftx for cells of type $shift.
+Using template $paramod$78e969f2586efcf3a5b0b0440bcca0db83d5cca2\_90_alu for cells of type $alu.
+Using template $paramod$constmap:976413a6d479e0eb21a346f6f3007e314087c7cb$paramod$4b2dc606e8a5d47e94cd693957356063c1841ac0\_90_shift_ops_shr_shl_sshl_sshr for cells of type $shl.
+Using template $paramod$3ef7d3dd227da7627a99c5e5a6a4deb817573e39\_90_alu for cells of type $alu.
+Using template $paramod$constmap:0db29db6e39c164d03dd1bbf48c416b0f6747941$paramod$f4810c609ffc4bd1051c8f3f6064c8bbe930f347\_90_shift_ops_shr_shl_sshl_sshr for cells of type $shl.
+Using template $paramod$adbaf76fa5a3091a329503792521395f8ff4d1a4\_90_alu for cells of type $alu.
+Using template $paramod$7e708ae28ab761f11d0fb59d3ffc72f6a4baf5d9\_90_alu for cells of type $alu.
+Using template $paramod$b3c20b05d9b1fc2c940ef2f6c917486aead042e8\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $reduce_bool.
+Using extmapper simplemap for cells of type $reduce_and.
+Using template $paramod$79fc7abbb3333dbd5736999d565fd903198fb1eb\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $sdffe.
+Using extmapper simplemap for cells of type $ne.
 Using extmapper simplemap for cells of type $pos.
+Using template $paramod\_90_lcu\WIDTH=32'00000000000000000000000000000011 for cells of type $lcu.
 Using template $paramod\_90_lcu\WIDTH=32'00000000000000000000000000000010 for cells of type $lcu.
 Using template $paramod\_90_lcu\WIDTH=32'00000000000000000000000000000001 for cells of type $lcu.
+Using template $paramod\_90_lcu\WIDTH=32'00000000000000000000000000100000 for cells of type $lcu.
 No more expansions possible.
-<suppressed ~475 debug messages>
+<suppressed ~2007 debug messages>
 
 16. Executing OPT pass (performing simple optimizations).
 
 16.1. Executing OPT_EXPR pass (perform const folding).
 Optimizing module tia_objpos.
-<suppressed ~183 debug messages>
+<suppressed ~2106 debug messages>
 
 16.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\tia_objpos'.
-<suppressed ~246 debug messages>
-Removed a total of 82 cells.
+<suppressed ~378 debug messages>
+Removed a total of 126 cells.
 
 16.3. Executing OPT_DFF pass (perform DFF optimizations).
+Setting constant 0-bit at position 0 on $auto$ff.cc:266:slice$4484 ($_SDFFE_PP0P_) from module tia_objpos.
 
 16.4. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \tia_objpos..
-Removed 2 unused cells and 197 unused wires.
-<suppressed ~3 debug messages>
+Removed 20 unused cells and 1302 unused wires.
+<suppressed ~21 debug messages>
 
-16.5. Finished fast OPT passes.
+16.5. Rerunning OPT passes. (Removed registers in this run.)
+
+16.6. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tia_objpos.
+<suppressed ~15 debug messages>
+
+16.7. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tia_objpos'.
+Removed a total of 0 cells.
+
+16.8. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $auto$ff.cc:266:slice$4469 ($_SDFFE_PP0P_) from module tia_objpos (D = $procmux$863_Y [6], Q = \dc [6]).
+Adding EN signal on $auto$ff.cc:266:slice$4463 ($_SDFFE_PP0P_) from module tia_objpos (D = $procmux$863_Y [0], Q = \dc [0]).
+Adding EN signal on $auto$ff.cc:266:slice$4462 ($_SDFFE_PP0P_) from module tia_objpos (D = $procmux$873_Y [6], Q = \dm [6]).
+Adding EN signal on $auto$ff.cc:266:slice$4456 ($_SDFFE_PP0P_) from module tia_objpos (D = $procmux$873_Y [0], Q = \dm [0]).
+
+16.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tia_objpos..
+Removed 0 unused cells and 8 unused wires.
+<suppressed ~1 debug messages>
+
+16.10. Rerunning OPT passes. (Removed registers in this run.)
+
+16.11. Executing OPT_EXPR pass (perform const folding).
+Optimizing module tia_objpos.
+<suppressed ~8 debug messages>
+
+16.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\tia_objpos'.
+<suppressed ~39 debug messages>
+Removed a total of 13 cells.
+
+16.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+16.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \tia_objpos..
+Removed 0 unused cells and 14 unused wires.
+<suppressed ~1 debug messages>
+
+16.15. Finished fast OPT passes.
 
 17. Executing DFFLEGALIZE pass (convert FFs to types supported by the target).
 
@@ -956,20 +2120,20 @@ Warning: Found unsupported expression 'D&DE&!SCE|IQ&!DE&!SCE|SCD&SCE' in pin att
 
 18.1. Executing DFFLEGALIZE pass (convert FFs to types supported by the target).
 Mapping DFF cells in module `\tia_objpos':
-  mapped 26 $_DFF_P_ cells to \sky130_fd_sc_hd__dfxtp_1 cells.
+  mapped 84 $_DFF_P_ cells to \sky130_fd_sc_hd__dfxtp_1 cells.
 
 19. Executing ABC pass (technology mapping using ABC).
 
 19.1. Extracting gate netlist of module `\tia_objpos' to `<abc-temp-dir>/input.blif'..
-Extracted 318 gates and 356 wires to a netlist network with 36 inputs and 34 outputs.
+Extracted 1030 gates and 1127 wires to a netlist network with 94 inputs and 92 outputs.
 
 19.1.1. Executing ABC.
 Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
 ABC: ABC command line: "source <abc-temp-dir>/abc.script".
 ABC: 
 ABC: + read_blif <abc-temp-dir>/input.blif 
-ABC: + read_lib -w /tmp/tmp.sdKufHiw7H/f.lib 
-ABC: Parsing finished successfully.  Parsing time =     0.08 sec
+ABC: + read_lib -w /tmp/tmp.OwD4BOm71e/f.lib 
+ABC: Parsing finished successfully.  Parsing time =     0.09 sec
 ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_12" without logic function.
 ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_3" without logic function.
 ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_4" without logic function.
@@ -1044,8 +2208,8 @@ ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxbp_2
 ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_1".
 ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_2".
 ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_4".
-ABC: Library "sky130_fd_sc_hd__tt_025C_1v80" from "/tmp/tmp.sdKufHiw7H/f.lib" has 289 cells (74 skipped: 62 seq; 0 tri-state; 12 no func; 0 dont_use).  Time =     0.12 sec
-ABC: Memory =   18.56 MB. Time =     0.12 sec
+ABC: Library "sky130_fd_sc_hd__tt_025C_1v80" from "/tmp/tmp.OwD4BOm71e/f.lib" has 289 cells (74 skipped: 62 seq; 0 tri-state; 12 no func; 0 dont_use).  Time =     0.13 sec
+ABC: Memory =   18.56 MB. Time =     0.13 sec
 ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
 ABC: + strash 
 ABC: + &get -n 
@@ -1064,46 +2228,62 @@ ABC: + &put
 ABC: + write_blif <abc-temp-dir>/output.blif 
 
 19.1.2. Re-integrating ABC results.
-ABC RESULTS:   sky130_fd_sc_hd__a21o_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__clkinv_1 cells:        4
-ABC RESULTS:   sky130_fd_sc_hd__xor2_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o2111a_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__and4_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o211a_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__nor4bb_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o22a_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__a211oi_1 cells:        7
+ABC RESULTS:   sky130_fd_sc_hd__a2111oi_0 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__clkinv_1 cells:       11
+ABC RESULTS:   sky130_fd_sc_hd__or3b_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o221a_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__nand2b_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__nand3b_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__a221oi_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__or4_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__o211ai_1 cells:        8
+ABC RESULTS:   sky130_fd_sc_hd__a22o_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__or2_0 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__xnor2_1 cells:        7
+ABC RESULTS:   sky130_fd_sc_hd__xor2_1 cells:        5
+ABC RESULTS:   sky130_fd_sc_hd__nor4_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__o221ai_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__o21bai_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__mux2_1 cells:        1
 ABC RESULTS:   sky130_fd_sc_hd__nand4b_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__nand4bb_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__xnor2_1 cells:        2
-ABC RESULTS:   sky130_fd_sc_hd__a22oi_1 cells:        6
-ABC RESULTS:   sky130_fd_sc_hd__or2_0 cells:        2
-ABC RESULTS:   sky130_fd_sc_hd__and4b_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__a22o_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__nor4_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__o41a_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__nand2b_1 cells:        6
-ABC RESULTS:   sky130_fd_sc_hd__nor2b_1 cells:        5
-ABC RESULTS:   sky130_fd_sc_hd__nand4_1 cells:        2
-ABC RESULTS:   sky130_fd_sc_hd__or4_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__a31oi_1 cells:        2
-ABC RESULTS:   sky130_fd_sc_hd__nand3_1 cells:       11
-ABC RESULTS:   sky130_fd_sc_hd__o21ai_0 cells:       10
-ABC RESULTS:   sky130_fd_sc_hd__nor3_1 cells:        8
-ABC RESULTS:   sky130_fd_sc_hd__mux2_1 cells:       10
-ABC RESULTS:   sky130_fd_sc_hd__a211oi_1 cells:        8
-ABC RESULTS:   sky130_fd_sc_hd__mux2i_1 cells:       18
-ABC RESULTS:   sky130_fd_sc_hd__o211ai_1 cells:        3
-ABC RESULTS:   sky130_fd_sc_hd__and2_0 cells:        3
-ABC RESULTS:   sky130_fd_sc_hd__o21a_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__nor3b_1 cells:        4
-ABC RESULTS:   sky130_fd_sc_hd__a21oi_1 cells:       21
-ABC RESULTS:   sky130_fd_sc_hd__nor2_1 cells:       31
-ABC RESULTS:   sky130_fd_sc_hd__nand2_1 cells:       24
-ABC RESULTS:   sky130_fd_sc_hd__o32ai_1 cells:        1
-ABC RESULTS:        internal signals:      286
-ABC RESULTS:           input signals:       36
-ABC RESULTS:          output signals:       34
+ABC RESULTS:   sky130_fd_sc_hd__o31ai_1 cells:        5
+ABC RESULTS:   sky130_fd_sc_hd__o21a_1 cells:        9
+ABC RESULTS:   sky130_fd_sc_hd__and3_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__nor2b_1 cells:       10
+ABC RESULTS:   sky130_fd_sc_hd__nand4_1 cells:       11
+ABC RESULTS:   sky130_fd_sc_hd__a2bb2oi_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__and2_0 cells:       13
+ABC RESULTS:   sky130_fd_sc_hd__a32oi_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__mux2i_1 cells:       59
+ABC RESULTS:   sky130_fd_sc_hd__nor3b_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__a22oi_1 cells:       10
+ABC RESULTS:   sky130_fd_sc_hd__nand3_1 cells:       38
+ABC RESULTS:   sky130_fd_sc_hd__a21o_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__a31oi_1 cells:        8
+ABC RESULTS:   sky130_fd_sc_hd__nor3_1 cells:       14
+ABC RESULTS:   sky130_fd_sc_hd__a211o_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__o21ai_0 cells:       44
+ABC RESULTS:   sky130_fd_sc_hd__a21boi_0 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__o22ai_1 cells:       10
+ABC RESULTS:   sky130_fd_sc_hd__nand2_1 cells:       88
+ABC RESULTS:   sky130_fd_sc_hd__a21oi_1 cells:       61
+ABC RESULTS:   sky130_fd_sc_hd__nor2_1 cells:      110
+ABC RESULTS:   sky130_fd_sc_hd__or3_1 cells:        7
+ABC RESULTS:        internal signals:      941
+ABC RESULTS:           input signals:       94
+ABC RESULTS:          output signals:       92
 Removing temp directory.
 
 20. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \tia_objpos..
-Removed 0 unused cells and 298 unused wires.
-<suppressed ~39 debug messages>
+Removed 0 unused cells and 756 unused wires.
+<suppressed ~129 debug messages>
 
 21. Executing CHECK pass (checking for obvious problems).
 Checking module tia_objpos...
@@ -1113,53 +2293,69 @@ Found and reported 0 problems.
 
 === tia_objpos ===
 
-   Number of wires:                208
-   Number of wire bits:            228
-   Number of public wires:          25
-   Number of public wire bits:      45
+   Number of wires:                629
+   Number of wire bits:            694
+   Number of public wires:          47
+   Number of public wire bits:     112
    Number of memories:               0
    Number of memory bits:            0
    Number of processes:              0
-   Number of cells:                217
-     sky130_fd_sc_hd__a211oi_1       8
-     sky130_fd_sc_hd__a21o_1         1
-     sky130_fd_sc_hd__a21oi_1       21
-     sky130_fd_sc_hd__a22o_1         1
-     sky130_fd_sc_hd__a22oi_1        6
-     sky130_fd_sc_hd__a31oi_1        2
-     sky130_fd_sc_hd__and2_0         3
-     sky130_fd_sc_hd__and4b_1        1
-     sky130_fd_sc_hd__clkinv_1       4
-     sky130_fd_sc_hd__dfxtp_1       26
-     sky130_fd_sc_hd__mux2_1        10
-     sky130_fd_sc_hd__mux2i_1       18
-     sky130_fd_sc_hd__nand2_1       24
-     sky130_fd_sc_hd__nand2b_1       6
-     sky130_fd_sc_hd__nand3_1       11
-     sky130_fd_sc_hd__nand4_1        2
+   Number of cells:                674
+     sky130_fd_sc_hd__a2111oi_0      1
+     sky130_fd_sc_hd__a211o_1        3
+     sky130_fd_sc_hd__a211oi_1       7
+     sky130_fd_sc_hd__a21boi_0       4
+     sky130_fd_sc_hd__a21o_1         4
+     sky130_fd_sc_hd__a21oi_1       61
+     sky130_fd_sc_hd__a221oi_1       3
+     sky130_fd_sc_hd__a22o_1         4
+     sky130_fd_sc_hd__a22oi_1       10
+     sky130_fd_sc_hd__a2bb2oi_1      4
+     sky130_fd_sc_hd__a31oi_1        8
+     sky130_fd_sc_hd__a32oi_1        1
+     sky130_fd_sc_hd__and2_0        13
+     sky130_fd_sc_hd__and3_1         3
+     sky130_fd_sc_hd__and4_1         1
+     sky130_fd_sc_hd__clkinv_1      11
+     sky130_fd_sc_hd__dfxtp_1       84
+     sky130_fd_sc_hd__mux2_1         1
+     sky130_fd_sc_hd__mux2i_1       59
+     sky130_fd_sc_hd__nand2_1       88
+     sky130_fd_sc_hd__nand2b_1       4
+     sky130_fd_sc_hd__nand3_1       38
+     sky130_fd_sc_hd__nand3b_1       2
+     sky130_fd_sc_hd__nand4_1       11
      sky130_fd_sc_hd__nand4b_1       1
-     sky130_fd_sc_hd__nand4bb_1      1
-     sky130_fd_sc_hd__nor2_1        31
-     sky130_fd_sc_hd__nor2b_1        5
-     sky130_fd_sc_hd__nor3_1         8
-     sky130_fd_sc_hd__nor3b_1        4
-     sky130_fd_sc_hd__nor4_1         1
-     sky130_fd_sc_hd__o211ai_1       3
-     sky130_fd_sc_hd__o21a_1         1
-     sky130_fd_sc_hd__o21ai_0       10
-     sky130_fd_sc_hd__o32ai_1        1
-     sky130_fd_sc_hd__o41a_1         1
-     sky130_fd_sc_hd__or2_0          2
-     sky130_fd_sc_hd__or4_1          1
-     sky130_fd_sc_hd__xnor2_1        2
-     sky130_fd_sc_hd__xor2_1         1
+     sky130_fd_sc_hd__nor2_1       110
+     sky130_fd_sc_hd__nor2b_1       10
+     sky130_fd_sc_hd__nor3_1        14
+     sky130_fd_sc_hd__nor3b_1        3
+     sky130_fd_sc_hd__nor4_1         2
+     sky130_fd_sc_hd__nor4bb_1       1
+     sky130_fd_sc_hd__o2111a_1       1
+     sky130_fd_sc_hd__o211a_1        1
+     sky130_fd_sc_hd__o211ai_1       8
+     sky130_fd_sc_hd__o21a_1         9
+     sky130_fd_sc_hd__o21ai_0       44
+     sky130_fd_sc_hd__o21bai_1       1
+     sky130_fd_sc_hd__o221a_1        1
+     sky130_fd_sc_hd__o221ai_1       2
+     sky130_fd_sc_hd__o22a_1         1
+     sky130_fd_sc_hd__o22ai_1       10
+     sky130_fd_sc_hd__o31ai_1        5
+     sky130_fd_sc_hd__or2_0          3
+     sky130_fd_sc_hd__or3_1          7
+     sky130_fd_sc_hd__or3b_1         1
+     sky130_fd_sc_hd__or4_1          2
+     sky130_fd_sc_hd__xnor2_1        7
+     sky130_fd_sc_hd__xor2_1         5
 
-   Chip area for module '\tia_objpos': 1681.612800
+   Chip area for module '\tia_objpos': 5051.094400
 
 23. Executing Verilog backend.
 Dumping module `\tia_objpos'.
 
 Warnings: 26 unique messages, 234 total
-End of script. Logfile hash: 38eb958bbd, CPU: user 0.66s system 0.02s, MEM: 37.41 MB peak
+End of script. Logfile hash: 971fcceb02, CPU: user 1.32s system 0.03s, MEM: 40.42 MB peak
 Yosys 0.33 (git sha1 2584903a060)
-Time spent: 28% 1x abc (0 sec), 16% 2x read_liberty (0 sec), ...
+Time spent: 22% 1x abc (0 sec), 18% 29x opt_expr (0 sec), ...
