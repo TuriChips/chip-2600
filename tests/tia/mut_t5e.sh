@@ -19,6 +19,9 @@ mut missile0_en_late      '/tia_mbgfx #\(\.MISSILE\(1\)\) u_gfx_m0/i reg en_dd; 
 s/\.en\(enam0\)/.en(en_dd)/'
 mut ball_en_late          '/tia_mbgfx u_gfx_bl/i reg enb_dd; always @(posedge clk) if (!ccstep) enb_dd <= (vdelbl ? enabl_old : enabl_new);
 s/\.en\(vdelbl \? enabl_old : enabl_new\)/.en(enb_dd)/'
+# missile 1: same extra latency (Beru's break on #438: ENAM1 was untested)
+mut missile1_en_late      '/tia_mbgfx #\(\.MISSILE\(1\)\) u_gfx_m1/i reg en1_dd; always @(posedge clk) if (!ccstep) en1_dd <= enam1;
+s/\.en\(enam1\)/.en(en1_dd)/'
 # P1's collision input one colour clock late: relative to P1 the ball is then early, the case where it saw its enable without the read latency (seed 185, D6 must set)
 mut p1_cx_late            '/tia_cx u_cx/i reg p1_dd; always @(posedge clk) if (!ccstep) p1_dd <= gfx_p1;
 /tia_cx u_cx/s/\.p1\(gfx_p1\)/.p1(p1_dd)/'

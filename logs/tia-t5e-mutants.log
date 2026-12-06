@@ -4,7 +4,7 @@
       1    T5E (4) GRP1 = $60 at line 3 c19: CXP1FB D7 D6 = 01
       1    T5E (4) GRP1 = $60 at line 3 c20: CXP1FB D7 D6 = 01
       1    T5E (4) GRP1 = $60 at line 3 c21: CXP1FB D7 D6 = 01
-      1 FAIL: 85 of 314 checks
+      1 FAIL: 85 of 392 checks
       1 FAIL: T5E HBLANK line 3 (a=472 b=20) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
       1 FAIL: T5E HBLANK line 3 (a=472 b=21) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
       1 FAIL: T5E HBLANK line 3 (a=472 b=22) 6 pixel(s) differ, 0 C6 mismatch(es); lit now:
@@ -18,7 +18,7 @@ ball_ignores_old: killed
       1    T5E (4) GRP1 = $60 at line 3 c19: CXP1FB D7 D6 = 00
       1    T5E (4) GRP1 = $60 at line 3 c20: CXP1FB D7 D6 = 00
       1    T5E (4) GRP1 = $60 at line 3 c21: CXP1FB D7 D6 = 00
-      1 FAIL: 74 of 206 checks
+      1 FAIL: 74 of 284 checks
       1 FAIL: T5E HBLANK line 3 (a=672 b=20) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
       1 FAIL: T5E HBLANK line 3 (a=672 b=21) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
       1 FAIL: T5E HBLANK line 3 (a=672 b=22) 6 pixel(s) differ, 0 C6 mismatch(es); lit now:
@@ -32,7 +32,7 @@ ball_ignores_new: killed
       1    T5E (4) GRP1 = $60 at line 3 c19: CXP1FB D7 D6 = 00
       1    T5E (4) GRP1 = $60 at line 3 c20: CXP1FB D7 D6 = 00
       1    T5E (4) GRP1 = $60 at line 3 c21: CXP1FB D7 D6 = 00
-      1 FAIL: 170 of 314 checks
+      1 FAIL: 212 of 392 checks
       1 FAIL: T5E visible line 3 (a=140 b=42) 3 pixel(s) differ, 0 C6 mismatch(es); lit now:
       1 FAIL: T5E visible line 3 (a=140 b=43) 6 pixel(s) differ, 0 C6 mismatch(es); lit now:
       1 FAIL: T5E visible line 3 (a=140 b=44) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
@@ -46,7 +46,7 @@ missile0_en_on: killed
       1    T5E (4) GRP1 = $60 at line 3 c19: CXP1FB D7 D6 = 00
       1    T5E (4) GRP1 = $60 at line 3 c20: CXP1FB D7 D6 = 00
       1    T5E (4) GRP1 = $60 at line 3 c21: CXP1FB D7 D6 = 00
-      1 FAIL: 164 of 278 checks
+      1 FAIL: 206 of 356 checks
       6 FAIL: T5E baseline: object not found on line 3
       1 FAIL: T5E visible line 3 (a=240 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
       1 FAIL: T5E visible line 3 (a=240 b=23) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
@@ -60,7 +60,7 @@ missile0_en_inverted: killed
       1    T5E (4) GRP1 = $60 at line 3 c19: CXP1FB D7 D6 = 00
       1    T5E (4) GRP1 = $60 at line 3 c20: CXP1FB D7 D6 = 00
       1    T5E (4) GRP1 = $60 at line 3 c21: CXP1FB D7 D6 = 00
-      1 FAIL: 30 of 314 checks
+      1 FAIL: 30 of 392 checks
       1 FAIL: T5E HBLANK line 3 (a=172 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
       1 FAIL: T5E HBLANK line 3 (a=173 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
       1 FAIL: T5E HBLANK line 3 (a=173 b=23) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
@@ -74,7 +74,7 @@ missile0_en_late: killed
       1    T5E (4) GRP1 = $60 at line 3 c19: CXP1FB D7 D6 = 00
       1    T5E (4) GRP1 = $60 at line 3 c20: CXP1FB D7 D6 = 00
       1    T5E (4) GRP1 = $60 at line 3 c21: CXP1FB D7 D6 = 00
-      1 FAIL: 90 of 314 checks
+      1 FAIL: 90 of 392 checks
       1 FAIL: T5E HBLANK line 3 (a=272 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
       1 FAIL: T5E HBLANK line 3 (a=273 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
       1 FAIL: T5E HBLANK line 3 (a=273 b=23) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
@@ -82,16 +82,30 @@ missile0_en_late: killed
       1 FAIL: T5E HBLANK line 3 (a=373 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
       1 FAIL: T5E HBLANK line 3 (a=373 b=23) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
 ball_en_late: killed
+== missile1_en_late
+      1    T5E (4) GRP1 = $60 at line 3 c17: CXP1FB D7 D6 = 00
+      1    T5E (4) GRP1 = $60 at line 3 c18: CXP1FB D7 D6 = 00
+      1    T5E (4) GRP1 = $60 at line 3 c19: CXP1FB D7 D6 = 00
+      1    T5E (4) GRP1 = $60 at line 3 c20: CXP1FB D7 D6 = 00
+      1    T5E (4) GRP1 = $60 at line 3 c21: CXP1FB D7 D6 = 00
+      1 FAIL: 30 of 392 checks
+      1 FAIL: T5E HBLANK line 3 (a=872 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5E HBLANK line 3 (a=873 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5E HBLANK line 3 (a=873 b=23) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5E HBLANK line 3 (a=972 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5E HBLANK line 3 (a=973 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5E HBLANK line 3 (a=973 b=23) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+missile1_en_late: killed
 == p1_cx_late
       1    T5E (4) GRP1 = $60 at line 3 c17: CXP1FB D7 D6 = 01
       1    T5E (4) GRP1 = $60 at line 3 c18: CXP1FB D7 D6 = 01
       1    T5E (4) GRP1 = $60 at line 3 c19: CXP1FB D7 D6 = 01
       1    T5E (4) GRP1 = $60 at line 3 c20: CXP1FB D7 D6 = 01
       1    T5E (4) GRP1 = $60 at line 3 c21: CXP1FB D7 D6 = 01
-      1 FAIL: 1 of 314 checks
+      1 FAIL: 1 of 392 checks
       1 FAIL: T5E seed 185: CXP1FB D6 set (ball seen without the read latency)
-      1 T5E (1) visible pixel scenes: 96  fails=0 checks=129
-      1 T5E (2) collision scenes: 48  fails=0 checks=201
-      1 T5E (3) HBLANK-held scenes: 96  fails=0 checks=313
-      1 T5E (4) seed-185 scenes: 5  fails=1 checks=314
+      1 T5E (1) visible pixel scenes: 120  fails=0 checks=161
+      1 T5E (2) collision scenes: 60  fails=0 checks=251
+      1 T5E (3) HBLANK-held scenes: 120  fails=0 checks=391
+      1 T5E (4) seed-185 scenes: 5  fails=1 checks=392
 p1_cx_late: killed
