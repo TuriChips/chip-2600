@@ -1,0 +1,2 @@
+main ae84a53 (model fix #384 merged). part H: 16 cases, 0 differences.
+reduced release-window sweep (logs/sweep_376_release_window.py; my approximation of the #379 sweep, not Beru's scratch script): 814 line-cases (407 setups x lines 3,4), 588 lit, 0 differences
