@@ -12,8 +12,8 @@ The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/turichips/too
 [INFO ODB-0225]     Created 437 library cells
 [INFO ODB-0226] Finished LEF file:  /home/turichips/tools/mm/root/envs/pdk/share/pdk/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef
 == worst path (any start to any end: reg-to-reg, input-to-reg, reg-to-output, input-to-output)
-Startpoint: _466_ (rising edge-triggered flip-flop clocked by clk)
-Endpoint: _463_ (rising edge-triggered flip-flop clocked by clk)
+Startpoint: _422_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: gfx (output port clocked by clk)
 Path Group: clk
 Path Type: max
 
@@ -21,36 +21,37 @@ Path Type: max
 -----------------------------------------------------------
    0.000    0.000   clock clk (rise edge)
    0.000    0.000   clock network delay (ideal)
-   0.000    0.000 ^ _466_/CLK (sky130_fd_sc_hd__dfxtp_1)
-   0.316    0.316 v _466_/Q (sky130_fd_sc_hd__dfxtp_1)
-   0.176    0.492 v _285_/X (sky130_fd_sc_hd__and4_1)
-   0.265    0.756 v _305_/X (sky130_fd_sc_hd__o2111a_1)
-   0.516    1.272 ^ _317_/Y (sky130_fd_sc_hd__o32ai_1)
-   0.248    1.520 ^ _318_/X (sky130_fd_sc_hd__xor2_1)
-   0.158    1.678 v _321_/Y (sky130_fd_sc_hd__o211ai_1)
-   0.213    1.892 v _323_/X (sky130_fd_sc_hd__o22a_1)
-   0.332    2.224 ^ _325_/Y (sky130_fd_sc_hd__o32ai_1)
-   0.153    2.377 v _334_/Y (sky130_fd_sc_hd__o22ai_1)
-   0.289    2.666 v _404_/Y (sky130_fd_sc_hd__nand4b_1)
-   0.226    2.892 v _411_/X (sky130_fd_sc_hd__o21a_1)
-   0.319    3.212 v _413_/X (sky130_fd_sc_hd__o32a_1)
-   0.105    3.317 ^ _414_/Y (sky130_fd_sc_hd__o22ai_1)
-   0.092    3.409 v _415_/Y (sky130_fd_sc_hd__mux2i_1)
-   0.080    3.489 ^ _416_/Y (sky130_fd_sc_hd__nor2_1)
-   0.003    3.492 ^ _463_/D (sky130_fd_sc_hd__dfxtp_1)
-            3.492   data arrival time
+   0.000    0.000 ^ _422_/CLK (sky130_fd_sc_hd__dfxtp_1)
+   0.324    0.324 v _422_/Q (sky130_fd_sc_hd__dfxtp_1)
+   0.221    0.545 ^ _221_/Y (sky130_fd_sc_hd__o21bai_1)
+   0.138    0.683 v _223_/Y (sky130_fd_sc_hd__nand3_1)
+   0.465    1.148 ^ _251_/Y (sky130_fd_sc_hd__o311ai_0)
+   0.289    1.438 ^ _253_/X (sky130_fd_sc_hd__maj3_1)
+   0.070    1.507 v _272_/Y (sky130_fd_sc_hd__nand2_1)
+   0.366    1.873 v _275_/X (sky130_fd_sc_hd__or3_1)
+   0.242    2.115 v _276_/X (sky130_fd_sc_hd__a22o_1)
+   0.310    2.425 ^ _295_/Y (sky130_fd_sc_hd__a211oi_1)
+   0.249    2.673 v _301_/Y (sky130_fd_sc_hd__o2111ai_1)
+   0.243    2.916 v _306_/Y (sky130_fd_sc_hd__nand2b_1)
+   0.159    3.075 ^ _307_/Y (sky130_fd_sc_hd__a31oi_1)
+   0.117    3.192 v _308_/Y (sky130_fd_sc_hd__o21ai_0)
+   0.385    3.577 ^ _391_/X (sky130_fd_sc_hd__xor2_1)
+   0.130    3.706 v _395_/Y (sky130_fd_sc_hd__mux2i_1)
+   0.470    4.177 v _396_/X (sky130_fd_sc_hd__mux4_2)
+   0.087    4.264 ^ _397_/Y (sky130_fd_sc_hd__nor2b_1)
+   0.001    4.264 ^ gfx (out)
+            4.264   data arrival time
 
  100.000  100.000   clock clk (rise edge)
    0.000  100.000   clock network delay (ideal)
    0.000  100.000   clock reconvergence pessimism
-          100.000 ^ _463_/CLK (sky130_fd_sc_hd__dfxtp_1)
-  -0.065   99.935   library setup time
-           99.935   data required time
+   0.000  100.000   output external delay
+          100.000   data required time
 -----------------------------------------------------------
-           99.935   data required time
-           -3.492   data arrival time
+          100.000   data required time
+           -4.264   data arrival time
 -----------------------------------------------------------
-           96.443   slack (MET)
+           95.736   slack (MET)
 
 
 == worst register-to-register path
@@ -59,5 +60,5 @@ max_delay/setup group clk
                                      Required   Actual
 Endpoint                                Delay    Delay    Slack
 ---------------------------------------------------------------
-_463_/D (sky130_fd_sc_hd__dfxtp_1)     99.935    3.492   96.443 (MET)
+_416_/D (sky130_fd_sc_hd__dfxtp_1)     99.879    3.432   96.447 (MET)
 
