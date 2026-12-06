@@ -6,6 +6,8 @@ is built to meet (not against any RTL).  Run: python3 tests/random/a2600/check_t
   L   spec 6.5 landing rule: RESPx / RESMx / RESBL in cycle c, first pixel on the next line = max(s + 5, 3) (players), max(s + 4, 2)
       (missile, ball) with s = 3c + 3 - 68, c = 0..72 (c = 73..75 wrap past the line end), plain lines (no HMOVE), NUSIZ 0
   L2  the same with HMOVE lines is out of scope here (eob + 3 = 11): checked for a strobe in the blank arm only
+  Z   spec 6.5 Size read latency (#341, #429): NUSIZx / CTRLPF D5-D4 written while M0 / the ball is lit: pixel s keeps the old width, s + 1 is the
+      first with the new one (shrink 8 -> 1 and widen 1 -> 8), s = 3c + 3 - 68
   M   RESMP lock: missile first pixel = player first pixel + 4 / 6 / 10 for NUSIZ 000 / 101 / 111 (MVT missile-reset-lock)
 """
 import os, sys
@@ -94,6 +96,35 @@ def check_ball_same_line(cs=range(25, 71)):
     return bad
 
 
+def size_write(kind, old, new, c, strobe=40):
+    """object (M0 or ball) strobed in line 1 at cycle `strobe`, width via NUSIZ0 / CTRLPF set to `old` before; in line 3 the size byte `new` is written
+    at cycle c.  -> set of lit pixels of line 3 (the object's own line, no HMOVE, no copies)"""
+    d = Drive(T.Tia(None))
+    if kind == 'm':
+        d.ops[(1, 0)] = (0x06, 0x0E); d.ops[(1, 2)] = (0x1D, 0x02); d.ops[(1, 4)] = (0x04, old); d.ops[(1, strobe)] = (0x12, 0)
+        if c is not None: d.ops[(3, c)] = (0x04, new)
+    else:
+        d.ops[(1, 0)] = (0x08, 0x0E); d.ops[(1, 2)] = (0x1F, 0x02); d.ops[(1, 4)] = (0x0A, old); d.ops[(1, strobe)] = (0x14, 0)
+        if c is not None: d.ops[(3, c)] = (0x0A, new)
+    d.run(5)
+    return {x for x, v in d.pix[3].items() if 0 <= x < 160 and v[0] != 0}
+
+
+def check_size_latency():
+    bad = []
+    for kind in 'mb':
+        for old, new, wo, wn in ((0x30, 0x00, 8, 1), (0x00, 0x30, 1, 8)):
+            base = sorted(size_write(kind, old, new, None))
+            if not base or len(base) != wo: bad.append((kind, 'base', base)); continue
+            p0 = base[0]
+            for c in range(36, 56):
+                s = 3 * c + 3 - 68
+                got = size_write(kind, old, new, c)
+                want = {x for x in range(p0, p0 + 8) if x < s + 1 and x - p0 < wo or x >= s + 1 and x - p0 < wn}
+                if got != want: bad.append((kind, hex(old), c, s, p0, sorted(got), sorted(want)))
+    return bad
+
+
 def resmp_lock(nusiz, c_player=34, delay=None):
     """player: GRP0 = $FF (colour via COLUP0 $0E), RESP0 at c_player; missile 0: ENAM0, RESMP0 = 1 from line 1, released in line 3 at cycle 40.
     Missile colour = COLUP0 too, so measure the missile alone with GRP0 = 0 in a second run.  -> (player first x, missile first x)"""
@@ -134,4 +165,6 @@ if __name__ == "__main__":
         print("landing rule: %d failures" % len(bad), bad[:10])
         bad2 = check_ball_same_line()
         print("RESBL same-line start: %d failures" % len(bad2), bad2[:10])
-        if bad or bad2: sys.exit(1)
+        bad3 = check_size_latency()
+        print("size read latency (6.5, #341): %d failures" % len(bad3), bad3[:6])
+        if bad or bad2 or bad3: sys.exit(1)

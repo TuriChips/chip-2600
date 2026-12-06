@@ -61,7 +61,7 @@ class Tia:
         self.ht = H.TiaHtime()
         self.hm = HM.TiaHmove()
         self.r = {n: 0 for n, _ in FIELDS.values()}
-        self.gl = [(0, 0, 0, 0), (0, 0, 0, 0)]; self.el = (0, 0, 0, 0, 0); self.rpl = (0, 0)
+        self.gl = [(0, 0, 0, 0), (0, 0, 0, 0)]; self.el = (0, 0, 0, 0, 0, 0, 0, 0); self.rpl = (0, 0)
         self.r.update(vblank=0, grp0_old=0, grp1_old=0, enabl_old=0)      # vblank packed {D7, D6, D1}
         self.oc = [K.ObjClock() for _ in OBJS]
         self.pend = [[] for _ in OBJS]
@@ -75,7 +75,7 @@ class Tia:
         self.pf_s1 = 0; self.right = 0
         self.al = self.dl = 0; self.sel_l = 0; self.rw_l = 1
         self.wr_prev = 0; self.phi2 = 1
-        self.el = (0, 0, 0, 0, 0); self.rpl = (0, 0)
+        self.el = (0, 0, 0, 0, 0, 0, 0, 0); self.rpl = (0, 0)
         self.gl = [(0, 0, 0, 0), (0, 0, 0, 0)]      # GRPx new/old as the scan sees them: the registers one colour clock ago (midline-grp)
         self.lockres = [0, 0]           # per missile: the reset was asserted in the lock's 1st clock n (RESMPx = 1 in n)
         self.lock = [0, 0]              # per missile: the lock's reset event of the previous clock (it spans two clocks like a strobe)
@@ -171,7 +171,7 @@ class Tia:
         gprev = self.gl                 # the player scan reads GRP as it was one colour clock ago (midline-grp, hardware)
         self.gl = [(r['grp%d' % k], r['grp%d_old' % k], r['vdelp%d' % k], r['refp%d' % k]) for k in (0, 1)]
         eprev = self.el                 # spec 6.5 Enable read latency (#345): EN as it was one colour clock ago
-        self.el = (r['enam0'], r['enam1'], r['enabl'], r['enabl_old'], r['vdelbl']); rp = self.rpl; self.rpl = (r['resmp0'], r['resmp1'])
+        self.el = (r['enam0'], r['enam1'], r['enabl'], r['enabl_old'], r['vdelbl'], r['nusiz0'], r['nusiz1'], r['ctrlpf']); rp = self.rpl; self.rpl = (r['resmp0'], r['resmp1'])
         hb = ov['hblank']
         # playfield index
         if h1e:
@@ -283,7 +283,7 @@ class Tia:
                             newlock[i] = 1
                         self.lastidx[i] = sc.idx
             else:
-                size = (r['nusiz%d' % (i - 2)] >> 4) & 3 if i < 4 else (r['ctrlpf'] >> 4) & 3
+                size = (eprev[5 + i - 2] >> 4) & 3 if i < 4 else (eprev[7] >> 4) & 3      # spec 6.5 Size read latency (#341): size lines one colour clock ago
                 en = (eprev[i - 2] and not rp[i - 2]) if i < 4 else (eprev[3] if eprev[4] else eprev[2])
                 bit = 0; passed = 0
                 for j in range(max(adv, 1)):
