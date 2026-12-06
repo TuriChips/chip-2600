@@ -24,6 +24,7 @@
 //   T6P  one pulse on a player (GRP0 = 0xB5 and 0x81), 1x: taken at the start decode and at bit 3 (state at x_e lost, state at x_e + 1 drawn twice), refused elsewhere (plain ticks)
 //   T6R  RESM0 on an advance: the reset wins, the missile lands at s + 4 whatever pulse falls in the window
 //   T5E  enable read latency (6.5, #345, #349): ENAMx/ENABL/VDELBL/GRP1 copy, visible, collision, HBLANK-held, seed 185 (`+t5e_only` runs just this, 40 s)
+//   T5G  RESMPx output gate latency (6.5, #340, #440): M0 and M1, lock and release, visible, collision, HBLANK-held lock (`+t5g_only` runs just this, 10 s)
 //   T5R  RES over a start in flight (6.5, #266): HBLANK RES with none in flight (no main copy on its line), over the blank-arm start (3 / 2), player due at s + 1 unchanged
 `timescale 1ns/1ps
 module tb_top;
@@ -353,9 +354,106 @@ module tb_top;
     end
   endtask
 
+
+  // ------------------------------------------------------------------ T5G: RESMPx output gate latency (spec 6.5 "RESMPx output gate", chip-2600#340, #440)
+  // The missile's output in colour clock n is ENAMx(n-1) & ~RESMPx(n-1): a RESMP0 write in cycle c (new from clock 3c + 3, pixel s = 3c - 65) gates the
+  // missile from pixel s + 1 (lock 0 -> 1: lit -> dark; release 1 -> 0: dark -> lit), pixel s still sees the old RESMP0.  The lock reset is the other path
+  // (no delay), so the scenes keep the write out of the lock window n, n + 1 of P0's main copy: P0 is far from M0 for the lock (kind 0), and the release
+  // (kind 1) is written at s >= n + 2 = xP + 4 (RESMP0 = 1 in both n and n + 1, so on this line M0 draws from L = n + 4 = xP + 6, spec 6.5 "RESMP is a level
+  // gate"), xP = P0's first pixel measured in a baseline scene (GRP0 = $FF, M0 dark under RESMP0 = 1).  Other positions are measured the same way.
+  //  kinds 0, 1: M0; kinds 2, 3: M1 (RESM1, NUSIZ1, COLUP1, RESMP1, CXM1FB).  Even kind: lock 0 -> 1 (M from RESMx at c = rc); odd kind: release 1 -> 0 (RESMP0 = 1 held from line 1, released in HBLANK of line 3 in the baseline)
+  //  (1) visible, width 8, s = x0-3 .. x0+10 (kind 1: s >= x0), 3 sub-cycle phases;  (2) collision D7 of CXM0FB, width 1 against full PF
+  //  (3) HBLANK, lock only (kinds 0, 2): M held lit through HBLANK (RESM0 at line 1 c72/c73, ring parked), writes at c20..25 of line 3.  Not done for the release:
+  //      the ring of a locked missile is not parked across the line end, so the case has no clean expectation in the spec
+  task setup_g(input integer kind, input integer wid, input integer pf, input integer rcyc, input integer tcyc);
+    reg m1; reg dr;   // m1: missile 1 (kinds 2, 3); dr: release (kinds 1, 3)
+    begin
+      m1 = (kind >= 2); dr = (kind % 2 == 1);
+      clear_ops; mode = 0; junk_en = 0; setup_common;
+      if (!m1) begin W(7, A_NUSIZ0, wid == 8 ? 8'h30 : 8'h00); W(8, A_ENAM0, 8'h02); end
+      else begin W(4, A_COLUP1, 8'h0E); W(8, A_NUSIZ1, wid == 8 ? 8'h30 : 8'h00); W(11, A_ENAM1, 8'h02); end
+      if (!dr) begin W(76 + 25, m1 ? A_RESP1 : A_RESP0, 8'h00); W(rcyc, m1 ? A_RESM1 : A_RESM0, 8'h00); end
+      else begin W(9, m1 ? 6'h29 : 6'h28, 8'h02); W(rcyc, m1 ? A_RESP1 : A_RESP0, 8'h00); if (tcyc < 0) W(10, m1 ? A_GRP1 : A_GRP0, 8'hFF); end
+      if (pf != 0) begin W(13, 6'h0D, 8'hF0); W(14, 6'h0E, 8'hFF); W(15, 6'h0F, 8'hFF); end
+      if (tcyc >= 0) W(tcyc, m1 ? 6'h29 : 6'h28, dr ? 8'h00 : 8'h02);
+    end
+  endtask
+
+  task t5g_run;
+    begin
+      integer kind, rc, cw, s, x0, xs, wn, p, lo, hi;
+      reg want, enb, gm, fl;
+      integer covg [0:3];
+      nsc = 0; for (kind = 0; kind < 4; kind = kind + 1) covg[kind] = 0;
+      for (kind = 0; kind < 4; kind = kind + 1)
+        for (rc = 40; rc < 43; rc = rc + 1) begin
+          setup_g(kind, 8, 0, rc - ((kind % 2 == 1) ? 2 : 0), -1); run_scene(4 * 456);
+          x0 = -1; for (x = 159; x >= 0; x = x - 1) if (lit(3, x)) x0 = x;
+          if (kind % 2 == 1 && x0 >= 0) x0 = x0 + 6;     // lock line, RESMP0 = 1 in n and n + 1 (n = xP + 2): L = n + 4 (spec 6.5), M0 draws from xP + 6
+          ck(x0 >= 0, "T5G baseline: M0 (kind 1: P0) not found on line 3");
+          if (x0 >= 0) for (cw = 0; cw < 76; cw = cw + 1) begin
+            s = 3 * cw - 65;
+            if (s >= x0 - 3 + kind % 2 && s <= x0 + 10) begin
+              setup_g(kind, 8, 0, rc - ((kind % 2 == 1) ? 2 : 0), 228 + cw); run_scene(4 * 456);
+              clear_sets; fl = (kind % 2 == 0);
+              for (p = x0; p < x0 + 8; p = p + 1) st[p + 8] = fl ? (p <= s) : (p >= s + 1);
+              check_row(3, -1, "T5G visible", kind * 100 + rc, cw);
+              if (s >= x0 && s <= x0 + 7) covg[kind] = covg[kind] + 1;
+              nsc = nsc + 1;
+            end
+          end
+        end
+      ck(covg[0] >= 3 && covg[1] >= 3 && covg[2] >= 3 && covg[3] >= 3, "T5G: write inside the lit span reached too few times");
+      $display("T5G (1) visible pixel scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+
+      nsc = 0;
+      for (kind = 0; kind < 4; kind = kind + 1)
+        for (rc = 40; rc < 43; rc = rc + 1) begin
+          setup_g(kind, 1, 0, rc - ((kind % 2 == 1) ? 2 : 0), -1); run_scene(4 * 456);
+          x0 = -1; for (x = 159; x >= 0; x = x - 1) if (lit(3, x)) x0 = x;
+          if (kind % 2 == 1 && x0 >= 0) x0 = x0 + 6;
+          ck(x0 >= 0, "T5G baseline (width 1): M0 (kind 1: P0) not found on line 3");
+          if (x0 >= 0) for (cw = 0; cw < 76; cw = cw + 1) begin
+            s = 3 * cw - 65;
+            if (s >= x0 - 3 + kind % 2 && s <= x0 + 3) begin
+              setup_g(kind, 1, 1, rc - ((kind % 2 == 1) ? 2 : 0), 228 + cw);
+              W(228 + 2, A_CXCLR, 8'h00); R(304 + 10, (kind >= 2) ? 6'h05 : 6'h04);
+              run_scene(5 * 456);
+              want = (kind % 2 == 0) ? (x0 <= s) : (x0 >= s + 1);
+              ck(r_dout[6 * (304 + 10) + 5 + OFF][1] === want, "T5G collision D7 differs from the one-colour-clock-late rule");
+              nsc = nsc + 1;
+            end
+          end
+        end
+      $display("T5G (2) collision scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+
+      nsc = 0;
+      for (kind = 0; kind < 4; kind = kind + 2)
+        for (rc = 72; rc < 74; rc = rc + 1) begin
+          setup_g(kind, 8, 0, 76 + rc, -1); run_scene(4 * 456);
+          xs = 160; for (x = 159; x >= 100; x = x - 1) if (lit(3, x)) xs = x;
+          wn = 0; for (x = 0; x < 40; x = x + 1) if (lit(3, x) && wn == x) wn = wn + 1;
+          ck(xs < 160 && wn >= 1, "T5G baseline HBLANK: M0 not parked lit at the line end");
+          for (cw = 20; cw <= 25; cw = cw + 1) begin
+            setup_g(kind, 8, 0, 76 + rc, 228 + cw); run_scene(4 * 456);
+            clear_sets; fl = (kind % 2 == 0);
+            for (p = 0; p < 160; p = p + 1) begin
+              gm = (p >= xs) || (p < wn);
+              enb = (68 + p - 1 >= 3 * cw + 3) ? !fl : fl;
+              st[p + 8] = gm && enb;
+            end
+            check_row(3, -1, "T5G HBLANK", kind * 100 + rc, cw);
+            nsc = nsc + 1;
+          end
+        end
+      $display("T5G (3) HBLANK-held scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+    end
+  endtask
+
   initial begin
     $dumpfile("build/tb_top.vcd");
     calibrate;
+    if ($test$plusargs("t5g_only")) begin t5g_run; $display("checks: %0d  failures: %0d", nchk, fails); if (fails == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", fails, nchk); $finish; end
     if ($test$plusargs("t5e_only")) begin t5e_run; $display("checks: %0d  failures: %0d", nchk, fails); if (fails == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", fails, nchk); $finish; end
 
     // ------------------------------------------------------------------ CS: all 16 cs values
@@ -827,6 +925,7 @@ module tb_top;
     end
 
     t5e_run;
+    t5g_run;
     $display("checks: %0d  failures: %0d", nchk, fails);
     if (fails == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", fails, nchk);
     $finish;
