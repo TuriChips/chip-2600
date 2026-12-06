@@ -6,20 +6,15 @@ PASS (657 checks)
 cx: PASS (657 checks)
 PASS (5778 checks)
 pf: PASS (5778 checks)
-PASS (8824 checks)
-pgfx: PASS (8824 checks)
+PASS (21139 checks)
+pgfx: PASS (21139 checks)
 PASS (426 checks)
 mbgfx: PASS (426 checks)
 INFO 2073 checks
 PASS: 2073 checks
 prio: PASS: 2073 checks
-FAIL H after rst: 5 HBLANK pulses, q=0: q=000001 sm=0 sc=0 expected q=000000 sm=0 sc=0
-FAIL H after rst: first visible update, no advance: q=000001 sm=0 sc=0 expected q=000000 sm=0 sc=0
-FAIL H after rst: 3 more visible, still 0: q=000011 sm=0 sc=0 expected q=000000 sm=0 sc=0
-FAIL H after rst: 4th visible after release = count 1: q=000011 sm=0 sc=0 expected q=000001 sm=0 sc=0
-FAIL G RES in HBLANK: pulses ignored while held: q=000001 sm=0 sc=0 expected q=000000 sm=0 sc=0
-FAIL: 5 of 1472 checks
-objpos: FAIL: 5 of 1472 checks
+PASS tb_objpos (1486 checks)
+objpos: PASS tb_objpos (1486 checks)
 PASS 6553 checks
 hmove: PASS 6553 checks
 REPORT [check 5] first SHB rise 453 ticks (= CLK 226) after the first reset tick (reset held 2 ticks)
@@ -34,47 +29,3 @@ REPORT [check 4.2] RSYNC c=75: SHB rises (ticks from the old origin, expect 456 
 REPORT [check 4.2] RSYNC c=75: Phi0 half-periods not of 3 ticks in ticks 380..1000 from the old origin: 1
 PASS 9679710 checks
 htime: PASS 9679710 checks
-== A: 16 AUDC x AUDF 0/1/31 from rst
-   hash A code 0 F 0: e02dab1d
-   hash A code 0 F 1: dc020599
-   hash A code 0 F 31: 7f7abc51
-   hash A code 1 F 0: 5e40ebbd
-   hash A code 2 F 0: 00b7970d
-   hash A code 3 F 0: 8523cee9
-   hash A code 4 F 0: 9baeabf1
-   hash A code 5 F 0: 9baeabf1
-   hash A code 6 F 0: 9c103501
-   hash A code 7 F 0: dd5222bd
-   hash A code 8 F 0: 0e987aa1
-   hash A code 9 F 0: b6f963a5
-   hash A code 10 F 0: c900d00d
-   hash A code 11 F 0: 351ef90d
-   hash A code 12 F 0: ecc3725d
-   hash A code 13 F 0: ecc3725d
-   hash A code 14 F 0: 7a43511d
-   hash A code 15 F 0: d5ba1429
-== B: AUDF changed under a running divider
-== C: writes around and inside the pulses (c = 11 skipped, [check])
-== D: AUDV at once
-== E: RSYNC in write cycles 0..75 (c = 23, 47 skipped, [check])
-   c = 23: SKIPPED ([check] in 6.10)
-   c = 47: SKIPPED ([check] in 6.10)
-== F: rst mid-run
-12016 scenario runs
-PASS
-audio: PASS
-calibration: blk first falls 131 ticks after rst, origin -5 ticks after rst, scenes start 907 ticks after rst
-CS done: fails=0 checks=49
-C2/C4 done: fails=0 checks=314
-C3 done: fails=0 checks=374
-DOE done: fails=0 checks=378
-C6 done: fails=0 checks=382
-PER done: fails=0 checks=441
-T6M single-pulse scenes: 76  fails=0 checks=593
-T6M 15-pulse scenes: 156  fails=0 checks=905
-T6P scenes: 242  fails=0 checks=1353
-T6R scenes: 30  fails=0 checks=1413
-checks: 1413  failures: 0
-PASS
-top: PASS
-tia: FAILURES

@@ -98,6 +98,10 @@ module tia_objpos #(
     wire real_rs = res & ~res_d;   // a real strobe (the blank arm is only for these)
     wire lk = resmp & lock_in;     // RESMP lock at bit 2's entry: reset as if taken 2 advances earlier (ring phase 2)
     wire rs = real_rs | lk;
+    // A lock whose last visible clock is the line's last (pixel 159) or whose 2nd clock is HBLANK: HBLANK holds no advance, so the in-flight start is re-phased to
+    // L = the 3rd advance after the lock, counted on the next line (pixel 2; spec 6.5 "A start in flight across the lock", #393, #396). Same shadow as a RES.
+    reg        lkc;         // the last update was such a lock capture (take it once per lock)
+    wire       lkx = ((lk & ~motck) | (lose & lkd & resmp & ~motck)) & ~lkc;   // lock in 159 (1st clock) or its 2nd clock in HBLANK after a lock at 158
 
     // advance count of this update
     // Reset wins: an advance in any colour clock that overlaps the strobe window (s, and the first tick of s + 1) is lost.
@@ -191,7 +195,7 @@ module tia_objpos #(
     wire [LAND-1:0] bit_old = {{(LAND-1){1'b0}}, 1'b1} << (LAND - {29'd0, rem});
     wire [LAND-1:0] nr_m = dm_k | (old_m ? bit_old : {LAND{1'b0}});
     wire [LAND-1:0] nr_c = dc_k | (old_c ? bit_old : {LAND{1'b0}});
-    wire sh_new = real_rs;
+    wire sh_new = real_rs | lkx;
     wire [LAND-1:0] s0m = sh_new ? nr_m : sm;
     wire [LAND-1:0] s0c = sh_new ? nr_c : sc;
     wire            a0m = sh_new ? 1'b0 : am;
@@ -246,11 +250,12 @@ module tia_objpos #(
         else if (cc) begin res_d <= res; mcur <= motck; gap <= ~|nadv; nza <= nz_s; end   // edge seen at cc ticks only: the level rises on a non-cc tick
         if (rst) begin
             frz <= 1'b0;
-            qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; rsk <= 1'b0; hold <= 1'b1; lose <= 1'b0; off <= 1'b0; lkd <= 1'b0;   // rst leaves the object as a RES in HBLANK (spec 5)
+            qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; rsk <= 1'b0; hold <= 1'b1; lose <= 1'b0; off <= 1'b0; lkd <= 1'b0; lkc <= 1'b0;   // rst leaves the object as a RES in HBLANK (spec 5)
             act <= 1'b0; sm <= {LAND{1'b0}}; sc <= {LAND{1'b0}}; am <= 1'b0; ac <= 1'b0; kk <= 3'd0; eo <= 2'd1; dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}}; lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}};
             jcA <= {LAND{1'b0}}; jcB <= {LAND{1'b0}}; tA <= 3'd0; tB <= 3'd0;
         end else if (cc) begin
             rsk <= motck & (radv == 2'd2) & ~hold;
+            lkc <= lkx;
             act <= act2; sm <= sm2; sc <= sc2; am <= am2; ac <= ac2; kk <= kk2; eo <= (e0 == 2'd3) ? 2'd3 : e0 + 2'd1;
             if (rs) begin
                 qr <= 6'd0; ph <= real_rs ? 2'd0 : 2'd2; sk <= 1'b0;
@@ -260,14 +265,15 @@ module tia_objpos #(
                 lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}}; jcA <= {LAND{1'b0}}; jcB <= {LAND{1'b0}}; tA <= 3'd0; tB <= 3'd0;
                 // A real strobe issues no start of its own for players and missiles, in HBLANK too (spec 6.5, #266): the pipelines are emptied. What was in flight
                 // (dm_k / dc_k) is carried by the shadow above (act, sm, sc), which re-phases it to L or drops it. The lock reset keeps its pipelines.
-                dm <= real_rs ? {LAND{1'b0}} : dm_k;
-                dc <= real_rs ? {LAND{1'b0}} : dc_k;
+                dm <= (real_rs | lkx) ? {LAND{1'b0}} : dm_k;
+                dc <= (real_rs | lkx) ? {LAND{1'b0}} : dc_k;
                 // RESBL's own start stays: first pixel at s + 4; in HBLANK the first visible advance now reaches dm, so start one deeper (blank arm, pixel 2).
                 if (BALL & real_rs) dm <= mcur ? INJ : (INJ >> 1);
             end else begin
                 qr <= q2; ph <= p2; dm <= m2; dc <= c2; lm <= jm; lc <= jc; jcA <= jA; jcB <= jB; tA <= kA; tB <= kB;
                 if (hold & motck) begin hold <= 1'b0; frz <= 1'b1; end
                 lose <= 1'b0; lkd <= 1'b0;
+                if (lkx) begin dm <= {LAND{1'b0}}; dc <= {LAND{1'b0}}; end   // the 2nd lock clock: the shadow now carries the starts
                 // A lock whose first update was the last visible clock but one: the lost advance of its 2nd clock (the ref's s+1 reset) falls in HBLANK, where the
                 // ref has no advance to lose, so the ring is one advance further behind than the ph = 2 it was reset to (#233 review, lock at pixel 158).
                 if (lose & lkd & ~motck) ph <= 2'd1;
