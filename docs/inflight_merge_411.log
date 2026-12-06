@@ -1,0 +1,140 @@
+# chip-2600#411 (from #410): run_inflight_res part M, 28 differences. Which side is right, and why.
+# Igris, 2026-12-06. Base = main 028e1ac (ref/ identical on beru/chip-2600-410 9f60915). Scripts in this log were run from a scratch copy, not committed.
+
+## 1. Cause (traced in ref/tia.py, per colour clock; pixel = drawn column)
+Part M's late HMOVE at (4,21) puts visible merged pairs on pixels 6, 10, 14, ..., 26, 30 (every 4th clock, 2 advances, then 0 in the next clock).
+ - Strobe case: RESM0 at (4,31): window s = 25, s+1 = 26 holds a pair.
+ - Lock case: P0 draws from pixel 3 (1x), n = 5; RESMP0 = 0 at (4,25) opens at r = 7 >= n+2, so a lock in n = 5 and n+1 = 6; pixel 6 holds a pair.
+In both, the pair sits in the window's LAST clock. Spec 6.5 "RES vs an advance" (#312): its 2nd advance belongs to the next clock and the counter takes it.
+ref/tia_objclk.py does this (a = 1, res_adv = 1), but ref/tia.py feeds the in-flight L count with nadv = oc.res_adv = 1, so that one advance is classed
+as the window's (off + k <= 1) and the pair's 2nd advance is never counted. The model's L is then the 4th clock after the window, the first advance of the
+next pair (pixel 30 / 10), where the start's k steps to 1 at once. The spec's L is the single advance of pixel 29 / 9 (s+4; counted: 26b, 27/28, 29).
+The RTL draws there. Beru's reading in #410 ("L is the first advance of a merged pair, pixel 29 / 9") is off by one clock: 29 and 9 are not pair clocks.
+
+## 2. Experiment patch (ref/, scratch only; the real fix is Beru's)
+--- base/ref/tia_objclk.py	2026-12-06 10:52:03.000000000 +0000
++++ exp/ref/tia_objclk.py	2026-12-06 11:06:23.854024468 +0000
+@@ -52,6 +52,7 @@
+         """-> (adv, ring, q, start_main, start_copy, adv_total): state after this colour clock."""
+         a = self.advances(hblank, ec)
+         self.events = []
++        self.split312 = 0
+         self.res_adv = a        # what a strobe's clock took away from the counter (the scan keeps this one, spec 6.5 'RES vs what is already in flight')
+         pres = getattr(self, '_pres', 0); self._pres = int(bool(res and not rst))
+         if rst or res:
+@@ -63,6 +64,7 @@
+             # spec 6.5 'RES vs an advance' (#312): a pair merged in s+1 -- its 2nd advance belongs to s+2, the counter takes it
+             a = 1
+             self.res_adv = 1
++            self.split312 = 1
+         q = m = c = None
+         for _ in range(a):
+             _, pm, pc = self.pos.outputs(nusiz)
+--- base/ref/tia.py	2026-12-06 10:52:03.000000000 +0000
++++ exp/ref/tia.py	2026-12-06 11:07:14.295699134 +0000
+@@ -48,6 +48,9 @@
+ RESN = ('resp0', 'resp1', 'resm0', 'resm1', 'resbl')
+ 
+ 
++HITS411 = []
++
++
+ class Tia:
+     # start delay in the object's own advances after the counter leaves a decode state; set by calibrate() (see check_landing)
+     START_DELAY = {'p': 6, 'm': 5, 'b': 5, 'bres': 3}
+@@ -221,6 +224,7 @@
+             kind = 'p' if i < 2 else 'm' if i < 4 else 'b'
+             inres = bool(res[i])
+             nadv = oc.res_adv if (inres and self.infl[i]) else len(ev)
++            if inres and self.infl[i] and oc.split312: HITS411.append((i, self.infl[i]['recs'] != [])); nadv = 2; ev = [(0, 0)] + list(ev)   # EXPERIMENT #411: the pair's 1st advance (window) + 2nd (counted)
+             nadv_i = nadv if inres else nadv - npre     # the lock's 2 preadvance events are a counter phase shift, not clocks: they are not advances of the L count (#387)
+             trk = []
+             st = self.infl[i]
+(HITS411 is instrumentation only.)
+
+## 3. Model vs RTL, part M (heavy python3 -I tests/random/a2600/run_inflight_res.py --part m, RTL of main 028e1ac)
+patched model: part M: 492 cases, 0 line differences
+base model:    part M: 492 cases, 28 line differences   (logs/inflight_res_m.log on PR #412)
+Single cases, patched model: strobe HMM0=$70 RESM0 (4,31) HMOVE (4,21) -> [29]; lock release (4,25) HMOVE (4,21): NUSIZ0=$00 -> [9], $10 -> [9, 10],
+$30 -> [9..16]. Each equals the RTL in logs/inflight_res_m.log.
+
+## 4. Hardware: collision/merge-delivery-replant (self-test, model only; ROM from sw/fetch_mvt.sh)
+Leg 7 is this case (pair at clock 70 = s+1; L = 70b, 72, 73, 74a). Model verdict at each ref/ commit since the #266 ruling:
+bffdff2 FAIL code=$03 obs=$79 exp=$4D  Beru: ref tia_mbgfx: missile width-2 term lit on the step a double advance passe
+7f23d5e FAIL code=$03 obs=$79 exp=$4D  Beru: ref model reads GRP0/GRP1 one colour clock late in the player scan; midlin
+18128d3 PASS code=$00 obs=$00 exp=$00  Beru: ref tia.py RES over a start in flight per spec 6.5 (L in owned advances, P
+7f25bfb PASS code=$00 obs=$00 exp=$00  Beru: ref tia.py RES in flight: an advance belonging to s+1 is the window's for 
+da91eac PASS code=$00 obs=$00 exp=$00  Merge pull request #290 from TuriChips/beru/chip-2600-278
+88faeb9 PASS code=$00 obs=$00 exp=$00  Beru: ref tia.py delays VDELPx/REFPx with GRPx (spec 6.5 read latency); check_gr
+d13e78d PASS code=$00 obs=$00 exp=$00  Beru: ref tia.py: PF cell takes its bit at the HPHI1 2 CLK before it, VBLANK D1 
+04979e2 FAIL code=$03 obs=$09 exp=$4D  Beru: ref keeps the s+2 advance of a pair merged in s+1 (#328, spec 6.5 RES vs a
+6ac6662 FAIL code=$03 obs=$09 exp=$4D  Beru: ref/tia.py reads missile/ball EN one colour clock late (spec 6.5 Enable re
+468c7fe FAIL code=$03 obs=$09 exp=$4D  Beru: #354 ref/tia.py RESMP release in the lock's 2nd clock keeps n+1's advance 
+8dc882b FAIL code=$03 obs=$09 exp=$4D  Beru: ref/tia.py RESMP lock goes through the #266 in-flight re-phase; run_inflig
+9aca412 FAIL code=$03 obs=$09 exp=$4D  Beru: land RESMP output-gate patch + in-flight L count fix for a release in the 
+main 028e1ac (base):  FAIL code=$03 obs=$09 exp=$4D
+patched model:        PASS code=$00 obs=$00 exp=$00
+(The 7f23d5e/bffdff2 $79 rows predate the #266 model fix 18128d3. 04979e2 = #328, the #312 counter rule: from there the model fails with $09.)
+RTL: PASS (logs/mvt-rtl.log, main 8534432).
+
+## 5. All 54 MVT self-tests, model only (base main 028e1ac vs patched)
+base 53/54 PASS, patched 54/54 PASS. diff base patched (only differing line):
+8c8
+< collision/merge-delivery-replant FAIL code=$03 obs=$09 exp=$4D
+---
+> collision/merge-delivery-replant PASS code=$00 obs=$00 exp=$00
+Full patched list:
+collision/all-pairs PASS code=$00 obs=$00 exp=$00
+collision/blank-gating PASS code=$00 obs=$FF exp=$FF
+collision/blanked-reset PASS code=$00 obs=$02 exp=$02
+collision/copy-adjacency PASS code=$00 obs=$00 exp=$00
+collision/hmove-edge PASS code=$00 obs=$07 exp=$07
+collision/latches PASS code=$00 obs=$00 exp=$00
+collision/latency-swallow PASS code=$00 obs=$00 exp=$00
+collision/merge-delivery-replant PASS code=$00 obs=$00 exp=$00
+collision/merge-delivery-stretch PASS code=$00 obs=$00 exp=$00
+collision/merge-delivery-train PASS code=$00 obs=$00 exp=$00
+collision/merge-delivery PASS code=$00 obs=$00 exp=$00
+collision/onset-sweep PASS code=$00 obs=$0F exp=$0F
+collision/per-pixel PASS code=$00 obs=$80 exp=$80
+collision/resbl-kill PASS code=$00 obs=$FE exp=$FE
+collision/reset-phase PASS code=$00 obs=$00 exp=$00
+collision/stuck-drift PASS code=$00 obs=$00 exp=$00
+cpu/floating-bus PASS code=$00 obs=$3E exp=$3E
+cpu/open-bus PASS code=$00 obs=$09 exp=$09
+cpu/partial-drive PASS code=$00 obs=$60 exp=$60
+cpu/rmw-strobe PASS code=$00 obs=$04 exp=$04
+cpu/rmw-wsync PASS code=$00 obs=$00 exp=$00
+cpu/stack-aliases-ram PASS code=$00 obs=$C3 exp=$C3
+cpu/stack-aliases-tia PASS code=$00 obs=$80 exp=$80
+harness/sanity PASS code=$00 obs=$00 exp=$00
+riot/io-mirrors PASS code=$00 obs=$00 exp=$00
+riot/io-output PASS code=$00 obs=$AA exp=$AA
+riot/io-ports PASS code=$00 obs=$00 exp=$00
+riot/pa7-edge PASS code=$00 obs=$80 exp=$80
+riot/pa7-polarity PASS code=$00 obs=$10 exp=$00
+riot/ram-mirrors PASS code=$00 obs=$CC exp=$CC
+riot/ram PASS code=$00 obs=$00 exp=$00
+riot/timer-divisors PASS code=$00 obs=$00 exp=$00
+riot/timer-underflow-read PASS code=$00 obs=$80 exp=$80
+riot/timer-vblank-spin PASS code=$00 obs=$30 exp=$30
+riot/timer PASS code=$00 obs=$4C exp=$4C
+tia-render/missile-copies PASS code=$00 obs=$40 exp=$40
+tia-render/missile-reset-lock PASS code=$00 obs=$0A exp=$0A
+tia-render/missiles-ball PASS code=$00 obs=$80 exp=$80
+tia-render/nusiz PASS code=$00 obs=$7E exp=$7E
+tia-render/player-reflect PASS code=$00 obs=$01 exp=$01
+tia-render/players PASS code=$00 obs=$0A exp=$0A
+tia-render/playfield-reflect PASS code=$00 obs=$80 exp=$80
+tia-render/playfield PASS code=$00 obs=$47 exp=$47
+tia-render/positioning PASS code=$00 obs=$07 exp=$07
+tia-render/vertical-delay PASS code=$00 obs=$0E exp=$0E
+tia-timing/hmove-apply PASS code=$00 obs=$40 exp=$40
+tia-timing/hmove-line-aligned PASS code=$00 obs=$40 exp=$40
+tia-timing/hmove-reset-merge PASS code=$00 obs=$F0 exp=$F0
+tia-timing/hmove-walk PASS code=$00 obs=$00 exp=$00
+tia-timing/reset-same-line PASS code=$00 obs=$80 exp=$80
+tia-timing/resp-restrobe PASS code=$00 obs=$00 exp=$00
+tia-timing/rsync PASS code=$00 obs=$80 exp=$80
+tia-timing/wsync-line-end PASS code=$00 obs=$4C exp=$4C
+tia-timing/wsync PASS code=$00 obs=$4C exp=$4C
