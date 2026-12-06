@@ -242,7 +242,7 @@ module tia_objpos #(
                 shB_m = omb; shB_c = ocb;
             end else begin
                 am2 = am1 | omb; ac2 = ac1 | ocb;
-                if (pos >= 3'd2) begin
+                if (pos >= 3'd2 && e0 != 2'd1) begin   // ref: a window clock delivers res_adv advances only, the pair's 2nd is not counted (#219)
                     kk2 = kk1 + 3'd1;
                     if (kk1 + 3'd1 == LC) begin shB_m = am2; shB_c = ac2; act2 = 1'b0; end
                 end
