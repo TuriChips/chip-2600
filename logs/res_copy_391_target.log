@@ -1,0 +1,9 @@
+copy p0 NUSIZ=1 HM=60: ok
+copy p0 NUSIZ=1 HM=70: ok
+copy p0 NUSIZ=3 HM=60: ok
+copy p0 NUSIZ=3 HM=70: ok
+nz p0 NUSIZ=1 HM=60: ok
+nz p0 NUSIZ=1 HM=70: ok
+nz p0 NUSIZ=3 HM=60: ok
+nz p0 NUSIZ=3 HM=70: ok
+1064 cases, TOTAL PASS, 0 diffs
