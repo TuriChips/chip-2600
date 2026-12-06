@@ -1,0 +1,70 @@
+== missile0_resmp_live
+      1 FAIL: 18 of 132 checks
+      1 FAIL: T5G HBLANK line 3 (a=72 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G HBLANK line 3 (a=73 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G HBLANK line 3 (a=73 b=23) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=140 b=42) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=140 b=43) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=140 b=44) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=141 b=43) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=141 b=44) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=141 b=45) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=142 b=44) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=142 b=45) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+missile0_resmp_live: killed
+== missile1_resmp_live
+      1 FAIL: 18 of 132 checks
+      1 FAIL: T5G HBLANK line 3 (a=272 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G HBLANK line 3 (a=273 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G HBLANK line 3 (a=273 b=23) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=240 b=42) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=240 b=43) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=241 b=43) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=241 b=44) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=242 b=44) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=242 b=45) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=340 b=42) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=340 b=43) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+missile1_resmp_live: killed
+== missile0_resmp_late
+      1 FAIL: 21 of 132 checks
+      1 FAIL: T5G HBLANK line 3 (a=72 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G HBLANK line 3 (a=73 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G HBLANK line 3 (a=73 b=23) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      3 FAIL: T5G collision D7 differs from the one-colour-clock-late rule
+      1 FAIL: T5G visible line 3 (a=140 b=42) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=140 b=43) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=141 b=43) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=141 b=44) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=142 b=44) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=142 b=45) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=40 b=41) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+missile0_resmp_late: killed
+== missile1_resmp_late
+      1 FAIL: 21 of 132 checks
+      1 FAIL: T5G HBLANK line 3 (a=272 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G HBLANK line 3 (a=273 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G HBLANK line 3 (a=273 b=23) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      3 FAIL: T5G collision D7 differs from the one-colour-clock-late rule
+      1 FAIL: T5G visible line 3 (a=240 b=41) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=240 b=42) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=240 b=43) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=241 b=42) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=241 b=43) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=241 b=44) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=242 b=43) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+missile1_resmp_late: killed
+== missile0_resmp_ignored
+      1 FAIL: 34 of 132 checks
+      1 FAIL: T5G HBLANK line 3 (a=72 b=20) 3 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G HBLANK line 3 (a=72 b=21) 3 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G HBLANK line 3 (a=72 b=22) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G HBLANK line 3 (a=73 b=20) 6 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G HBLANK line 3 (a=73 b=21) 6 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G HBLANK line 3 (a=73 b=22) 4 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G HBLANK line 3 (a=73 b=23) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      6 FAIL: T5G collision D7 differs from the one-colour-clock-late rule
+      1 FAIL: T5G visible line 3 (a=140 b=42) 2 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=140 b=43) 5 pixel(s) differ, 0 C6 mismatch(es); lit now:
+      1 FAIL: T5G visible line 3 (a=140 b=44) 8 pixel(s) differ, 0 C6 mismatch(es); lit now:
+missile0_resmp_ignored: killed
