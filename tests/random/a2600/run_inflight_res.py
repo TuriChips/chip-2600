@@ -14,8 +14,7 @@ Same harness as run_res_landing.py (CPU cycle n -> write; COLUP0=$0E, COLUBK=0, 
      while the lock line's missile start (due at n + 2) is in flight re-phases that start to L = n + 4 (2 pixels later on that line only), see part_h.
   I  (--part i, #381): RESMP release in n + 1 = the first HBLANK clock (lock at pixel 159), see part_i.
   J  (--part j, #398, from the #395 review): part I with the start in flight swept over the due column, see part_j.
-  L  (--part l, #403, from the #402 review): RESMP release at the line wrap, P0's RESP0 at line 1 c1 = 72..75, release at (3,18..33), see part_l.  in the default parts since #408 (RTL fixed)
-     until spec 6.5 says which side is right at the wrap (11 line differences on main ae84a53); run it explicitly with --part l.
+  L  (--part l, #403, from the #402 review): RESMP release at the line wrap, P0's RESP0 at line 1 c1 = 72..75, release at (3,18..33), see part_l.  in the default parts since #415 (RTL fixed by #409, 0 differences).
   M  (--part m, #410): a re-phased start whose L is the first advance of a merged pair (late HMOVE at (4,21/22)); NOT in the default parts until spec 6.5 rules it.
   python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g|h|i|j|l|m] [--rtl-dir DIR] [--model-only]
 """
