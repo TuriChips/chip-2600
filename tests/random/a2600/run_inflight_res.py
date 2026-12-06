@@ -13,7 +13,8 @@ Same harness as run_res_landing.py (CPU cycle n -> write; COLUP0=$0E, COLUBK=0, 
   H  (--part h, #370): the RESMP lock's reset is a RES for the in-flight rules (spec 6.5 "RESMP is a level gate"): a release whose window opens just after the lock
      while the lock line's missile start (due at n + 2) is in flight re-phases that start to L = n + 4 (2 pixels later on that line only), see part_h.
   I  (--part i, #381): RESMP release in n + 1 = the first HBLANK clock (lock at pixel 159), see part_i.
-  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g|h|i] [--rtl-dir DIR] [--model-only]
+  J  (--part j, #398, from the #395 review): part I with the start in flight swept over the due column, see part_j.
+  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g|h|i|j] [--rtl-dir DIR] [--model-only]
 """
 import sys, os, argparse
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -223,8 +224,39 @@ def part_i(vvp):
     print("part I: %d cases, %d line differences" % (n, bad)); return bad
 
 
+def part_j(vvp):
+    """J (#398, from the #395 review; spec 6.5 "A start in flight across the lock"): part I's stimulus with M0's start in flight due at pixel d of line 4, d = 158..4.
+    HMP0 = 0 at (2,30), HMM0 = h at (2,32), HMOVE at (3,4): the extra HMOVE moves only M0, so its start (due 0 with h = 0) is due at d = -h.  Both line-end lock families
+    (HMP0 0 -> lock 158/159, HMP0 $F0 -> lock 159 + the first HBLANK clock, n = 158 / 159); release at (4,0..2); NUSIZ0 0/5/7.  The rule (model checked absolute
+    for the first column pixel, rtl per pixel on lines 4-6): a start due at p <= n stays put (masked by the gate), n < p <= 2 draws at pixel 2, p > 2 is dropped
+    (nothing of M0 on line 4 before the P0-relative landing)."""
+    bad = n = 0
+    for nz in (0, 5, 7):
+        for hm, nl in ((0, 158), (0xF0, 159)):
+            for d in (158, 159, 0, 1, 2, 3, 4):
+                h = (-(d - 160 if d > 100 else d)) & 15
+                for rn in (4 * 76, 4 * 76 + 1, 4 * 76 + 2):
+                    w = {1: (0x06, 0x0E), 2: (0x09, 0), 3: (0x04, nz), 4: (0x0A, 0), 6: (0x1D, 0x02), 10: (0x28, 2), 76 + 64: (0x20, hm), 76 + 73: (0x10, 0),
+                         152 + 4: (0x2A, 0), 152 + 30: (0x20, 0), 152 + 32: (0x22, h << 4), 228 + 4: (0x2A, 0), rn: (0x28, 0)}
+                    stim, mod = run(w, 7); n += 1
+                    F4 = line_start(mod, 4); m4 = px(mod, F4, 0)
+                    first = next((x for x in range(160) if m4[x]), None)
+                    if vvp:
+                        r = R.sim(vvp, stim, "ij")
+                        for L in (4, 5, 6):
+                            F = line_start(mod, L); m = px(mod, F, 0); rr = px(r, F, 1)
+                            if rr != m:
+                                bad += 1; f = lambda v: "".join(".#"[b] for b in v[:8]) + "..." + "".join(".#"[b] for b in v[-8:])
+                                print("J DIFF nusiz=%d lock %d/%d due %d release (4,%d) line %d\n  model %s\n  rtl   %s" % (nz, nl, nl + 1, d, rn - 304, L, f(m), f(rr)))
+                    if nz == 0:
+                        want = 2 if (d - 160 if d > 100 else d) <= 2 and (d > nl or d <= 2) and not (hm and d in (158, 159)) else None
+                        if first != want:
+                            bad += 1; print("J DIFF model nusiz=0 lock %d due %d release (4,%d): M0 first pixel %s, rule %s" % (nl, d, rn - 304, first, want))
+    print("part J: %d cases, %d line differences" % (n, bad)); return bad
+
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdefghi"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdefghij"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
     o = ap.parse_args()
     vvp = None if o.model_only else R.build(o.rtl_dir)
     f = 0
@@ -237,4 +269,5 @@ if __name__ == "__main__":
     if "g" in o.part: f += part_g(vvp)
     if "h" in o.part: f += part_h(vvp)
     if "i" in o.part: f += part_i(vvp)
+    if "j" in o.part: f += part_j(vvp)
     sys.exit(1 if f else 0)
