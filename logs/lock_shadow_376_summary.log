@@ -1,0 +1,6 @@
+RTL = this branch (lkv + relk), compared with origin/main ae84a53 RTL
+docs/resmp_wrap_404.py --rtl: rtl vs rule 0 differences (main: 11)
+part I: 18 line differences, the identical set as main (pre-existing, not from this change)
+part J: 21 line differences (main 24; the 21 are all 'lock 159/160' family, pre-existing); 3 fixed: lock 158/159 due 2
+run_tia seeds 1-6: identical to main (seeds 1, 3, 6 differ in both)
+sweep_resmp_release_376.py 0 5 7: 0 differences at every d (logs/sweep_resmp_release_376_ada.log); parts A-H: 0 differences (logs/inflight_res_abcdefgh_376_ada.log)
