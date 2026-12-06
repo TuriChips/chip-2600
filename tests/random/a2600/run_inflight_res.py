@@ -14,7 +14,9 @@ Same harness as run_res_landing.py (CPU cycle n -> write; COLUP0=$0E, COLUBK=0, 
      while the lock line's missile start (due at n + 2) is in flight re-phases that start to L = n + 4 (2 pixels later on that line only), see part_h.
   I  (--part i, #381): RESMP release in n + 1 = the first HBLANK clock (lock at pixel 159), see part_i.
   J  (--part j, #398, from the #395 review): part I with the start in flight swept over the due column, see part_j.
-  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g|h|i|j] [--rtl-dir DIR] [--model-only]
+  L  (--part l, #403, from the #402 review): RESMP release at the line wrap, P0's RESP0 at line 1 c1 = 72..75, release at (3,18..33), see part_l.  NOT in the default parts
+     until spec 6.5 says which side is right at the wrap (11 line differences on main ae84a53); run it explicitly with --part l.
+  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g|h|i|j|l] [--rtl-dir DIR] [--model-only]
 """
 import sys, os, argparse
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -255,6 +257,26 @@ def part_j(vvp):
     print("part J: %d cases, %d line differences" % (n, bad)); return bad
 
 
+def part_l(vvp):
+    """L (#403, from the #402 review; scratch: sweep_resmp_release_376.py 0 5 7): M0 locked from line 2 (RESMP0 = 2 at (0,5)), P0 placed by a RESP0 at line 1 c1 = 72..75
+    (so its start comes through the line wrap), HMP0 in 0/$F0/$E0/$70 with HMOVE at (2,4), RESMP0 = 0 at (3,c), c = 18..33.  Compared per pixel on line 3 (the release
+    line) between the model and the rtl.  NUSIZ0 0/5/7.  On main ae84a53: 11 line differences, all with P0 at the wrap (c1 = 74/75) and the release at (3,24..28)."""
+    bad = n = 0
+    for nz in (0, 5, 7):
+        for hm in (0, 0xF0, 0xE0, 0x70):
+            for c1 in range(72, 76):
+                for c in range(18, 34):
+                    w = {1: (0x06, 0xFE), 2: (0x09, 0), 3: (0x04, nz), 4: (0x1D, 2), 76 + c1: (0x10, 0), 76 + 20: (0x20, hm), 152 + 4: (0x2A, 0), 5: (0x28, 2), 228 + c: (0x28, 0)}
+                    stim, mod = run(w, 5); n += 1
+                    if vvp:
+                        r = R.sim(vvp, stim, "il")
+                        F = line_start(mod, 3); m = px(mod, F, 0); rr = px(r, F, 1)
+                        if rr != m:
+                            bad += 1
+                            print("L DIFF nusiz=%d HMP0=%02X RESP0 (1,%d) release (3,%d): model %s rtl %s" % (nz, hm, c1, c, [x for x in range(160) if m[x]], [x for x in range(160) if rr[x]]))
+    print("part L: %d cases, %d line differences" % (n, bad)); return bad
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdefghij"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
     o = ap.parse_args()
@@ -270,4 +292,5 @@ if __name__ == "__main__":
     if "h" in o.part: f += part_h(vvp)
     if "i" in o.part: f += part_i(vvp)
     if "j" in o.part: f += part_j(vvp)
+    if "l" in o.part: f += part_l(vvp)
     sys.exit(1 if f else 0)

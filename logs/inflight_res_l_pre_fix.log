@@ -1,0 +1,12 @@
+L DIFF nusiz=0 HMP0=00 RESP0 (1,75) release (3,25): model [8] rtl [9]
+L DIFF nusiz=0 HMP0=E0 RESP0 (1,74) release (3,24): model [] rtl [8]
+L DIFF nusiz=0 HMP0=E0 RESP0 (1,74) release (3,25): model [] rtl [9]
+L DIFF nusiz=0 HMP0=E0 RESP0 (1,75) release (3,25): model [9] rtl [8]
+L DIFF nusiz=5 HMP0=00 RESP0 (1,75) release (3,26): model [11] rtl [12]
+L DIFF nusiz=5 HMP0=E0 RESP0 (1,74) release (3,25): model [] rtl [11]
+L DIFF nusiz=5 HMP0=E0 RESP0 (1,74) release (3,26): model [] rtl [12]
+L DIFF nusiz=5 HMP0=E0 RESP0 (1,75) release (3,26): model [12] rtl [11]
+L DIFF nusiz=7 HMP0=00 RESP0 (1,75) release (3,27): model [15] rtl [16]
+L DIFF nusiz=7 HMP0=E0 RESP0 (1,74) release (3,27): model [14] rtl [16]
+L DIFF nusiz=7 HMP0=E0 RESP0 (1,75) release (3,28): model [17] rtl []
+part L: 768 cases, 11 line differences
