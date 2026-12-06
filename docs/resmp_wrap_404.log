@@ -1,0 +1,14 @@
+# docs/resmp_wrap_404.py on main ae84a53, 2026-12-06T05:31Z
+# heavy python3 -I docs/resmp_wrap_404.py . --rtl
+RTL != RULE    nz=0 hm=00 c1=75 rc=25 f=2 n=4 d=7 r=7 rule=[8] rtl=[9]
+RTL != RULE    nz=0 hm=E0 c1=74 rc=24 f=1 n=3 d=7 r=4 rule=[] rtl=[8]
+RTL != RULE    nz=0 hm=E0 c1=74 rc=25 f=1 n=3 d=7 r=7 rule=[] rtl=[9]
+RTL != RULE    nz=0 hm=E0 c1=75 rc=25 f=4 n=6 d=7 r=7 rule=[9] rtl=[8]
+RTL != RULE    nz=5 hm=00 c1=75 rc=26 f=3 n=7 d=10 r=10 rule=[11] rtl=[12]
+RTL != RULE    nz=5 hm=E0 c1=74 rc=25 f=2 n=6 d=10 r=7 rule=[] rtl=[11]
+RTL != RULE    nz=5 hm=E0 c1=74 rc=26 f=2 n=6 d=10 r=10 rule=[] rtl=[12]
+RTL != RULE    nz=5 hm=E0 c1=75 rc=26 f=5 n=9 d=10 r=10 rule=[12] rtl=[11]
+RTL != RULE    nz=7 hm=00 c1=75 rc=27 f=3 n=11 d=14 r=13 rule=[15] rtl=[16]
+RTL != RULE    nz=7 hm=E0 c1=74 rc=27 f=2 n=10 d=14 r=13 rule=[14] rtl=[16]
+RTL != RULE    nz=7 hm=E0 c1=75 rc=28 f=5 n=13 d=14 r=16 rule=[17] rtl=[]
+cases 272, model vs rule 0 differences, rtl vs rule 11 differences
