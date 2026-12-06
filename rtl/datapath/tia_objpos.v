@@ -182,8 +182,10 @@ module tia_objpos #(
             if (p1 == 2'd3 && !hz) q2 = nxt(q1);
             if (p1 == smp && !hz) begin
                 if (ev_main(q1)) m2[sd] = 1'b1;
-                if (off ? |ev_copy(q1) : en_t(ev_copy(q1), nusiz)) c2[sd] = 1'b1;
-                jm[sd] = ev_main(q1); jc[sd] = off ? |ev_copy(q1) : en_t(ev_copy(q1), nusiz); jB[sd] = off & |ev_copy(q1); kB = off ? ev_copy(q1) : 3'd0;
+                // The enable is always read one update later (jcB/tB), also with no visible strobe: the step-out in advance 1 of this update (the ring lags by
+                // one) and this sample belong to the same colour clock, whose NUSIZ is the next update's (#447, spec 6.5 Start, #342).
+                if (|ev_copy(q1)) c2[sd] = 1'b1;
+                jm[sd] = ev_main(q1); jc[sd] = |ev_copy(q1); jB[sd] = |ev_copy(q1); kB = ev_copy(q1);
             end
             p2 = hz ? p1 : p1 + 2'd1;
         end

@@ -1,0 +1,6 @@
+rtl/datapath/tia_objpos.v with the #447 fix, on main 4bdc702: heavy python3 tests/random/a2600/run_tia.py --seeds 8 --ticks 40000
+seed 1: 2 differing pairs (unchanged vs dc32bbc: #448)
+seed 2: 0
+seed 3: 12 differing pairs (unchanged vs dc32bbc: #219 family)
+seed 4: 0 (was 8)
+seeds 5-8: 0
