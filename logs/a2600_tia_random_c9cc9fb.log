@@ -1,0 +1,52 @@
+main c9cc9fbb3d4c6854ccf96755b5584bc4d5d69b9d
+seed 1: 40000 ticks, 0 differing (tick, port) pairs
+seed 2: 40000 ticks, 0 differing (tick, port) pairs
+seed 3: 40000 ticks, 12 differing (tick, port) pairs; first at tick 15768; per port: {'lum': (6, 15768), 'col': (6, 15768)}
+seed 4: 40000 ticks, 0 differing (tick, port) pairs
+seed 5: 40000 ticks, 0 differing (tick, port) pairs
+seed 6: 40000 ticks, 0 differing (tick, port) pairs
+seed 7: 40000 ticks, 0 differing (tick, port) pairs
+seed 8: 40000 ticks, 0 differing (tick, port) pairs
+seed 9: 40000 ticks, 1 differing (tick, port) pairs; first at tick 21234; per port: {'d_out': (1, 21234)}
+seed 10: 40000 ticks, 2 differing (tick, port) pairs; first at tick 1176; per port: {'d_out': (2, 1176)}
+seed 11: 40000 ticks, 0 differing (tick, port) pairs
+seed 12: 40000 ticks, 0 differing (tick, port) pairs
+seed 13: 40000 ticks, 2 differing (tick, port) pairs; first at tick 8142; per port: {'d_out': (2, 8142)}
+seed 14: 40000 ticks, 1 differing (tick, port) pairs; first at tick 600; per port: {'d_out': (1, 600)}
+seed 15: 40000 ticks, 2 differing (tick, port) pairs; first at tick 9364; per port: {'col': (2, 9364)}
+seed 16: 40000 ticks, 0 differing (tick, port) pairs
+seed 17: 40000 ticks, 0 differing (tick, port) pairs
+seed 18: 40000 ticks, 3 differing (tick, port) pairs; first at tick 7518; per port: {'d_out': (3, 7518)}
+seed 19: 40000 ticks, 0 differing (tick, port) pairs
+seed 20: 40000 ticks, 1 differing (tick, port) pairs; first at tick 31536; per port: {'d_out': (1, 31536)}
+seed 21: 40000 ticks, 0 differing (tick, port) pairs
+seed 22: 40000 ticks, 0 differing (tick, port) pairs
+seed 23: 40000 ticks, 0 differing (tick, port) pairs
+seed 24: 40000 ticks, 0 differing (tick, port) pairs
+seed 25: 40000 ticks, 0 differing (tick, port) pairs
+seed 26: 40000 ticks, 0 differing (tick, port) pairs
+seed 27: 40000 ticks, 17 differing (tick, port) pairs; first at tick 35382; per port: {'d_out': (1, 35382), 'lum': (8, 36476), 'col': (8, 36476)}
+seed 28: 40000 ticks, 1 differing (tick, port) pairs; first at tick 11310; per port: {'d_out': (1, 11310)}
+seed 29: 40000 ticks, 0 differing (tick, port) pairs
+seed 30: 40000 ticks, 0 differing (tick, port) pairs
+seed 31: 40000 ticks, 6 differing (tick, port) pairs; first at tick 2548; per port: {'d_out': (2, 23412), 'lum': (2, 2548), 'col': (2, 2548)}
+seed 32: 40000 ticks, 0 differing (tick, port) pairs
+seed 33: 40000 ticks, 1 differing (tick, port) pairs; first at tick 34878; per port: {'d_out': (1, 34878)}
+seed 34: 40000 ticks, 0 differing (tick, port) pairs
+seed 35: 40000 ticks, 0 differing (tick, port) pairs
+seed 36: 40000 ticks, 0 differing (tick, port) pairs
+seed 37: 40000 ticks, 0 differing (tick, port) pairs
+seed 38: 40000 ticks, 0 differing (tick, port) pairs
+seed 39: 40000 ticks, 0 differing (tick, port) pairs
+seed 40: 40000 ticks, 0 differing (tick, port) pairs
+seed 41: 40000 ticks, 0 differing (tick, port) pairs
+seed 42: 40000 ticks, 2 differing (tick, port) pairs; first at tick 5664; per port: {'d_out': (2, 5664)}
+seed 43: 40000 ticks, 1 differing (tick, port) pairs; first at tick 14076; per port: {'d_out': (1, 14076)}
+seed 44: 40000 ticks, 1 differing (tick, port) pairs; first at tick 12612; per port: {'d_out': (1, 12612)}
+seed 45: 40000 ticks, 0 differing (tick, port) pairs
+seed 46: 40000 ticks, 0 differing (tick, port) pairs
+seed 47: 40000 ticks, 1 differing (tick, port) pairs; first at tick 5964; per port: {'d_out': (1, 5964)}
+seed 48: 40000 ticks, 0 differing (tick, port) pairs
+seed 49: 40000 ticks, 18 differing (tick, port) pairs; first at tick 28330; per port: {'d_out': (2, 28392), 'lum': (8, 28330), 'col': (8, 28330)}
+seed 50: 40000 ticks, 0 differing (tick, port) pairs
+17 of 50 seeds differ
