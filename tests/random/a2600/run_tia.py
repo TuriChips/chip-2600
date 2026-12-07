@@ -97,7 +97,10 @@ def main():
         for k in range(min(len(rtl), len(mod))):
             for i, n in enumerate(NAMES):
                 if n == "d_out":  # d_out is a pin value only where d_oe drives it (spec 2.1, tri-state)
-                    if (rtl[k][1] & mask(rtl[k][2])) != (mod[k][1] & mask(mod[k][2])): diffs[n].append(k)
+                    # compared only on the last tick of each drive (the Φ2 sample tick, spec 2.3/4.3 C2); earlier ticks of a read are unspecified.
+                    nxt = mask(mod[k + 1][2]) if k + 1 < len(mod) else 0
+                    m = mask(mod[k][2]) & ~nxt
+                    if (rtl[k][1] & m) != (mod[k][1] & m): diffs[n].append(k)
                 elif rtl[k][i] != mod[k][i]: diffs[n].append(k)
         tot = sum(len(v) for v in diffs.values())
         first = min((v[0] for v in diffs.values() if v), default=None)
