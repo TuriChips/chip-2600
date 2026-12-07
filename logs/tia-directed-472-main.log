@@ -1,0 +1,19 @@
+ok   (a) write 18, window opens before step-out   ref   expected 1,2..152 got 1,2..152
+FAIL (a) write 18, window opens before step-out   rtl   expected 1,2..152 got 145,146..152
+ok   (a) write 17                                 ref   expected 1,2..152 got 1,2..152
+ok   (a) write 17                                 rtl   expected 1,2..152 got 1,2..152
+ok   (b) write 19, window in step-out clock       ref   expected 1,2..152 got 1,2..152
+FAIL (b) write 19, window in step-out clock       rtl   expected 1,2..152 got 145,146..152
+ok   (c) write 20, window after step-out          ref   expected 145,146..152 got 145,146..152
+ok   (c) write 20, window after step-out          rtl   expected 145,146..152 got 145,146..152
+ok   (c) write 21                                 ref   expected 145,146..152 got 145,146..152
+ok   (c) write 21                                 rtl   expected 145,146..152 got 145,146..152
+ok   (c) write 24                                 ref   expected 145,146..152 got 145,146..152
+ok   (c) write 24                                 rtl   expected 145,146..152 got 145,146..152
+ok   control NUSIZ $B1 from line 0                ref   expected 1,2..152 got 1,2..152
+ok   control NUSIZ $B1 from line 0                rtl   expected 1,2..152 got 1,2..152
+ok   control $B0 (no copy) written at 18          ref   expected 145,146..152 got 145,146..152
+ok   control $B0 (no copy) written at 18          rtl   expected 145,146..152 got 145,146..152
+directed_472: 16 checks, 2 failures
+FAIL
+rc=1
