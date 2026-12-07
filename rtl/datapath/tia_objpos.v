@@ -104,6 +104,9 @@ module tia_objpos #(
     wire lk2 = resmp & lock_d & ~lkd;
     wire lk  = lk1 | lk2;
     wire rs = real_rs | lk;
+    // RESMP rose in n + 1 and n + 1 is the first HBLANK clock (lock at pixel 159, RESMP 0 in n): the lock's two clocks are n (visible, last) and n + 1, so the ring
+    // is left where the lock at 159 leaves it (no HBLANK hold, one lost advance): taken as a lock whose reset was visible (spec 6.5 "RESMP is a level gate", #482).
+    wire lkm = lk2 & ~lk1 & ~mcur;
     // A lock whose last visible clock is the line's last (pixel 159) or whose 2nd clock is HBLANK: HBLANK holds no advance, so the in-flight start is re-phased to
     // L = the 3rd advance after the lock, counted on the next line (pixel 2; spec 6.5 "A start in flight across the lock", #393, #396). Same shadow as a RES.
     reg        lkc;         // the last update was such a lock capture (take it once per lock)
@@ -273,7 +276,7 @@ module tia_objpos #(
             act <= act2; sm <= sm2; sc <= sc2; am <= am2; ac <= ac2; kk <= kk2; eo <= (e0 == 2'd3) ? 2'd3 : e0 + 2'd1;
             if (rs) begin
                 qr <= 6'd0; ph <= real_rs ? 2'd0 : lk2 ? 2'd3 : 2'd2; sk <= 1'b0;
-                hold <= ~mcur; lose <= mcur; off <= mcur; lkd <= ~real_rs; frz <= 1'b0;
+                hold <= ~mcur & ~lkm; lose <= mcur | lkm; off <= mcur | lkm; lkd <= ~real_rs; frz <= 1'b0;
                 // A visible RES: the ref loses the advance of colour clock s, this block still takes it (it sees the RES one update late), so a start that advance
                 // injected is dropped; in HBLANK the ref's advance (an HMOVE pulse) really happened before the strobe and the start stays (#214 review).
                 lm <= {LAND{1'b0}}; lc <= {LAND{1'b0}}; jcA <= {LAND{1'b0}}; jcB <= {LAND{1'b0}}; tA <= 3'd0; tB <= 3'd0;
@@ -289,7 +292,9 @@ module tia_objpos #(
                 lose <= 1'b0; lkd <= 1'b0;
                 // A lock whose first update was the last visible clock but one: the lost advance of its 2nd clock (the ref's s+1 reset) falls in HBLANK, where the
                 // ref has no advance to lose, so the ring is one advance further behind than the ph = 2 it was reset to (#233 review, lock at pixel 158).
-                if (lose_e & lkd & ~motck) ph <= 2'd1;
+                // The same when RESMPx fell in that 2nd clock but it is the first HBLANK clock (lock at pixel 159, mcur = 0): there is no advance to keep either, so the
+                // release leaves the ring exactly where the unreleased lock does (spec 6.5 "RESMP is a level gate"; #476, #475 parts I/J).
+                if ((lose_e | (lose & ~mcur)) & lkd & ~motck) ph <= 2'd1;
                 if (motck) sk <= (nadv == 2'd2) & ~hold;
                 else sk <= 1'b0;
             end

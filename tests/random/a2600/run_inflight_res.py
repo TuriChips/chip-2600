@@ -16,8 +16,11 @@ Same harness as run_res_landing.py (CPU cycle n -> write; COLUP0=$0E, COLUBK=0, 
   J  (--part j, #398, from the #395 review): part I with the start in flight swept over the due column, see part_j.
   K  (--part k, #383, wider sweep from the #376 comment): RESMPx held since line 1, released on line 3 within -9..+10 colour clocks of the lock window, M0 and M1 x NUSIZ 0/5/7 x P at every pixel, see part_k.
   L  (--part l, #403, from the #402 review): RESMP release at the line wrap, P0's RESP0 at line 1 c1 = 72..75, release at (3,18..33), see part_l.  in the default parts since #415 (RTL fixed by #409, 0 differences).
-  M  (--part m, #410): a re-phased start whose L is the first advance of a merged pair (late HMOVE at (4,21/22)); NOT in the default parts until spec 6.5 rules it.
-  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g|h|i|j|k|l|m] [--rtl-dir DIR] [--model-only]
+  M  (--part m, #410): a re-phased start whose L is the first advance of a merged pair (late HMOVE at (4,21/22)); in the default parts since #464 (spec 6.5 "A pair merged in the window's last clock" ruled in #413, ref/tia.py counts the pair's 2nd advance, 0 differences).
+  N  (--part n, #483, bug #482): RESMP relock 0 -> 1 in the lock's n / n + 1 around the line end, see part_n; in the default parts since #486 (RTL fixed by #485, 0 differences).
+  O  (--part o, #483): late HMOVE pulses around a release in n + 1, see part_o.
+  P  (--part p, #486, from the #485 review): RESMP relock in n + 1 of a lock wholly in HBLANK (P0 carried by HMOVE), see part_p.
+  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g|h|i|j|k|l|m|n|o|p] [--rtl-dir DIR] [--model-only]
 """
 import sys, os, argparse
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -281,7 +284,7 @@ def part_l(vvp):
 def part_m(vvp):
     """M (#410, from the #409 review): a start re-phased to L (RESMP lock, and a plain RESM0 strobe) where L's advance is the FIRST of a merged pair (a late HMOVE at
     (4,21)/(4,22) puts visible 2,0,1,1 pulses on the line).  The model takes the pair's second advance after the start (k = 0 -> 1: a width-1 missile is swallowed, as
-    for any start at residue 2, MVT hmove-stuck-widths); the rtl leaves k = 0.  NOT in the default parts until spec 6.5 rules it.
+    for any start at residue 2, MVT hmove-stuck-widths); the rtl leaves k = 0.  Ruled in #413 (the rtl is right): in the default parts since #464.
     Lock: COLUBK 0, COLUP0 $FE, NUSIZ0 w, ENAM0 2, RESMP0 2 at (0,5), HMOVE (1,3), RESM0 (1,30), HMM0 h at (1,40), HMOVE (4,h2), RESMP0 = 0 at (4,c): w 0/$10/$30,
     h $70/$10/$F0/$80, c 22..27, h2 c-4..c+1 (432 cases, 24 line differences on main 028e1ac).  Strobe: the same with RESM0 at (4,c), c 18..33, h2 21/22."""
     bad = n = 0
@@ -306,6 +309,76 @@ def part_m(vvp):
                 w = {1: (0x09, 0), 2: (0x06, 0xFE), 3: (0x04, 0), 4: (0x1D, 2), 76 + 3: (0x2A, 0), 76 + 30: (0x12, 0), 76 + 40: (0x22, hm), 304 + c: (0x12, 0), 304 + h2: (0x2A, 0)}
                 cmp1(w, "strobe HMM0=%02X RESM0 (4,%d) HMOVE (4,%d)" % (hm, c, h2))
     print("part M: %d cases, %d line differences" % (n, bad)); return bad
+
+
+def part_n(vvp):
+    """N (#483, from the #481 review; bug #482): RESMP0 released at (3,60) and locked again (0 -> 1) in the lock's n / n + 1 around the line end, (3,74), (3,75), (4,0..2),
+    released for good at (5,20).  Spec 6.5 "RESMP is a level gate": a lock in n + 1 (the first HBLANK clock) locks the missile on that line.  P0 by RESP0 (1,66..75) x
+    HMP0 0/$F0/$E0 + HMOVE (2,4), NUSIZ0 0/5/7, ENAM0 2.  Lines 4-6 per pixel, rtl vs model (450 cases).  On main 309da62: 3 differences (line 5, relock at (4,0), lock at 159:
+    nz 0 HMP0 $F0 c 73; nz 5 $F0 c 72; nz 7 $00 c 71), #482.  Not in the default parts until #482 is fixed (then add it, as for L and M)."""
+    bad = n = 0
+    for nz in (0, 5, 7):
+        for hm in (0, 0xF0, 0xE0):
+            for c1 in range(66, 76):
+                for rl in (3 * 76 + 74, 3 * 76 + 75, 4 * 76, 4 * 76 + 1, 4 * 76 + 2):
+                    w = {1: (0x06, 0x0E), 2: (0x09, 0), 3: (0x04, nz), 4: (0x0A, 0), 6: (0x1D, 0x02), 10: (0x28, 2), 76 + 64: (0x20, hm), 76 + c1: (0x10, 0), 152 + 4: (0x2A, 0),
+                         3 * 76 + 60: (0x28, 0), rl: (0x28, 2), 5 * 76 + 20: (0x28, 0)}
+                    stim, mod = run(w, 7); n += 1
+                    if vvp:
+                        r = R.sim(vvp, stim, "in")
+                        for L in (4, 5, 6):
+                            F = line_start(mod, L); m = px(mod, F, 0); rr = px(r, F, 1)
+                            if rr != m:
+                                bad += 1
+                                print("N DIFF nusiz=%d HMP0=%02X RESP0 (1,%d) relock cycle %d line %d: model %s rtl %s" % (nz, hm, c1, rl, L, [x for x in range(160) if m[x]], [x for x in range(160) if rr[x]]))
+    print("part N: %d cases, %d line differences" % (n, bad)); return bad
+
+
+def part_o(vvp):
+    """O (#483, from the #481 review): late HMOVE pulses around a release in n + 1.  RESMP0 = 2 held from line 1, P0 by RESP0 (1,70..75) x HMP0 0/$F0 + HMOVE (2,4),
+    HMM0 = 0/$70/$F0/$80 at (3,40), a second HMOVE at (3,73..75) or (4,0), release at (3,75) or (4,0..2) (not the HMOVE's own cycle).  Lines 4-6 per pixel (672 cases, 0 differences on #481)."""
+    bad = n = 0
+    for hm in (0, 0xF0):
+        for c1 in range(70, 76):
+            for hmm in (0x00, 0x70, 0xF0, 0x80):
+                for h2 in (3 * 76 + 73, 3 * 76 + 74, 3 * 76 + 75, 4 * 76):
+                    for rn in (3 * 76 + 75, 4 * 76, 4 * 76 + 1, 4 * 76 + 2):
+                        if rn == h2: continue
+                        w = {1: (0x06, 0x0E), 2: (0x09, 0), 3: (0x04, 0), 4: (0x0A, 0), 6: (0x1D, 0x02), 10: (0x28, 2), 76 + 64: (0x20, hm), 76 + c1: (0x10, 0), 152 + 4: (0x2A, 0),
+                             228 + 40: (0x22, hmm), h2: (0x2A, 0), rn: (0x28, 0)}
+                        stim, mod = run(w, 7); n += 1
+                        if vvp:
+                            r = R.sim(vvp, stim, "io")
+                            for L in (4, 5, 6):
+                                F = line_start(mod, L); m = px(mod, F, 0); rr = px(r, F, 1)
+                                if rr != m:
+                                    bad += 1
+                                    print("O DIFF HMP0=%02X RESP0 (1,%d) HMM0=%02X HMOVE cycle %d release cycle %d line %d: model %s rtl %s" % (hm, c1, hmm, h2, rn, L, [x for x in range(160) if m[x]], [x for x in range(160) if rr[x]]))
+    print("part O: %d cases, %d line differences" % (n, bad)); return bad
+
+
+def part_p(vvp):
+    """P (#486, from the #485 review): RESMP relock (0 -> 1) in n + 1 of a lock that lies wholly in HBLANK (spec 6.5 "RESMP is a level gate").  P0 by RESP0 (1,73..75) x HMP0
+    0/$F0/$E0 at (1,64) + HMOVE (2,4), then HMP0 $70/$30 at (3,40) + HMOVE (4,0) carry it through scan bit 1 -> 2.  COLUP0 $0E, COLUBK 0, CTRLPF 0, ENAM0 2, NUSIZ0 0/5.
+    RESMP0 = 2 at (1,10), released (3,60), relocked at (4,1..14), released (5,20).  Lines 4-6 per pixel, rtl vs model (504 cases).  0 differences on #485;
+    on main 0011b28: 8 line differences (e.g. nz 0, RESP0 (1,75), HMP0 $00/$30, relock (4,9): M0 at 4, model 5)."""
+    bad = n = 0
+    for nz in (0, 5):
+        for hm in (0, 0xF0, 0xE0):
+            for c1 in (73, 74, 75):
+                for h2 in (0x70, 0x30):
+                    for rl in range(4 * 76 + 1, 4 * 76 + 15):
+                        w = {1: (0x06, 0x0E), 2: (0x09, 0), 3: (0x04, nz), 4: (0x0A, 0), 6: (0x1D, 0x02), 10: (0x28, 2), 76 + 64: (0x20, hm), 76 + c1: (0x10, 0), 152 + 4: (0x2A, 0),
+                             228 + 40: (0x20, h2), 3 * 76 + 60: (0x28, 0), 4 * 76: (0x2A, 0), rl: (0x28, 2), 5 * 76 + 20: (0x28, 0)}
+                        stim, mod = run(w, 7); n += 1
+                        if vvp:
+                            r = R.sim(vvp, stim, "in")
+                            for L in (4, 5, 6):
+                                F = line_start(mod, L); m = px(mod, F, 0); rr = px(r, F, 1)
+                                if rr != m:
+                                    bad += 1
+                                    print("P DIFF nusiz=%d HMP0=%02X RESP0 (1,%d) HMP0b=%02X relock cycle %d line %d: model %s rtl %s" % (nz, hm, c1, h2, rl, L, [x for x in range(160) if m[x]], [x for x in range(160) if rr[x]]))
+    print("part P: %d cases, %d line differences" % (n, bad)); return bad
 
 
 def part_k(vvp):
@@ -338,7 +411,7 @@ def part_k(vvp):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdefghijkl"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdefghijklmnop"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
     o = ap.parse_args()
     vvp = None if o.model_only else R.build(o.rtl_dir)
     f = 0
@@ -355,4 +428,7 @@ if __name__ == "__main__":
     if "k" in o.part: f += part_k(vvp)
     if "l" in o.part: f += part_l(vvp)
     if "m" in o.part: f += part_m(vvp)
+    if "n" in o.part: f += part_n(vvp)
+    if "o" in o.part: f += part_o(vvp)
+    if "p" in o.part: f += part_p(vvp)
     sys.exit(1 if f else 0)

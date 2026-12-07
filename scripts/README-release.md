@@ -17,6 +17,6 @@ and writes `logs/release/<short-sha>/`. It does not stop at the first failure; e
 | sst | `make sst` | exit 0 |
 
 Each `<item>.log` starts with the commit sha (and says DIRTY if tracked files differ). `summary.txt` has one line per item: PASS/FAIL, the
-last output line (carries the count), start and end time (UTC), and a note if the tree is dirty. `--only` rebuilds the summary from the
+total line (`summarize()` in release-check.sh: "N of 50 seeds differ" for tia_random, the parts with differences for inflight_res, the `sst-rtl:` total for sst, else the log's last line), start and end time (UTC), and a note if the tree is dirty. `--only` rebuilds the summary from the
 per-item `.res` files, so earlier items of the same sha stay listed. The MVT ROMs are fetched by `scripts/run_mvt.sh` (`build/mvt`, not committed).
 Run it once on the release candidate; do not start it while another `heavy` job holds the lock (it waits).

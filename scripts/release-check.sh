@@ -14,11 +14,23 @@ DIRTY=""; [ -n "$(git status --porcelain --untracked-files=no)" ] && DIRTY="DIRT
 D=logs/release/$SHA; mkdir -p $D; R=tests/random/a2600
 # A dirty rerun of --only keeps the other items' lines: the summary is rebuilt from per-item .res files.
 now() { date -u +%Y-%m-%dT%H:%M:%SZ; }
+summarize() { # name, log -> one total line for summary.txt (the log's last line misleads for some runners)
+  local n=$1 f=$2 t k
+  case $n in
+    tia_random) t=$(grep -c '^seed [0-9]*:' $f); k=$(grep '^seed [0-9]*:' $f | grep -v ' 0 differing' | sed 's/^seed \([0-9]*\):.*/\1/' | paste -sd,)
+      echo "$(echo "$k" | tr ',' '\n' | grep -c .) of $t seeds differ${k:+ (seeds $k)}"; return;;
+    inflight_res) t=$(grep -c '^part [A-Z]:' $f)
+      k=$(grep '^part [A-Z]:' $f | grep -Ev ', 0 (line differences|differences|with a difference)' | sed 's/^part \([A-Z]\): .*, \([0-9]*\) .*/\1=\2/' | paste -sd,)
+      if [ -n "$k" ]; then echo "$t parts, differences in $k"; else echo "$t parts, 0 differences"; fi; return;;
+    sst) k=$(grep '^sst-rtl:' $f | tail -1); [ -n "$k" ] && { echo "$k" | cut -c1-160; return; };;
+  esac
+  grep -v '^[[:space:]]*$' $f | tail -1 | cut -c1-160
+}
 run_item() { # name, command...   -> $D/<name>.log (first line = sha), $D/<name>.res = "PASS|FAIL <detail>|start|end"
   local n=$1; shift; local s e rc
   s=$(now); { echo "commit $FULL${DIRTY:+ ($DIRTY)}"; echo "# $*"; } >$D/$n.log
   "$@" >>$D/$n.log 2>&1; rc=$?; e=$(now)
-  local last; last=$(grep -v '^[[:space:]]*$' $D/$n.log | tail -1 | cut -c1-160)
+  local last; last=$(summarize $n $D/$n.log)
   local v=PASS; [ $rc = 0 ] || v="FAIL(rc=$rc)"
   echo "$v|$last|$s|$e|${DIRTY:+dirty}" >$D/$n.res; echo "[$n] $v  $last"
 }

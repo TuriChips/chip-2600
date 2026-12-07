@@ -1,0 +1,5 @@
+arm HMOVE c=20 HM=$70: 1200 cases, 0 with differences
+arm HMOVE c=30 HM=$70: 1200 cases, 0 with differences
+arm HMOVE c=45 HM=$70: 1200 cases, 0 with differences
+arm HMOVE c=25 HM=$90: 1200 cases, 0 with differences
+TOTAL: 0 differing cases
