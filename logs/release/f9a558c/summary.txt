@@ -1,0 +1,10 @@
+release-check summary: commit f9a558c324701d842b5abbb43a8465b05e2c9bcf
+mvt: PASS | MVT RTL: 54/54 self-tests, 27/27 screenshots (budget 600 frames per self-test; expected 54 and 27) | 2026-12-07T09:06:11Z -> 2026-12-07T09:07:20Z
+tia_random: FAIL(rc=1) | seed 50: 40000 ticks, 0 differing (tick, port) pairs | 2026-12-07T09:07:20Z -> 2026-12-07T09:10:55Z
+system_random: PASS | 0 of 200 seeds differ | 2026-12-07T09:10:55Z -> 2026-12-07T09:32:28Z
+inflight_res: FAIL(rc=1) | part L: 768 cases, 0 line differences | 2026-12-07T09:32:28Z -> 2026-12-07T11:03:33Z
+res_landing: PASS | 0 failures total | 2026-12-07T11:03:33Z -> 2026-12-07T11:14:06Z
+midline_res: FAIL(rc=1) | TOTAL: 240 differing cases | 2026-12-07T11:14:06Z -> 2026-12-07T11:40:00Z
+tia_model: PASS | size read latency (6.5, #341): 0 failures [] | 2026-12-07T11:40:00Z -> 2026-12-07T11:40:39Z
+mvt_model: PASS | mvt model: 27/27 screenshot ROMs match the hardware PNG | 2026-12-07T11:40:39Z -> 2026-12-07T11:58:51Z
+sst: PASS | make[1]: Leaving directory '/home/turichips/tasks/tesla/chip-2600-471' | 2026-12-07T11:58:51Z -> 2026-12-07T12:39:06Z
