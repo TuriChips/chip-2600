@@ -18,7 +18,7 @@ run_item() { # name, command...   -> $D/<name>.log (first line = sha), $D/<name>
   local n=$1; shift; local s e rc
   s=$(now); { echo "commit $FULL${DIRTY:+ ($DIRTY)}"; echo "# $*"; } >$D/$n.log
   "$@" >>$D/$n.log 2>&1; rc=$?; e=$(now)
-  local last; last=$(grep -v '^[[:space:]]*$' $D/$n.log | tail -1 | cut -c1-160)
+  local last; last=$(grep -Ev '^[[:space:]]*$|^make\[' $D/$n.log | tail -1 | cut -c1-160)
   local v=PASS; [ $rc = 0 ] || v="FAIL(rc=$rc)"
   echo "$v|$last|$s|$e|${DIRTY:+dirty}" >$D/$n.res; echo "[$n] $v  $last"
 }
