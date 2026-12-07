@@ -160,6 +160,9 @@ module tia_objpos #(
     // injection depth: same landing either way. The ring is one advance behind the ref's after an HBLANK strobe only once the first-visible-clock freeze
     // (hz) has taken place (`frz`); a start sampled before it (HMOVE pulses carry the decode to the comb's end, HM $60/$70, #391) has no lag: inject 1 deep.
     wire [2:0] sd  = (off | ~frz) ? 3'd1 : 3'd2;
+    // The step-out after a gap of HBLANK updates (a lone extra pulse) is a single advance: NUSIZ of its own colour clock is the next update's, so the enable is
+    // deferred like the visible-strobe one (jA/tA), not taken from the stale value kept across the gap (#470, #447).
+    wire dfr = off | (gap & ~motck);
     wire hz = hold & motck;   // the held reset freezes the counter and ring only in the first visible clock; HMOVE pulses in HBLANK count (spec 6.5, #203)
     always @* begin
         stp = 1'b0; jm = {LAND{1'b0}}; jc = {LAND{1'b0}}; jA = {LAND{1'b0}}; jB = {LAND{1'b0}}; kA = 3'd0; kB = 3'd0;
@@ -172,8 +175,8 @@ module tia_objpos #(
             if (stp) q1 = nxt(qr);
             if ((ph == smp) & ~hz) begin
                 if (ev_main(qr)) m1[sd] = 1'b1;
-                if (off ? |ev_copy(qr) : en_t(ev_copy(qr), nz_s)) c1[sd] = 1'b1;
-                jm[sd] = ev_main(qr); jc[sd] = off ? |ev_copy(qr) : en_t(ev_copy(qr), nz_s); jA[sd] = off & |ev_copy(qr); kA = off ? ev_copy(qr) : 3'd0;
+                if (dfr ? |ev_copy(qr) : en_t(ev_copy(qr), nz_s)) c1[sd] = 1'b1;
+                jm[sd] = ev_main(qr); jc[sd] = dfr ? |ev_copy(qr) : en_t(ev_copy(qr), nz_s); jA[sd] = dfr & |ev_copy(qr); kA = dfr ? ev_copy(qr) : 3'd0;
             end
         end
         // advance 2
@@ -261,7 +264,7 @@ module tia_objpos #(
 
     always @(posedge clk) begin
         if (rst) begin lock_d <= 1'b0; res_d <= 1'b0; mcur <= 1'b0; nza <= 3'd0; gap <= 1'b0; end
-        else if (cc) begin lock_d <= lock_in; res_d <= res; mcur <= motck; gap <= ~|nadv; nza <= nz_s; end   // edge seen at cc ticks only: the level rises on a non-cc tick
+        else if (cc) begin lock_d <= lock_in; res_d <= res; mcur <= motck; gap <= ~|nadv; if (!gap) nza <= nusiz; end   // edge seen at cc ticks only: the level rises on a non-cc tick
         if (rst) begin
             frz <= 1'b0;
             qr <= 6'd0; ph <= 2'd0; sk <= 1'b0; rsk <= 1'b0; hold <= 1'b1; lose <= 1'b0; off <= 1'b0; lkd <= 1'b0; lkc <= 1'b0;   // rst leaves the object as a RES in HBLANK (spec 5)
