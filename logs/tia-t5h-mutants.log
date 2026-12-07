@@ -1,0 +1,10 @@
+== pre449
+FAIL: T5H copy enable line 2 (a=10090 b=29) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+FAIL: T5H copy enable line 2 (a=10091 b=29) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+FAIL: T5H copy enable line 2 (a=11050 b=33) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+FAIL: T5H copy enable line 2 (a=11051 b=33) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+FAIL: T5H copy enable line 2 (a=12090 b=45) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+FAIL: T5H copy enable line 2 (a=12091 b=45) 1 pixel(s) differ, 0 C6 mismatch(es); lit now:
+T5H merged-advance copy-enable scenes: 420  fails=6 checks=937
+FAIL: 6 of 937 checks
+pre449: killed

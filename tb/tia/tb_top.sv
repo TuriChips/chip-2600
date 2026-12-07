@@ -450,10 +450,88 @@ module tb_top;
     end
   endtask
 
+  // ------------------------------------------------------------------ T5H: NUSIZ copy enable when the step-out is advance 1 / advance 2 of a merged pair (spec 6.5 "Start" + "Object clock", chip-2600#457, #447)
+  // Same rule as T5C, but the step-out advance falls in a visible-region HMOVE clock pair.  Spec: one extra pulse in colour clock n gives 2 advances in n and 0 in n + 1
+  // (net zero), so the advances after the pulse sit where plain ticks would have put them, and the step-out of an object that sits at xs (the clock a plain tick
+  // would have used) is advance 1 of the pair for a pulse in clock xs (kd = 1) and advance 2 of the pair for a pulse in clock xs - 1 (kd = 2).  Both advances are
+  // held by the pulse's clock n, so the NUSIZ that decides the copy is the one held in colour clock n: a write whose window opens at pixel s <= n - 68 decides
+  // (new value), a later one does not.  kd = 0 is no pulse (the T5C case: single advance).
+  //  P0 (GRP0 = $80), two ways to place it (the RTL's ring phase differs with how the object was started, so both are covered):
+  //   gm 0: no RES, main copy at pixel 3 after rst, moved right by sh = 0..14 with HMP0 = -min(sh, 8) and HMOVE at line 0 c = 10, the rest (sh - 8) with HMOVE at line 1 c = 2 (comb, HBLANK pulses only);
+  //   gm 1: RESP0 on line 0, main at x0 = 3c - 60 (6.5 landing), moved right by sh = 0, 1, 2 with HMP0 and HMOVE at line 1 c = 2.
+  //  sh picks the step-out clock n (= xs, or xs - 1 for kd = 2) = 2 mod 4, the only clocks a first pulse can have (6.6); gm 0 takes every sh in 0..14 with that, so the write
+  //  (s = 3c - 65 = 1 mod 3) meets each copy at s - n in -1, 0, +1; gm 1 takes x0 (a multiple of 3, 6..39) to get n = 2 mod 4.  HMP0 = $90 (one pulse) and HMOVE at line 2 cycle cp whose first pulse
+  //  (first_pulse, 6.6) is clock 68 + n.  Copy at count 3 / 7 / 15 = NUSIZ 001 / 010 / 100, so only the tested copy changes: main at x0 + sh and copy k at x0 + sh + 16, 32, 64 iff enabled.
+  //  NUSIZ A is written on line 0 (c = 7), B on line 2 at cycle cw.  Checked on lines 2 (the write line) and 3 (B has held, the pulse has net zero motion).  Controls: no write (copy present).
+  //  Expected values: spec rule only; the ref agrees (`tests/tia/ref_t5h.py` replays the same scenes through ref/tia.py; log `logs/tia-t5h-ref.log`).
+  task t5h_run;
+    begin
+      integer kd, kc, gm, sh, dr, x0, cres, xs, nn2, cpp, cwn, sw, ofc, sh1, sh2, ex, eA, eB, ci, k5, cov [0:2][0:2][0:2];
+      reg [2:0] va, vb, en;
+      nsc = 0;
+      for (kd = 0; kd < 3; kd = kd + 1) for (kc = 0; kc < 3; kc = kc + 1) for (ci = 0; ci < 3; ci = ci + 1) cov[kd][kc][ci] = 0;
+      for (kd = 0; kd < 3; kd = kd + 1) for (kc = 0; kc < 3; kc = kc + 1) for (gm = 0; gm < 2; gm = gm + 1) for (sh = 0; sh < 15; sh = sh + 1) begin
+        ofc = (kc == 0) ? 10 : (kc == 1) ? 26 : 58; en = (kc == 0) ? 3'b001 : (kc == 1) ? 3'b010 : 3'b100;
+        x0 = -1;
+        if (gm == 0) begin
+          if (kd == 0 ? (sh <= 2) : (((3 + ofc + sh - (kd == 2 ? 1 : 0)) % 4) == 2)) x0 = 3;
+        end else if (sh <= 2) begin
+          for (k5 = 6; k5 <= 39 && x0 < 0; k5 = k5 + 3) begin
+            if (kd == 0) begin if (k5 == 12) x0 = k5; end
+            else if (((k5 + ofc + sh - (kd == 2 ? 1 : 0)) % 4) == 2) x0 = k5;
+          end
+          ck(x0 >= 0, "T5H: no x0 for this (kd, kc, sh)");
+        end
+        if (x0 >= 0) begin
+          xs = x0 + ofc + sh;              // pixel of the step-out clock a plain tick would use
+          nn2 = xs - (kd == 2 ? 1 : 0);     // the clock that holds the step-out advance (and the pulse)
+          cres = (x0 + 60) / 3; cpp = -1;
+          for (cwn = 20; cwn <= 53; cwn = cwn + 1) if (first_pulse(cwn) == 68 + nn2) cpp = cwn;
+          if (kd != 0) ck(cpp >= 0, "T5H: no HMOVE cycle with its first pulse in the step-out clock");
+          sh1 = (sh > 8) ? 8 : sh; sh2 = sh - sh1;
+          if (kd == 0 || cpp >= 0) for (dr = 0; dr < 3; dr = dr + 1) begin     // dr 0: enable (A = 000, B = copy), 1: cancel (A = copy, B = 000), 2: control (no write, A = copy)
+            va = (dr == 0) ? 3'b000 : en; vb = (dr == 0) ? en : 3'b000;
+            eA = (dr == 0) ? 0 : 1; eB = (dr == 0) ? 1 : 0;
+            for (cwn = 20; cwn <= 61; cwn = cwn + 1) if (dr != 2 || cwn == 20) begin
+              sw = 3 * cwn - 65;
+              if (dr == 2 || (sw >= nn2 - 4 && sw <= nn2 + 4)) begin
+                clear_ops; mode = 0; junk_en = 0; setup_common;
+                W(7, A_NUSIZ0, {5'b0, va}); W(8, A_GRP0, 8'h80);
+                if (gm == 1) begin
+                  W(cres, A_RESP0, 8'h00);
+                  if (sh != 0) begin W(70, A_HMP0, {(4'd0 - sh[3:0]), 4'b0}); W(76 + 2, A_HMOVE, 8'h00); end
+                end else begin
+                  if (sh1 != 0) begin W(9, A_HMP0, {(4'd0 - sh1[3:0]), 4'b0}); W(10, A_HMOVE, 8'h00); end
+                  if (sh2 != 0) begin W(70, A_HMP0, {(4'd0 - sh2[3:0]), 4'b0}); W(76 + 2, A_HMOVE, 8'h00); end
+                end
+                if (kd != 0) begin W(76 + 20, A_HMP0, 8'h90); W(152 + cpp, A_HMOVE, 8'h00); end
+                if (dr != 2) W(152 + cwn, A_NUSIZ0, {5'b0, vb});
+                run_scene(5 * 456);
+                for (k5 = 2; k5 <= 3; k5 = k5 + 1) begin
+                  clear_sets; st[x0 + sh + 8] = 1;
+                  ex = (dr == 2) ? eA : (k5 == 3) ? eB : ((sw <= nn2) ? eB : eA);
+                  if (ex != 0) st[x0 + sh + ((kc == 0) ? 16 : (kc == 1) ? 32 : 64) + 8] = 1;
+                  check_row(k5, -1, "T5H copy enable", kd * 10000 + kc * 1000 + gm * 100 + sh * 10 + dr, cwn);
+                end
+                if (dr != 2) begin
+                  ci = sw - nn2 + 1; if (ci >= 0 && ci <= 2) cov[kd][kc][ci] = cov[kd][kc][ci] + 1;
+                end
+                nsc = nsc + 1;
+              end
+            end
+          end
+        end
+      end
+      for (kd = 0; kd < 3; kd = kd + 1) for (kc = 0; kc < 3; kc = kc + 1) for (ci = 0; ci < 3; ci = ci + 1) ck(cov[kd][kc][ci] > 0, "T5H: write window (before/at/after the step-out clock) never reached for a (kd, kc)");
+      $display("T5H merged-advance copy-enable scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+    end
+  endtask
+
   initial begin
     $dumpfile("build/tb_top.vcd");
     calibrate;
     if ($test$plusargs("t5g_only")) begin t5g_run; $display("checks: %0d  failures: %0d", nchk, fails); if (fails == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", fails, nchk); $finish; end
+    if ($test$plusargs("t5h_only")) begin t5h_run; $display("checks: %0d  failures: %0d", nchk, fails); if (fails == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", fails, nchk); $finish; end
     if ($test$plusargs("t5e_only")) begin t5e_run; $display("checks: %0d  failures: %0d", nchk, fails); if (fails == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", fails, nchk); $finish; end
 
     // ------------------------------------------------------------------ CS: all 16 cs values
@@ -926,6 +1004,7 @@ module tb_top;
 
     t5e_run;
     t5g_run;
+    t5h_run;
     $display("checks: %0d  failures: %0d", nchk, fails);
     if (fails == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", fails, nchk);
     $finish;
