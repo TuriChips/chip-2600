@@ -232,7 +232,7 @@ class Tia:
                 for k in range(nadv_i):
                     st['jd'] += 1
                     fire = False; mainf = False
-                    if st['off'] + k <= st['ub']:           # unchanged advance
+                    if (st['off'] + k <= 1) if i < 2 else (st['off'] == 0):   # unchanged advance: P belongs to <= s+1, M/BL delivered in s (both advances of a pair, spec 6.5, #451/#452)
                         for x in st['recs']:
                             if x[0] == st['jd']: fire = True; mainf = mainf or bool(x[1])
                         st['recs'] = [x for x in st['recs'] if x[0] != st['jd']]

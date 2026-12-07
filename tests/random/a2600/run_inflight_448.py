@@ -17,7 +17,7 @@ BASE = [(22590, 0x2A, 0x4B), (22596, 0x09, 0xC1), (22602, 0x23, 0x7A), (22692, 0
 # (name, nusiz1, RESM1 tick, expected lit pixels or None = compare with the RTL only)
 CASES = [("width 8 (the reproducer)", 0xB9, 23826, range(118, 126)),
          ("width 4", 0xA9, 23826, None), ("width 2", 0x99, 23826, None),
-         ("RESM1 one cycle earlier [OPEN]", 0xB9, 23820, None), ("RESM1 one cycle later", 0xB9, 23832, None), ("RESM1 two cycles later", 0xB9, 23838, None)]
+         ("RESM1 one cycle earlier", 0xB9, 23820, range(118, 126)), ("RESM1 one cycle later", 0xB9, 23832, None), ("RESM1 two cycles later", 0xB9, 23838, None)]
 
 
 def build_stim(ops, n):
@@ -48,8 +48,7 @@ def main():
             d = [k for k in range(min(len(rtl), len(mod))) if any((rtl[k][i] != mod[k][i]) for i in range(len(R.NAMES)) if R.NAMES[i] != "d_out")]
             msg += "; rtl vs model: %d differing ticks%s" % (len(d), "" if not d else ", first %d" % d[0])
             if d: ok = False
-        if not ok and "[OPEN]" in name: ok = None      # a start fired by the 2nd advance of a pair delivered in clock s (belongs to s + 1): ref moves it to L, RTL keeps it; open spec question, not asserted
-        print(("PASS " if ok else "OPEN " if ok is None else "FAIL ") + msg); bad += (ok is False)
+        print(("PASS " if ok else "FAIL ") + msg); bad += (ok is False)
     return 1 if bad else 0
 
 
