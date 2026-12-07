@@ -286,7 +286,9 @@ module tia_objpos #(
                 lose <= 1'b0; lkd <= 1'b0;
                 // A lock whose first update was the last visible clock but one: the lost advance of its 2nd clock (the ref's s+1 reset) falls in HBLANK, where the
                 // ref has no advance to lose, so the ring is one advance further behind than the ph = 2 it was reset to (#233 review, lock at pixel 158).
-                if (lose_e & lkd & ~motck) ph <= 2'd1;
+                // The same when RESMPx fell in that 2nd clock but it is the first HBLANK clock (lock at pixel 159, mcur = 0): there is no advance to keep either, so the
+                // release leaves the ring exactly where the unreleased lock does (spec 6.5 "RESMP is a level gate"; #476, #475 parts I/J).
+                if ((lose_e | (lose & ~mcur)) & lkd & ~motck) ph <= 2'd1;
                 if (motck) sk <= (nadv == 2'd2) & ~hold;
                 else sk <= 1'b0;
             end
