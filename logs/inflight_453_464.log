@@ -1,0 +1,5 @@
+heavy: another heavy job is running; waiting for it to finish...
+PASS M0 width 1  ref (10, 11, 2) no-strobe (10, 11, 2); rtl equal
+PASS M0 width 8  ref (10, 17, 8) no-strobe (10, 17, 8); rtl equal
+PASS BL width 1  ref (10, 11, 2) no-strobe (10, 11, 2); rtl equal
+PASS BL width 8  ref (10, 21, 12) no-strobe (10, 17, 8); rtl equal

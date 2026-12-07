@@ -16,7 +16,7 @@ Same harness as run_res_landing.py (CPU cycle n -> write; COLUP0=$0E, COLUBK=0, 
   J  (--part j, #398, from the #395 review): part I with the start in flight swept over the due column, see part_j.
   K  (--part k, #383, wider sweep from the #376 comment): RESMPx held since line 1, released on line 3 within -9..+10 colour clocks of the lock window, M0 and M1 x NUSIZ 0/5/7 x P at every pixel, see part_k.
   L  (--part l, #403, from the #402 review): RESMP release at the line wrap, P0's RESP0 at line 1 c1 = 72..75, release at (3,18..33), see part_l.  in the default parts since #415 (RTL fixed by #409, 0 differences).
-  M  (--part m, #410): a re-phased start whose L is the first advance of a merged pair (late HMOVE at (4,21/22)); NOT in the default parts until spec 6.5 rules it.
+  M  (--part m, #410): a re-phased start whose L is the first advance of a merged pair (late HMOVE at (4,21/22)); in the default parts since #464 (spec 6.5 "A pair merged in the window's last clock" ruled in #413, ref/tia.py counts the pair's 2nd advance, 0 differences).
   python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g|h|i|j|k|l|m] [--rtl-dir DIR] [--model-only]
 """
 import sys, os, argparse
@@ -281,7 +281,7 @@ def part_l(vvp):
 def part_m(vvp):
     """M (#410, from the #409 review): a start re-phased to L (RESMP lock, and a plain RESM0 strobe) where L's advance is the FIRST of a merged pair (a late HMOVE at
     (4,21)/(4,22) puts visible 2,0,1,1 pulses on the line).  The model takes the pair's second advance after the start (k = 0 -> 1: a width-1 missile is swallowed, as
-    for any start at residue 2, MVT hmove-stuck-widths); the rtl leaves k = 0.  NOT in the default parts until spec 6.5 rules it.
+    for any start at residue 2, MVT hmove-stuck-widths); the rtl leaves k = 0.  Ruled in #413 (the rtl is right): in the default parts since #464.
     Lock: COLUBK 0, COLUP0 $FE, NUSIZ0 w, ENAM0 2, RESMP0 2 at (0,5), HMOVE (1,3), RESM0 (1,30), HMM0 h at (1,40), HMOVE (4,h2), RESMP0 = 0 at (4,c): w 0/$10/$30,
     h $70/$10/$F0/$80, c 22..27, h2 c-4..c+1 (432 cases, 24 line differences on main 028e1ac).  Strobe: the same with RESM0 at (4,c), c 18..33, h2 21/22."""
     bad = n = 0
@@ -338,7 +338,7 @@ def part_k(vvp):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdefghijkl"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdefghijklm"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
     o = ap.parse_args()
     vvp = None if o.model_only else R.build(o.rtl_dir)
     f = 0

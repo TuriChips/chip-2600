@@ -1,0 +1,130 @@
+part A: 33 cases, 0 differences
+part B: 154 cases, 0 with a difference
+part C: 504 cases, 0 with a difference
+part D: 224 cases, 0 with a difference
+part E: 672 cases, 0 with a difference
+part F: 105 cases, 0 with a difference
+part G: 135 cases (3 on the early-landing window), 0 with a difference
+part H: 16 cases (8 with the late start on line 4), 0 differences
+I DIFF nusiz=0 hmp0=F0 resp0 c=73 release at cycle 228 line 4
+  model #..................
+  rtl   ..................#
+I DIFF nusiz=0 hmp0=F0 resp0 c=73 release at cycle 228 line 5
+  model #..................
+  rtl   ..................#
+I DIFF nusiz=0 hmp0=F0 resp0 c=73 release at cycle 228 line 6
+  model #..................
+  rtl   ..................#
+I DIFF nusiz=0 hmp0=F0 resp0 c=73 release at cycle 304 line 4
+  model ..#................
+  rtl   ..#...............#
+I DIFF nusiz=0 hmp0=F0 resp0 c=73 release at cycle 304 line 5
+  model #..................
+  rtl   ..................#
+I DIFF nusiz=0 hmp0=F0 resp0 c=73 release at cycle 304 line 6
+  model #..................
+  rtl   ..................#
+I DIFF nusiz=5 hmp0=F0 resp0 c=72 release at cycle 228 line 4
+  model #..................
+  rtl   ..................#
+I DIFF nusiz=5 hmp0=F0 resp0 c=72 release at cycle 228 line 5
+  model #..................
+  rtl   ..................#
+I DIFF nusiz=5 hmp0=F0 resp0 c=72 release at cycle 228 line 6
+  model #..................
+  rtl   ..................#
+I DIFF nusiz=5 hmp0=F0 resp0 c=72 release at cycle 304 line 4
+  model ..#................
+  rtl   ..#...............#
+I DIFF nusiz=5 hmp0=F0 resp0 c=72 release at cycle 304 line 5
+  model #..................
+  rtl   ..................#
+I DIFF nusiz=5 hmp0=F0 resp0 c=72 release at cycle 304 line 6
+  model #..................
+  rtl   ..................#
+I DIFF nusiz=7 hmp0=00 resp0 c=71 release at cycle 228 line 4
+  model #..................
+  rtl   ..................#
+I DIFF nusiz=7 hmp0=00 resp0 c=71 release at cycle 228 line 5
+  model #..................
+  rtl   ..................#
+I DIFF nusiz=7 hmp0=00 resp0 c=71 release at cycle 228 line 6
+  model #..................
+  rtl   ..................#
+I DIFF nusiz=7 hmp0=00 resp0 c=71 release at cycle 304 line 4
+  model ..#................
+  rtl   ..#...............#
+I DIFF nusiz=7 hmp0=00 resp0 c=71 release at cycle 304 line 5
+  model #..................
+  rtl   ..................#
+I DIFF nusiz=7 hmp0=00 resp0 c=71 release at cycle 304 line 6
+  model #..................
+  rtl   ..................#
+part I: 7110 cases, 18 line differences
+J DIFF nusiz=0 lock 159/160 due 158 release (4,0) line 4
+  model ...................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 158 release (4,0) line 5
+  model #..................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 158 release (4,0) line 6
+  model #..................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 159 release (4,0) line 4
+  model ...................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 159 release (4,0) line 5
+  model #..................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 159 release (4,0) line 6
+  model #..................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 0 release (4,0) line 4
+  model ..#................
+  rtl   ..#...............#
+J DIFF nusiz=0 lock 159/160 due 0 release (4,0) line 5
+  model #..................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 0 release (4,0) line 6
+  model #..................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 1 release (4,0) line 4
+  model ..#................
+  rtl   ..#...............#
+J DIFF nusiz=0 lock 159/160 due 1 release (4,0) line 5
+  model #..................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 1 release (4,0) line 6
+  model #..................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 2 release (4,0) line 4
+  model ..#................
+  rtl   ..#...............#
+J DIFF nusiz=0 lock 159/160 due 2 release (4,0) line 5
+  model #..................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 2 release (4,0) line 6
+  model #..................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 3 release (4,0) line 4
+  model ...................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 3 release (4,0) line 5
+  model #..................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 3 release (4,0) line 6
+  model #..................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 4 release (4,0) line 4
+  model ...................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 4 release (4,0) line 5
+  model #..................
+  rtl   ..................#
+J DIFF nusiz=0 lock 159/160 due 4 release (4,0) line 6
+  model #..................
+  rtl   ..................#
+part J: 126 cases, 21 line differences
+part K: 3812 cases, 0 with a difference
+part L: 768 cases, 0 line differences
+part M: 492 cases, 0 line differences

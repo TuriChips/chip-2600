@@ -223,7 +223,8 @@ class Tia:
             nadv = oc.res_adv if (inres and self.infl[i]) else len(ev)
             nscan = oc.scan_adv if (inres and self.infl[i]) else nadv   # the lit run / scan takes the clock's advances as with no strobe (a pair merged in s+1: both, #448)
             sh = nscan - nadv                               # that pair's 1st advance is the window's: the counter's / the L count's advance is the scan's 2nd
-            nadv_i = nadv if inres else nadv - npre     # the lock's 2 preadvance events are a counter phase shift, not clocks: they are not advances of the L count (#387)
+            split = sh > 0                                  # a pair merged in the window's last clock (spec 6.5, #413): its 1st advance is the window's, its 2nd the 1st counted one
+            nadv_i = nscan if split else nadv if inres else nadv - npre     # the lock's 2 preadvance events are a counter phase shift, not clocks: they are not advances of the L count (#387)
             trk = []
             st = self.infl[i]
             if st is not None and npre and not inres:
@@ -260,7 +261,8 @@ class Tia:
                         dl = self.delay[kind]
                         if dl <= 0: fire += 1; mainf = mainf or bool(ev_m)
                         else: self.pend[i].append([dl, bool(ev_m)])
-                if 0 <= j - sh < len(trk): fire += trk[j - sh][0]; mainf = mainf or trk[j - sh][1]
+                jt = j if split else j - sh
+                if 0 <= jt < len(trk): fire += trk[jt][0]; mainf = mainf or trk[jt][1]
                 fl.append((fire > 0, mainf))
             adv = len(fl)
             if i < 2:
