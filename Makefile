@@ -21,6 +21,10 @@ lint:
 	verilator --lint-only -Wall --top-module $(TOP) -f rtl/files.f
 
 # SingleStepTests 65x02 cross-check of rtl/cpu (spec 9 item 2; a cross-check, not acceptance). Big: run as `heavy make sst`. Fetches into build/sst.
+.PHONY: release-check
+release-check: # one-commit evidence set -> logs/release/<sha>/; run as `heavy make release-check ARGS="--only sst"`
+	scripts/release-check.sh $(ARGS)
+
 .PHONY: sst
 sst:
 	tests/core/run_sst.sh
