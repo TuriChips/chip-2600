@@ -23,6 +23,8 @@
 //   T6M  one HMOVE pulse (HM = 9) and 15 pulses (HM = 7) in the visible region: a 1-px missile is swallowed, widened or clean
 //   T6P  one pulse on a player (GRP0 = 0xB5 and 0x81), 1x: taken at the start decode and at bit 3 (state at x_e lost, state at x_e + 1 drawn twice), refused elsewhere (plain ticks)
 //   T6R  RESM0 on an advance: the reset wins, the missile lands at s + 4 whatever pulse falls in the window
+//   T5E  enable read latency (6.5, #345, #349): ENAMx/ENABL/VDELBL/GRP1 copy, visible, collision, HBLANK-held, seed 185 (`+t5e_only` runs just this, 40 s)
+//   T5G  RESMPx output gate latency (6.5, #340, #440): M0 and M1, lock and release, visible, collision, HBLANK-held lock (`+t5g_only` runs just this, 10 s)
 //   T5R  RES over a start in flight (6.5, #266): HBLANK RES with none in flight (no main copy on its line), over the blank-arm start (3 / 2), player due at s + 1 unchanged
 `timescale 1ns/1ps
 module tb_top;
@@ -84,7 +86,7 @@ module tb_top;
   localparam [5:0] A_VSYNC = 6'h00, A_VBLANK = 6'h01, A_WSYNC = 6'h02, A_RSYNC = 6'h03, A_NUSIZ0 = 6'h04, A_COLUP0 = 6'h06,
                    A_COLUPF = 6'h08, A_COLUBK = 6'h09, A_CTRLPF = 6'h0A, A_RESP0 = 6'h10, A_RESP1 = 6'h11, A_RESM0 = 6'h12,
                    A_RESBL = 6'h14, A_GRP0 = 6'h1B, A_GRP1 = 6'h1C, A_ENAM0 = 6'h1D, A_ENABL = 6'h1F, A_HMP0 = 6'h20,
-                   A_HMM0 = 6'h22, A_HMOVE = 6'h2A, A_CXCLR = 6'h2C;
+                   A_HMM0 = 6'h22, A_NUSIZ1 = 6'h05, A_COLUP1 = 6'h07, A_RESM1 = 6'h13, A_ENAM1 = 6'h1E, A_HMOVE = 6'h2A, A_CXCLR = 6'h2C;
 
   integer rnd;
   task drive(input integer tt);
@@ -209,6 +211,42 @@ module tb_top;
     end
   endtask
 
+
+  // ---- T5E scene (spec 6.5 "Enable read latency", chip-2600#345/#349) ----
+  // kind: 0 ENAM0 on->off, 1 ENAM0 off->on, 2 ENABL on->off, 3 ENABL off->on, 4 VDELBL 0->1 (new 1, old 0: lit->dark), 5 VDELBL 1->0 (dark->lit),
+  //       6 GRP1 write under VDELBL = 1, old 0->1 (dark->lit), 7 GRP1 write under VDELBL = 1, old 1->0 (lit->dark).
+  // wid 8 or 1; pf = 1 puts PF on everywhere (collision scenes); rcyc = absolute RES cycle; tcyc = absolute test write cycle (-1 = none, object stays lit).
+  //       8 ENAM1 on->off, 9 ENAM1 off->on (missile 1: RESM1, NUSIZ1 width, COLUP1, CXM1FB D7).
+  function from_lit(input integer kind); from_lit = (kind == 0 || kind == 2 || kind == 4 || kind == 7 || kind == 8); endfunction
+  function is_m(input integer kind); is_m = (kind < 2 || kind >= 8); endfunction
+  task setup_e(input integer kind, input integer wid, input integer pf, input integer rcyc, input integer tcyc);
+    reg [5:0] ta; reg [7:0] tdat;
+    begin
+      clear_ops; mode = 0; junk_en = 0; setup_common;
+      if (kind < 2) begin
+        W(7, A_NUSIZ0, wid == 8 ? 8'h30 : 8'h00); W(rcyc, A_RESM0, 8'h00);
+        if (kind == 0) W(9, A_ENAM0, 8'h02); else W(9, A_ENAM0, 8'h00);
+        ta = A_ENAM0; tdat = (kind == 0) ? 8'h00 : 8'h02;
+      end else if (kind >= 8) begin
+        W(4, A_COLUP1, 8'h0E); W(8, A_NUSIZ1, wid == 8 ? 8'h30 : 8'h00); W(rcyc, A_RESM1, 8'h00);
+        if (kind == 8) W(9, A_ENAM1, 8'h02); else W(9, A_ENAM1, 8'h00);
+        ta = A_ENAM1; tdat = (kind == 8) ? 8'h00 : 8'h02;
+      end else begin
+        W(8, A_CTRLPF, wid == 8 ? 8'h30 : 8'h00); W(rcyc, A_RESBL, 8'h00);
+        case (kind)
+          2: begin W(9, A_ENABL, 8'h02); ta = A_ENABL; tdat = 8'h00; end
+          3: begin W(9, A_ENABL, 8'h00); ta = A_ENABL; tdat = 8'h02; end
+          4: begin W(9, A_GRP1, 8'h00); W(10, A_ENABL, 8'h02); W(11, 6'h27, 8'h00); ta = 6'h27; tdat = 8'h01; end
+          5: begin W(9, A_GRP1, 8'h00); W(10, A_ENABL, 8'h02); W(11, 6'h27, 8'h01); ta = 6'h27; tdat = 8'h00; end
+          6: begin W(9, A_GRP1, 8'h00); W(10, A_ENABL, 8'h02); W(11, 6'h27, 8'h01); ta = A_GRP1; tdat = 8'h00; end
+          default: begin W(9, A_ENABL, 8'h02); W(10, A_GRP1, 8'h00); W(11, A_ENABL, 8'h00); W(12, 6'h27, 8'h01); ta = A_GRP1; tdat = 8'h00; end
+        endcase
+      end
+      if (pf != 0) begin W(13, 6'h0D, 8'hF0); W(14, 6'h0E, 8'hFF); W(15, 6'h0F, 8'hFF); end
+      if (tcyc >= 0) W(tcyc, ta, tdat);
+    end
+  endtask
+
   task clear_sets;
     integer k; begin for (k = 0; k < 512; k = k + 1) begin st[k] = 0; pl[k] = 0; end end
   endtask
@@ -219,9 +257,282 @@ module tb_top;
   reg [7:0] cur;
   reg okv;
 
+  // ------------------------------------------------------------------ T5E: enable read latency (spec 6.5, chip-2600#345, #349)
+  // Pixel p of a line is colour clock 68 + p, and output(p) = EN(68 + p - 1) & geometry (6.5): a write in cycle c is new from clock 3c + 3 (4.3 C4), pixel
+  // s = 3c - 65, so p <= s still sees the old EN and p >= s + 1 the new one.  Positions are measured in a baseline scene (the object kept lit), never assumed.
+  //  (kinds 8, 9 = ENAM1, added after Beru's review of #438)
+  //  (1) visible: width 8, lit set x0..x0+7, write at s = x0-3 .. x0+10, RES c = 40/41/42 (3 sub-cycle phases), all 8 kinds (M0, ball, VDELBL, GRP1 copy, both directions)
+  //  (2) collision: width 1 against full PF (CXM0FB / CXBLPF D7, CXCLR on line 3): the pixel x0 is the only one, set iff it is lit
+  //  (3) HBLANK: RES at c = 72 / 73 on line 1 starts the width-8 object at 155 / 158 so its ring is held lit through HBLANK; writes at c = 20..25 of line 3
+  //  (4) the seed-185 case of 6.5: P1 and the ball held lit in HBLANK, GRP1 = $60 at line 3 c19 -> CXP1FB D6 stays 0
+  task t5e_run;
+    begin
+      integer kind, rc, cw, s, x0, xs, wn, p, ca, hits, mm, enx, ntt, sdd, ok_c, mism;
+      integer covp [0:9];
+      reg [7:0] dv; reg want, enb, gm, fl;
+      nsc = 0;
+      for (kind = 0; kind < 10; kind = kind + 1) covp[kind] = 0;
+      for (kind = 0; kind < 10; kind = kind + 1)
+        for (rc = 40; rc < 43; rc = rc + 1) begin
+          setup_e((kind >= 8) ? 8 : (kind < 2) ? 0 : 2, 8, 0, rc, -1); run_scene(4 * 456);
+          x0 = -1; for (x = 159; x >= 0; x = x - 1) if (lit(3, x)) x0 = x;
+          ck(x0 >= 0, "T5E baseline: object not found on line 3");
+          if (x0 >= 0) for (cw = 0; cw < 76; cw = cw + 1) begin
+            s = 3 * cw - 65;
+            if (s >= x0 - 3 && s <= x0 + 10) begin
+              setup_e(kind, 8, 0, rc, 228 + cw); run_scene(4 * 456);
+              clear_sets; fl = from_lit(kind);
+              for (p = x0; p < x0 + 8; p = p + 1) st[p + 8] = fl ? (p <= s) : (p >= s + 1);
+              check_row(3, -1, "T5E visible", kind * 100 + rc, cw);
+              if (s >= x0 && s <= x0 + 7) covp[kind] = covp[kind] + 1;
+              nsc = nsc + 1;
+            end
+          end
+        end
+      for (kind = 0; kind < 10; kind = kind + 1) ck(covp[kind] >= 3, "T5E: write inside the lit span reached too few times for a kind");
+      $display("T5E (1) visible pixel scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+
+      // (2) collision input
+      nsc = 0;
+      for (kind = 0; kind < 10; kind = kind + 1)
+        for (rc = 40; rc < 43; rc = rc + 1) begin
+          setup_e((kind >= 8) ? 8 : (kind < 2) ? 0 : 2, 1, 0, rc, -1); run_scene(4 * 456);
+          x0 = -1; for (x = 159; x >= 0; x = x - 1) if (lit(3, x)) x0 = x;
+          ck(x0 >= 0, "T5E baseline (width 1): object not found on line 3");
+          if (x0 >= 0) for (cw = 0; cw < 76; cw = cw + 1) begin
+            s = 3 * cw - 65;
+            if (s >= x0 - 3 && s <= x0 + 3) begin
+              setup_e(kind, 1, 1, rc, 228 + cw);
+              W(228 + 2, A_CXCLR, 8'h00); R(304 + 10, (kind < 2) ? 6'h04 : (kind >= 8) ? 6'h05 : 6'h06);
+              run_scene(5 * 456);
+              fl = from_lit(kind);
+              want = fl ? (x0 <= s) : (x0 >= s + 1);
+              ck(r_dout[6 * (304 + 10) + 5 + OFF][1] === want, "T5E collision D7 differs from the one-colour-clock-late rule");
+              nsc = nsc + 1;
+            end
+          end
+        end
+      $display("T5E (2) collision scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+
+      // (3) object held lit in HBLANK
+      nsc = 0;
+      for (kind = 0; kind < 10; kind = kind + 1)
+        for (rc = 72; rc < 74; rc = rc + 1) begin
+          setup_e((kind >= 8) ? 8 : (kind < 2) ? 0 : 2, 8, 0, 76 + rc, -1); run_scene(4 * 456);
+          xs = 160; for (x = 159; x >= 100; x = x - 1) if (lit(3, x)) xs = x;
+          wn = 0; for (x = 0; x < 40; x = x + 1) if (lit(3, x) && wn == x) wn = wn + 1;
+          ck(xs < 160 && wn >= 1, "T5E baseline HBLANK: object not parked lit at the line end");
+          for (cw = 20; cw <= 25; cw = cw + 1) begin
+            setup_e(kind, 8, 0, 76 + rc, 228 + cw); run_scene(4 * 456);
+            clear_sets; fl = from_lit(kind);
+            for (p = 0; p < 160; p = p + 1) begin
+              gm = (p >= xs) || (p < wn);
+              enb = (68 + p - 1 >= 3 * cw + 3) ? !fl : fl;       // EN one colour clock before the pixel's clock
+              st[p + 8] = gm && enb;
+            end
+            check_row(3, -1, "T5E HBLANK", kind * 100 + rc, cw);
+            nsc = nsc + 1;
+          end
+        end
+      $display("T5E (3) HBLANK-held scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+
+      // (4) seed 185 (chip-2600#345): NUSIZ1 = $87, CTRLPF = $DF, GRP1 = $87, ENABL = $C3, VDELBL = $F3, RESP1 line 1 c64, RESBL line 1 c73, GRP1 = $60 line 3 c19,
+      // CXP1FB read at line 4 c16: D6 (P1.BL) stays 0.  Neighbouring write cycles are only printed.
+      nsc = 0;
+      for (cw = 17; cw <= 21; cw = cw + 1) begin
+        clear_ops; mode = 0; junk_en = 0; setup_common;
+        W(8, 6'h05, 8'h87); W(9, A_CTRLPF, 8'hDF); W(10, A_GRP1, 8'h87); W(11, A_ENABL, 8'hC3); W(12, 6'h27, 8'hF3);
+        W(76 + 64, A_RESP1, 8'h00); W(76 + 73, A_RESBL, 8'h00);
+        W(228 + cw, A_GRP1, 8'h60); R(304 + 16, 6'h03);
+        run_scene(5 * 456);
+        dv = {r_dout[6 * (304 + 16) + 5 + OFF], 6'h00};
+        $display("   T5E (4) GRP1 = $60 at line 3 c%0d: CXP1FB D7 D6 = %b", cw, r_dout[6 * (304 + 16) + 5 + OFF]);
+        if (cw == 19) ck(r_dout[6 * (304 + 16) + 5 + OFF][0] === 1'b0, "T5E seed 185: CXP1FB D6 set (ball seen without the read latency)");
+        nsc = nsc + 1;
+      end
+      $display("T5E (4) seed-185 scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+    end
+  endtask
+
+
+  // ------------------------------------------------------------------ T5G: RESMPx output gate latency (spec 6.5 "RESMPx output gate", chip-2600#340, #440)
+  // The missile's output in colour clock n is ENAMx(n-1) & ~RESMPx(n-1): a RESMP0 write in cycle c (new from clock 3c + 3, pixel s = 3c - 65) gates the
+  // missile from pixel s + 1 (lock 0 -> 1: lit -> dark; release 1 -> 0: dark -> lit), pixel s still sees the old RESMP0.  The lock reset is the other path
+  // (no delay), so the scenes keep the write out of the lock window n, n + 1 of P0's main copy: P0 is far from M0 for the lock (kind 0), and the release
+  // (kind 1) is written at s >= n + 2 = xP + 4 (RESMP0 = 1 in both n and n + 1, so on this line M0 draws from L = n + 4 = xP + 6, spec 6.5 "RESMP is a level
+  // gate"), xP = P0's first pixel measured in a baseline scene (GRP0 = $FF, M0 dark under RESMP0 = 1).  Other positions are measured the same way.
+  //  kinds 0, 1: M0; kinds 2, 3: M1 (RESM1, NUSIZ1, COLUP1, RESMP1, CXM1FB).  Even kind: lock 0 -> 1 (M from RESMx at c = rc); odd kind: release 1 -> 0 (RESMP0 = 1 held from line 1, released in HBLANK of line 3 in the baseline)
+  //  (1) visible, width 8, s = x0-3 .. x0+10 (kind 1: s >= x0), 3 sub-cycle phases;  (2) collision D7 of CXM0FB, width 1 against full PF
+  //  (3) HBLANK, lock only (kinds 0, 2): M held lit through HBLANK (RESM0 at line 1 c72/c73, ring parked), writes at c20..25 of line 3.  Not done for the release:
+  //      the ring of a locked missile is not parked across the line end, so the case has no clean expectation in the spec
+  task setup_g(input integer kind, input integer wid, input integer pf, input integer rcyc, input integer tcyc);
+    reg m1; reg dr;   // m1: missile 1 (kinds 2, 3); dr: release (kinds 1, 3)
+    begin
+      m1 = (kind >= 2); dr = (kind % 2 == 1);
+      clear_ops; mode = 0; junk_en = 0; setup_common;
+      if (!m1) begin W(7, A_NUSIZ0, wid == 8 ? 8'h30 : 8'h00); W(8, A_ENAM0, 8'h02); end
+      else begin W(4, A_COLUP1, 8'h0E); W(8, A_NUSIZ1, wid == 8 ? 8'h30 : 8'h00); W(11, A_ENAM1, 8'h02); end
+      if (!dr) begin W(76 + 25, m1 ? A_RESP1 : A_RESP0, 8'h00); W(rcyc, m1 ? A_RESM1 : A_RESM0, 8'h00); end
+      else begin W(9, m1 ? 6'h29 : 6'h28, 8'h02); W(rcyc, m1 ? A_RESP1 : A_RESP0, 8'h00); if (tcyc < 0) W(10, m1 ? A_GRP1 : A_GRP0, 8'hFF); end
+      if (pf != 0) begin W(13, 6'h0D, 8'hF0); W(14, 6'h0E, 8'hFF); W(15, 6'h0F, 8'hFF); end
+      if (tcyc >= 0) W(tcyc, m1 ? 6'h29 : 6'h28, dr ? 8'h00 : 8'h02);
+    end
+  endtask
+
+  task t5g_run;
+    begin
+      integer kind, rc, cw, s, x0, xs, wn, p, lo, hi;
+      reg want, enb, gm, fl;
+      integer covg [0:3];
+      nsc = 0; for (kind = 0; kind < 4; kind = kind + 1) covg[kind] = 0;
+      for (kind = 0; kind < 4; kind = kind + 1)
+        for (rc = 40; rc < 43; rc = rc + 1) begin
+          setup_g(kind, 8, 0, rc - ((kind % 2 == 1) ? 2 : 0), -1); run_scene(4 * 456);
+          x0 = -1; for (x = 159; x >= 0; x = x - 1) if (lit(3, x)) x0 = x;
+          if (kind % 2 == 1 && x0 >= 0) x0 = x0 + 6;     // lock line, RESMP0 = 1 in n and n + 1 (n = xP + 2): L = n + 4 (spec 6.5), M0 draws from xP + 6
+          ck(x0 >= 0, "T5G baseline: M0 (kind 1: P0) not found on line 3");
+          if (x0 >= 0) for (cw = 0; cw < 76; cw = cw + 1) begin
+            s = 3 * cw - 65;
+            if (s >= x0 - 3 + kind % 2 && s <= x0 + 10) begin
+              setup_g(kind, 8, 0, rc - ((kind % 2 == 1) ? 2 : 0), 228 + cw); run_scene(4 * 456);
+              clear_sets; fl = (kind % 2 == 0);
+              for (p = x0; p < x0 + 8; p = p + 1) st[p + 8] = fl ? (p <= s) : (p >= s + 1);
+              check_row(3, -1, "T5G visible", kind * 100 + rc, cw);
+              if (s >= x0 && s <= x0 + 7) covg[kind] = covg[kind] + 1;
+              nsc = nsc + 1;
+            end
+          end
+        end
+      ck(covg[0] >= 3 && covg[1] >= 3 && covg[2] >= 3 && covg[3] >= 3, "T5G: write inside the lit span reached too few times");
+      $display("T5G (1) visible pixel scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+
+      nsc = 0;
+      for (kind = 0; kind < 4; kind = kind + 1)
+        for (rc = 40; rc < 43; rc = rc + 1) begin
+          setup_g(kind, 1, 0, rc - ((kind % 2 == 1) ? 2 : 0), -1); run_scene(4 * 456);
+          x0 = -1; for (x = 159; x >= 0; x = x - 1) if (lit(3, x)) x0 = x;
+          if (kind % 2 == 1 && x0 >= 0) x0 = x0 + 6;
+          ck(x0 >= 0, "T5G baseline (width 1): M0 (kind 1: P0) not found on line 3");
+          if (x0 >= 0) for (cw = 0; cw < 76; cw = cw + 1) begin
+            s = 3 * cw - 65;
+            if (s >= x0 - 3 + kind % 2 && s <= x0 + 3) begin
+              setup_g(kind, 1, 1, rc - ((kind % 2 == 1) ? 2 : 0), 228 + cw);
+              W(228 + 2, A_CXCLR, 8'h00); R(304 + 10, (kind >= 2) ? 6'h05 : 6'h04);
+              run_scene(5 * 456);
+              want = (kind % 2 == 0) ? (x0 <= s) : (x0 >= s + 1);
+              ck(r_dout[6 * (304 + 10) + 5 + OFF][1] === want, "T5G collision D7 differs from the one-colour-clock-late rule");
+              nsc = nsc + 1;
+            end
+          end
+        end
+      $display("T5G (2) collision scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+
+      nsc = 0;
+      for (kind = 0; kind < 4; kind = kind + 2)
+        for (rc = 72; rc < 74; rc = rc + 1) begin
+          setup_g(kind, 8, 0, 76 + rc, -1); run_scene(4 * 456);
+          xs = 160; for (x = 159; x >= 100; x = x - 1) if (lit(3, x)) xs = x;
+          wn = 0; for (x = 0; x < 40; x = x + 1) if (lit(3, x) && wn == x) wn = wn + 1;
+          ck(xs < 160 && wn >= 1, "T5G baseline HBLANK: M0 not parked lit at the line end");
+          for (cw = 20; cw <= 25; cw = cw + 1) begin
+            setup_g(kind, 8, 0, 76 + rc, 228 + cw); run_scene(4 * 456);
+            clear_sets; fl = (kind % 2 == 0);
+            for (p = 0; p < 160; p = p + 1) begin
+              gm = (p >= xs) || (p < wn);
+              enb = (68 + p - 1 >= 3 * cw + 3) ? !fl : fl;
+              st[p + 8] = gm && enb;
+            end
+            check_row(3, -1, "T5G HBLANK", kind * 100 + rc, cw);
+            nsc = nsc + 1;
+          end
+        end
+      $display("T5G (3) HBLANK-held scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+    end
+  endtask
+
+  // ------------------------------------------------------------------ T5H: NUSIZ copy enable when the step-out is advance 1 / advance 2 of a merged pair (spec 6.5 "Start" + "Object clock", chip-2600#457, #447)
+  // Same rule as T5C, but the step-out advance falls in a visible-region HMOVE clock pair.  Spec: one extra pulse in colour clock n gives 2 advances in n and 0 in n + 1
+  // (net zero), so the advances after the pulse sit where plain ticks would have put them, and the step-out of an object that sits at xs (the clock a plain tick
+  // would have used) is advance 1 of the pair for a pulse in clock xs (kd = 1) and advance 2 of the pair for a pulse in clock xs - 1 (kd = 2).  Both advances are
+  // held by the pulse's clock n, so the NUSIZ that decides the copy is the one held in colour clock n: a write whose window opens at pixel s <= n - 68 decides
+  // (new value), a later one does not.  kd = 0 is no pulse (the T5C case: single advance).
+  //  P0 (GRP0 = $80), two ways to place it (the RTL's ring phase differs with how the object was started, so both are covered):
+  //   gm 0: no RES, main copy at pixel 3 after rst, moved right by sh = 0..14 with HMP0 = -min(sh, 8) and HMOVE at line 0 c = 10, the rest (sh - 8) with HMOVE at line 1 c = 2 (comb, HBLANK pulses only);
+  //   gm 1: RESP0 on line 0, main at x0 = 3c - 60 (6.5 landing), moved right by sh = 0, 1, 2 with HMP0 and HMOVE at line 1 c = 2.
+  //  sh picks the step-out clock n (= xs, or xs - 1 for kd = 2) = 2 mod 4, the only clocks a first pulse can have (6.6); gm 0 takes every sh in 0..14 with that, so the write
+  //  (s = 3c - 65 = 1 mod 3) meets each copy at s - n in -1, 0, +1; gm 1 takes x0 (a multiple of 3, 6..39) to get n = 2 mod 4.  HMP0 = $90 (one pulse) and HMOVE at line 2 cycle cp whose first pulse
+  //  (first_pulse, 6.6) is clock 68 + n.  Copy at count 3 / 7 / 15 = NUSIZ 001 / 010 / 100, so only the tested copy changes: main at x0 + sh and copy k at x0 + sh + 16, 32, 64 iff enabled.
+  //  NUSIZ A is written on line 0 (c = 7), B on line 2 at cycle cw.  Checked on lines 2 (the write line) and 3 (B has held, the pulse has net zero motion).  Controls: no write (copy present).
+  //  Expected values: spec rule only; the ref agrees (`tests/tia/ref_t5h.py` replays the same scenes through ref/tia.py; log `logs/tia-t5h-ref.log`).
+  task t5h_run;
+    begin
+      integer kd, kc, gm, sh, dr, x0, cres, xs, nn2, cpp, cwn, sw, ofc, sh1, sh2, ex, eA, eB, ci, k5, cov [0:2][0:2][0:2];
+      reg [2:0] va, vb, en;
+      nsc = 0;
+      for (kd = 0; kd < 3; kd = kd + 1) for (kc = 0; kc < 3; kc = kc + 1) for (ci = 0; ci < 3; ci = ci + 1) cov[kd][kc][ci] = 0;
+      for (kd = 0; kd < 3; kd = kd + 1) for (kc = 0; kc < 3; kc = kc + 1) for (gm = 0; gm < 2; gm = gm + 1) for (sh = 0; sh < 15; sh = sh + 1) begin
+        ofc = (kc == 0) ? 10 : (kc == 1) ? 26 : 58; en = (kc == 0) ? 3'b001 : (kc == 1) ? 3'b010 : 3'b100;
+        x0 = -1;
+        if (gm == 0) begin
+          if (kd == 0 ? (sh <= 2) : (((3 + ofc + sh - (kd == 2 ? 1 : 0)) % 4) == 2)) x0 = 3;
+        end else if (sh <= 2) begin
+          for (k5 = 6; k5 <= 39 && x0 < 0; k5 = k5 + 3) begin
+            if (kd == 0) begin if (k5 == 12) x0 = k5; end
+            else if (((k5 + ofc + sh - (kd == 2 ? 1 : 0)) % 4) == 2) x0 = k5;
+          end
+          ck(x0 >= 0, "T5H: no x0 for this (kd, kc, sh)");
+        end
+        if (x0 >= 0) begin
+          xs = x0 + ofc + sh;              // pixel of the step-out clock a plain tick would use
+          nn2 = xs - (kd == 2 ? 1 : 0);     // the clock that holds the step-out advance (and the pulse)
+          cres = (x0 + 60) / 3; cpp = -1;
+          for (cwn = 20; cwn <= 53; cwn = cwn + 1) if (first_pulse(cwn) == 68 + nn2) cpp = cwn;
+          if (kd != 0) ck(cpp >= 0, "T5H: no HMOVE cycle with its first pulse in the step-out clock");
+          sh1 = (sh > 8) ? 8 : sh; sh2 = sh - sh1;
+          if (kd == 0 || cpp >= 0) for (dr = 0; dr < 3; dr = dr + 1) begin     // dr 0: enable (A = 000, B = copy), 1: cancel (A = copy, B = 000), 2: control (no write, A = copy)
+            va = (dr == 0) ? 3'b000 : en; vb = (dr == 0) ? en : 3'b000;
+            eA = (dr == 0) ? 0 : 1; eB = (dr == 0) ? 1 : 0;
+            for (cwn = 20; cwn <= 61; cwn = cwn + 1) if (dr != 2 || cwn == 20) begin
+              sw = 3 * cwn - 65;
+              if (dr == 2 || (sw >= nn2 - 4 && sw <= nn2 + 4)) begin
+                clear_ops; mode = 0; junk_en = 0; setup_common;
+                W(7, A_NUSIZ0, {5'b0, va}); W(8, A_GRP0, 8'h80);
+                if (gm == 1) begin
+                  W(cres, A_RESP0, 8'h00);
+                  if (sh != 0) begin W(70, A_HMP0, {(4'd0 - sh[3:0]), 4'b0}); W(76 + 2, A_HMOVE, 8'h00); end
+                end else begin
+                  if (sh1 != 0) begin W(9, A_HMP0, {(4'd0 - sh1[3:0]), 4'b0}); W(10, A_HMOVE, 8'h00); end
+                  if (sh2 != 0) begin W(70, A_HMP0, {(4'd0 - sh2[3:0]), 4'b0}); W(76 + 2, A_HMOVE, 8'h00); end
+                end
+                if (kd != 0) begin W(76 + 20, A_HMP0, 8'h90); W(152 + cpp, A_HMOVE, 8'h00); end
+                if (dr != 2) W(152 + cwn, A_NUSIZ0, {5'b0, vb});
+                run_scene(5 * 456);
+                for (k5 = 2; k5 <= 3; k5 = k5 + 1) begin
+                  clear_sets; st[x0 + sh + 8] = 1;
+                  ex = (dr == 2) ? eA : (k5 == 3) ? eB : ((sw <= nn2) ? eB : eA);
+                  if (ex != 0) st[x0 + sh + ((kc == 0) ? 16 : (kc == 1) ? 32 : 64) + 8] = 1;
+                  check_row(k5, -1, "T5H copy enable", kd * 10000 + kc * 1000 + gm * 100 + sh * 10 + dr, cwn);
+                end
+                if (dr != 2) begin
+                  ci = sw - nn2 + 1; if (ci >= 0 && ci <= 2) cov[kd][kc][ci] = cov[kd][kc][ci] + 1;
+                end
+                nsc = nsc + 1;
+              end
+            end
+          end
+        end
+      end
+      for (kd = 0; kd < 3; kd = kd + 1) for (kc = 0; kc < 3; kc = kc + 1) for (ci = 0; ci < 3; ci = ci + 1) ck(cov[kd][kc][ci] > 0, "T5H: write window (before/at/after the step-out clock) never reached for a (kd, kc)");
+      $display("T5H merged-advance copy-enable scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
+    end
+  endtask
+
   initial begin
     $dumpfile("build/tb_top.vcd");
     calibrate;
+    if ($test$plusargs("t5g_only")) begin t5g_run; $display("checks: %0d  failures: %0d", nchk, fails); if (fails == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", fails, nchk); $finish; end
+    if ($test$plusargs("t5h_only")) begin t5h_run; $display("checks: %0d  failures: %0d", nchk, fails); if (fails == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", fails, nchk); $finish; end
+    if ($test$plusargs("t5e_only")) begin t5e_run; $display("checks: %0d  failures: %0d", nchk, fails); if (fails == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", fails, nchk); $finish; end
 
     // ------------------------------------------------------------------ CS: all 16 cs values
     for (cv = 0; cv < 16; cv = cv + 1) begin
@@ -691,6 +1002,9 @@ module tb_top;
       $display("T5C copy-enable scenes: %0d  fails=%0d checks=%0d", nsc, fails, nchk);
     end
 
+    t5e_run;
+    t5g_run;
+    t5h_run;
     $display("checks: %0d  failures: %0d", nchk, fails);
     if (fails == 0) $display("PASS"); else $display("FAIL: %0d of %0d checks", fails, nchk);
     $finish;
