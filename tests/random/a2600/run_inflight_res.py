@@ -17,9 +17,10 @@ Same harness as run_res_landing.py (CPU cycle n -> write; COLUP0=$0E, COLUBK=0, 
   K  (--part k, #383, wider sweep from the #376 comment): RESMPx held since line 1, released on line 3 within -9..+10 colour clocks of the lock window, M0 and M1 x NUSIZ 0/5/7 x P at every pixel, see part_k.
   L  (--part l, #403, from the #402 review): RESMP release at the line wrap, P0's RESP0 at line 1 c1 = 72..75, release at (3,18..33), see part_l.  in the default parts since #415 (RTL fixed by #409, 0 differences).
   M  (--part m, #410): a re-phased start whose L is the first advance of a merged pair (late HMOVE at (4,21/22)); in the default parts since #464 (spec 6.5 "A pair merged in the window's last clock" ruled in #413, ref/tia.py counts the pair's 2nd advance, 0 differences).
-  N  (--part n, #483, bug #482): RESMP relock 0 -> 1 in the lock's n / n + 1 around the line end, see part_n; opt-in until #482 is fixed.
+  N  (--part n, #483, bug #482): RESMP relock 0 -> 1 in the lock's n / n + 1 around the line end, see part_n; in the default parts since #486 (RTL fixed by #485, 0 differences).
   O  (--part o, #483): late HMOVE pulses around a release in n + 1, see part_o.
-  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g|h|i|j|k|l|m|n|o] [--rtl-dir DIR] [--model-only]
+  P  (--part p, #486, from the #485 review): RESMP relock in n + 1 of a lock wholly in HBLANK (P0 carried by HMOVE), see part_p.
+  python3 tests/random/a2600/run_inflight_res.py [--part a|b|c|d|e|f|g|h|i|j|k|l|m|n|o|p] [--rtl-dir DIR] [--model-only]
 """
 import sys, os, argparse
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -356,6 +357,30 @@ def part_o(vvp):
     print("part O: %d cases, %d line differences" % (n, bad)); return bad
 
 
+def part_p(vvp):
+    """P (#486, from the #485 review): RESMP relock (0 -> 1) in n + 1 of a lock that lies wholly in HBLANK (spec 6.5 "RESMP is a level gate").  P0 by RESP0 (1,73..75) x HMP0
+    0/$F0/$E0 at (1,64) + HMOVE (2,4), then HMP0 $70/$30 at (3,40) + HMOVE (4,0) carry it through scan bit 1 -> 2.  COLUP0 $0E, COLUBK 0, CTRLPF 0, ENAM0 2, NUSIZ0 0/5.
+    RESMP0 = 2 at (1,10), released (3,60), relocked at (4,1..14), released (5,20).  Lines 4-6 per pixel, rtl vs model (504 cases).  0 differences on #485;
+    on main 0011b28: 8 line differences (e.g. nz 0, RESP0 (1,75), HMP0 $00/$30, relock (4,9): M0 at 4, model 5)."""
+    bad = n = 0
+    for nz in (0, 5):
+        for hm in (0, 0xF0, 0xE0):
+            for c1 in (73, 74, 75):
+                for h2 in (0x70, 0x30):
+                    for rl in range(4 * 76 + 1, 4 * 76 + 15):
+                        w = {1: (0x06, 0x0E), 2: (0x09, 0), 3: (0x04, nz), 4: (0x0A, 0), 6: (0x1D, 0x02), 10: (0x28, 2), 76 + 64: (0x20, hm), 76 + c1: (0x10, 0), 152 + 4: (0x2A, 0),
+                             228 + 40: (0x20, h2), 3 * 76 + 60: (0x28, 0), 4 * 76: (0x2A, 0), rl: (0x28, 2), 5 * 76 + 20: (0x28, 0)}
+                        stim, mod = run(w, 7); n += 1
+                        if vvp:
+                            r = R.sim(vvp, stim, "in")
+                            for L in (4, 5, 6):
+                                F = line_start(mod, L); m = px(mod, F, 0); rr = px(r, F, 1)
+                                if rr != m:
+                                    bad += 1
+                                    print("P DIFF nusiz=%d HMP0=%02X RESP0 (1,%d) HMP0b=%02X relock cycle %d line %d: model %s rtl %s" % (nz, hm, c1, h2, rl, L, [x for x in range(160) if m[x]], [x for x in range(160) if rr[x]]))
+    print("part P: %d cases, %d line differences" % (n, bad)); return bad
+
+
 def part_k(vvp):
     """K (#383, from the #376 comment's wider sweep): RESMPx held since line 1, released on line 3 at every phase within about +-9 colour clocks of the lock
     window relative to the player's first pixel P (3 * c2 - 65 - P = nz-window - 9 .. + 10), P at every pixel (RESPx c1 = 23..75 x HMPx 0/$F0/$E0 + HMOVE),
@@ -386,7 +411,7 @@ def part_k(vvp):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdefghijklmo"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("--part", default="abcdefghijklmnop"); ap.add_argument("--rtl-dir", default=ROOT); ap.add_argument("--model-only", action="store_true")
     o = ap.parse_args()
     vvp = None if o.model_only else R.build(o.rtl_dir)
     f = 0
@@ -405,4 +430,5 @@ if __name__ == "__main__":
     if "m" in o.part: f += part_m(vvp)
     if "n" in o.part: f += part_n(vvp)
     if "o" in o.part: f += part_o(vvp)
+    if "p" in o.part: f += part_p(vvp)
     sys.exit(1 if f else 0)
