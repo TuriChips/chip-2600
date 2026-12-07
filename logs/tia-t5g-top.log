@@ -1,0 +1,6 @@
+calibration: blk first falls 131 ticks after rst, origin -5 ticks after rst, scenes start 907 ticks after rst
+T5G (1) visible pixel scenes: 54  fails=0 checks=68
+T5G (2) collision scenes: 24  fails=0 checks=104
+T5G (3) HBLANK-held scenes: 24  fails=0 checks=132
+checks: 132  failures: 0
+PASS

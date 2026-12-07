@@ -221,6 +221,8 @@ class Tia:
             kind = 'p' if i < 2 else 'm' if i < 4 else 'b'
             inres = bool(res[i])
             nadv = oc.res_adv if (inres and self.infl[i]) else len(ev)
+            nscan = oc.scan_adv if (inres and self.infl[i]) else nadv   # the lit run / scan takes the clock's advances as with no strobe (a pair merged in s+1: both, #448)
+            sh = nscan - nadv                               # that pair's 1st advance is the window's: the counter's / the L count's advance is the scan's 2nd
             nadv_i = nadv if inres else nadv - npre     # the lock's 2 preadvance events are a counter phase shift, not clocks: they are not advances of the L count (#387)
             trk = []
             st = self.infl[i]
@@ -230,7 +232,7 @@ class Tia:
                 for k in range(nadv_i):
                     st['jd'] += 1
                     fire = False; mainf = False
-                    if st['off'] + k <= st['ub']:           # unchanged advance
+                    if (st['off'] + k <= 1) if i < 2 else (st['off'] == 0):   # unchanged advance: P belongs to <= s+1, M/BL delivered in s (both advances of a pair, spec 6.5, #451/#452)
                         for x in st['recs']:
                             if x[0] == st['jd']: fire = True; mainf = mainf or bool(x[1])
                         st['recs'] = [x for x in st['recs'] if x[0] != st['jd']]
@@ -245,10 +247,10 @@ class Tia:
                 st['off'] += 1
                 if st['kk'] >= st['lc']: self.infl[i] = None
             fl = []
-            for j in range(nadv):                           # per advance: first pending starts that mature, then new ones
+            for j in range(nscan):                          # per advance: first pending starts that mature, then new ones
                 fire = 0; mainf = False
-                if j < len(ev):
-                    ev_m, ev_c = ev[j]
+                if 0 <= j - sh < len(ev):
+                    ev_m, ev_c = ev[j - sh]
                     for x in self.pend[i]:
                         x[0] -= 1
                     done = [x for x in self.pend[i] if x[0] <= 0]
@@ -258,7 +260,7 @@ class Tia:
                         dl = self.delay[kind]
                         if dl <= 0: fire += 1; mainf = mainf or bool(ev_m)
                         else: self.pend[i].append([dl, bool(ev_m)])
-                if j < len(trk): fire += trk[j][0]; mainf = mainf or trk[j][1]
+                if 0 <= j - sh < len(trk): fire += trk[j - sh][0]; mainf = mainf or trk[j - sh][1]
                 fl.append((fire > 0, mainf))
             adv = len(fl)
             if i < 2:
