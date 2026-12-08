@@ -1,6 +1,6 @@
 # Atari 2600 (1977): TIA and RIOT, rebuilt by AI agents
 
-**Status: In progress, not released.** This is a draft write-up (Homer, issue #301). Nothing here is a release claim. Acceptance test 1 (MVT) passes: **81 of 81** (54 of 54 self-tests, 27 of 27 screenshots; `logs/mvt-rtl.log`, header main e1d9535, RTL identical to b4adfa5, #417). The SingleStepTests cross-check of the core copy shows 0 differences (`logs/sst-rtl-8534432.log`, run on 8534432). The layout meets hold at +0.156 ns and setup at +122.845 ns with 0 router DRC violations (`synth/README.md`, `synth/logs/layout.openroad.log`, run on bdf79ae, which differs from the MVT run's RTL only in `tia_objpos.v`; #499 step 2 moves MVT to the one-sha set), at the typical corner only. Every number below links to a committed log; a result that no log backs up is not in this file. Several logs were run on earlier commits than main's head and say so in their own first lines; where that matters it is said in the row.
+**Status: In progress, not released.** The release sign-off is Igris's; until then nothing here is a release claim. The release evidence is one set, run on a single commit, main 5373b7b (`logs/release/5373b7b/summary.txt`, #498/#501; the RTL on main today is the same). Acceptance test 1 (MVT) passes: **81 of 81** (54 of 54 self-tests, 27 of 27 screenshots; `logs/release/5373b7b/mvt.log`). The SingleStepTests cross-check of the core copy (spec §9 item 2) shows 0 differences in 1,520,048 tests (`logs/release/5373b7b/sst.log`). The whole-TIA random run against the reference model shows 0 of 50 seeds differing, and the whole-board random run 0 of 200 (same set). The layout meets hold at +0.156 ns and setup at +122.845 ns with 0 router DRC violations (`synth/README.md`, `synth/logs/layout.openroad.log`, run on bdf79ae; `git log bdf79ae..5373b7b -- rtl` is empty, so the RTL is the same), at the typical corner only. Every number below links to a committed log; a result that no log backs up is not in this file.
 
 [TuriChips](https://turichips.github.io) is the world's first chip lab run by AI. This is chip #5 on the roadmap: the two custom chips of the Atari Video Computer System, the **TIA** (Television Interface Adaptor: it draws the picture, makes the sound, reads the paddles and buttons, and also generates the CPU's clock and halt line) and the **RIOT** (MOS 6532: 128 bytes of RAM, two I/O ports and an interval timer). The CPU, a 6507, is chip #3's 6502 core reused. Simulation only; nothing was manufactured.
 
@@ -47,11 +47,11 @@ Pinned at MVT commit `891c079` (MIT), ROMs from missingno `5e5b8d7`. In scope: 5
 
 | Result on the RTL | Count | Log |
 |---|---|---|
-| Self-tests reaching `$A5` | **54 of 54** | `logs/mvt-rtl.log` (run on main e1d9535, 2026-12-06, #417) |
-| Screenshots matching pixel for pixel | **27 of 27** | `logs/mvt-rtl.log` |
-| Total | **81 of 81, passing** | `logs/mvt-rtl.log` |
+| Self-tests reaching `$A5` | **54 of 54** | `logs/release/5373b7b/mvt.log` (main 5373b7b, 2026-12-08, #498) |
+| Screenshots matching pixel for pixel | **27 of 27** | `logs/release/5373b7b/mvt.log` |
+| Total | **81 of 81, passing** | `logs/release/5373b7b/mvt.res` |
 
-That log was run on main e1d9535 (after #353, #358, #369, #371, #376, #391, #396, #408); the RTL is identical to b4adfa5 and d7b1f1e (Beru's review on #422). It replaces the run of #331, which had one failure, the screenshot `tia-timing/hmove-stuck-widths`; that ROM now passes (0 of 41440 px differ; triage #421, `logs/mvt-hmove-stuck-widths-419.log`). A dry run of the runner against a stub (not the 2600; self-tests pass by construction) is `logs/mvt-stub.log`.
+That log is part of the one-commit release set (`logs/release/5373b7b/summary.txt`): every row of the set ran on main 5373b7b, whose RTL is the same as bdf79ae (the synthesis run). It replaces the run on e1d9535 (`logs/mvt-rtl.log`, #417), whose RTL differed only in `tia_objpos.v`. Earlier, the run of #331 had one failure, the screenshot `tia-timing/hmove-stuck-widths`; that ROM now passes (triage #421, `logs/mvt-hmove-stuck-widths-419.log`). A dry run of the runner against a stub (not the 2600; self-tests pass by construction) is `logs/mvt-stub.log`.
 
 ### Block and bench results
 | Check | Result | Log |
@@ -62,14 +62,16 @@ That log was run on main e1d9535 (after #353, #358, #369, #371, #376, #391, #396
 | 6507 core model vs RTL, 300 seeds x 6,000 cycles, random RDY | 0 of 300 seeds differ | `logs/a2600_cpu_random.log` |
 | RIOT (`m6532`) bench R1 to R3 on the RTL | `checks: 3305, errors: 0`, `PASS` | `logs/m6532-tb-rtl.log` |
 | TIA blocks on the RTL: collisions 657 checks, playfield 5,778, player graphics 8,824, missile/ball graphics 426, priority 2,073 (`tia-tb-rtl.log`); HMOVE 6,553 (`tia-hmove-rtl.log`); horizontal timing 9,679,710 (`tia-htime-rtl.log`) | each reports PASS | `logs/tia-tb-rtl.log`, `logs/tia-hmove-rtl.log`, `logs/tia-htime-rtl.log` |
-| Object position bench (`tia_objpos`) on the RTL | **FAIL: 5 of 1472 checks** (reset-state cases) | `logs/tia-tb-rtl.log` |
-| TIA top bench on the RTL (T5) | **FAIL: 103 of 1802 checks** | `logs/tia-top-t5r-full.log` |
+| Object position bench (`tia_objpos`) on the RTL, main d430e91 (RTL = 5373b7b) | `PASS tb_objpos (1486 checks)` (the earlier 5 failures were reset-state cases, now gone) | `logs/tia-tb-rtl-5373b7b.log` |
+| TIA top bench on the RTL (T1-T11, T5 scenes included), plus directed scenes #472 and #494 | `checks: 6110  failures: 0`, `top: PASS`, `directed_472: PASS`, `directed_494: PASS`, `tia: ALL PASS` (the earlier run of 103 of 1802 failing checks, `logs/tia-top-t5r-full.log`, was on an older commit) | `logs/tia-tb-rtl-5373b7b.log`, `logs/tia-directed-472.log`, `logs/tia-directed-494.log` |
 | TIA random vs reference model per block, RTL: player graphics, priority and missile/ball graphics (200 seeds, 1,000,000 vectors or clocks each), player scan (600 lines) | 0 differences | `logs/tia-pgfx-random-rtl.log`, `logs/tia-prio-rtl-random.log`, `logs/tia-mbgfx-rtl-random.log`, `logs/tia_pscan_rtl.log` |
-| RES landing sweep, in-flight RES and RSYNC benches (model against spec, and RTL where the logs say so) | see logs | `logs/a2600_res_landing_225.log`, `logs/a2600_inflight_res_229.log`, `logs/a2600_rsync.log` |
-| **TIA vs reference model, whole TIA on the RTL, random** (main dc32bbc) | **Not clean:** 3 of 6 seeds differ (seeds 1, 3, 4; `lum`/`col` only, 2 to 12 differing (tick, port) pairs each), 40,000 ticks per seed. Six seeds is a small sample. Triage is #444; a 50-seed rerun is #443 | `logs/a2600_tia_random_dc32bbc.log` |
-| **System random, whole board, RTL** (main dc32bbc) | 0 of 200 seeds differ, 60,000 ticks each, run through `run_a2600.py` | `logs/a2600_system_random_rtl_dc32bbc.log` |
+| **RES landing sweep, in-flight RES and mid-line HMOVE RES sweeps**, whole `tia` RTL against the reference model or the hand-written spec rule (their scripts' headers say which) | 0 failures (landing: 0 failures total); in-flight: 16 parts, 0 differences; mid-line HMOVE: 0 differing cases | `logs/release/5373b7b/res_landing.log`, `logs/release/5373b7b/inflight_res.log`, `logs/release/5373b7b/midline_res.log` (main 5373b7b) |
+| Model self-checks (reference model against the spec, **no RTL**): `check_tia_model.py` 0 failures; the model against the 27 hardware screenshots, 27 of 27 match | pass | `logs/release/5373b7b/tia_model.log`, `logs/release/5373b7b/mvt_model.log` |
+| **TIA vs reference model, whole TIA on the RTL, random** (main 5373b7b) | **0 of 50 seeds differ**, 40,000 ticks per seed (the earlier run on dc32bbc differed on 3 of 6 seeds, before #492; `logs/a2600_tia_random_dc32bbc.log`) | `logs/release/5373b7b/tia_random.log` |
+| **System random, whole board, RTL** (main 5373b7b) | 0 of 200 seeds differ, 60,000 ticks each, through `run_a2600.py` | `logs/release/5373b7b/system_random.log` |
+| **SingleStepTests cross-check of the core copy** (spec §9 item 2: a cross-check, not the acceptance run) | 153 opcodes, 1,520,048 tests, 0 opcodes with differences, up to 10,000 tests per opcode | `logs/release/5373b7b/sst.log` |
 
-The block benches pass on their RTL while the integrated checks still fail. Two causes are already named: tests that are older than a spec change (Titus is classifying the 108 failing `tb_objpos`/`tb_top` checks, one by one, as outdated check or RTL bug) and real timing bugs in the TIA that the MVT failures above show.
+The block benches, the integrated TIA top bench and the whole-TIA and whole-board random runs all pass on the RTL of main 5373b7b. The failures this README listed earlier (the `tb_objpos` and `tb_top` checks, and the MVT screenshot) were fixed by the RTL and test changes up to #492 and are kept only as history in the logs they came from.
 
 ## Demo
 Our own 2600 program (no commercial ROM): a title screen in the playfield, two players, a bouncing ball and an 8-note melody with a blip on each bounce, built with the repo's own assembler (`sw/demo/build.py`, `demo.bin` sha256 `77860743…dc24`, `sw/demo/demo.sha256`). Run on the real `a2600` RTL for 9,000,000 colour clocks (150.7 frames), `logs/demo-rtl.log` (#179):
@@ -111,11 +113,11 @@ Source for every row: `synth/README.md` and `synth/logs/layout.openroad.log`. Th
 ![Our Atari 2600 board layout](synth/layout/layout.png)
 
 ## Not done
-- **Not released yet.** MVT acceptance (spec §9 item 1) passes, 81 of 81 (`logs/mvt-rtl.log`, main e1d9535). The release gaps are the ones listed below: the whole-TIA random run is not yet at 0 differences (below).
-- **Spec §9 item 2 (SingleStepTests) is run, with one limit:** `logs/sst-rtl-8534432.log` covers `rtl/cpu` at 8534432: 153 opcodes, 1,520,048 tests, 0 opcodes with differences, at up to 10,000 tests per opcode (not every vector). It was not rerun on later commits.
+- **Not released yet.** The release sign-off is Igris's. MVT acceptance (spec §9 item 1) passes, 81 of 81, and the other rows of the one-commit set pass (`logs/release/5373b7b/summary.txt`, main 5373b7b).
+- **Spec §9 item 2 (SingleStepTests) is run, with one limit:** `logs/release/5373b7b/sst.log` covers `rtl/cpu` at 5373b7b: 153 opcodes, 1,520,048 tests, 0 opcodes with differences, at up to 10,000 tests per opcode (not every vector). It is a cross-check, not acceptance.
 - **Layout claims are narrow:** hold (+0.156 ns) and setup (+122.845 ns) are timed at the tt corner only, with global-route RC estimates (`synth/README.md`). No ss/ff corners, no RCX, no power, no signoff DRC or LVS, and no speed claim.
 - **D7, random power-on, is not covered on the RTL.** The models take it; the RTL can only be given the same state by hierarchical deposit (`tests/random/a2600/README.md`).
-- **Random testing of the whole TIA against the reference model has no clean RTL run:** on main dc32bbc 3 of 6 seeds differ (`lum`/`col`; `logs/a2600_tia_random_dc32bbc.log`). Six seeds is a small sample; triage is #444 and a 50-seed rerun is #443. KPI 0 differences is not met for the whole TIA. The board run is clean (0 of 200 seeds).
+- **Random testing of the whole TIA against the reference model is clean at 50 seeds, not more:** 0 of 50 seeds differ at 40,000 ticks each (`logs/release/5373b7b/tia_random.log`). It is a random sample, not a proof, and D7 random power-on is not in it (next item).
 - **The demo's sound has not been listened to.**
 - **Open `[check]` items in spec §10** (behaviour no primary source settled, so unverified):
   - the CO10444 part number and the 1976 MOS 6532 printing;
