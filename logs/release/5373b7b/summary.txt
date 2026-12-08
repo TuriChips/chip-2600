@@ -1,0 +1,10 @@
+release-check summary: commit 5373b7b2dd4a15569985c3b4cf19ab3fe6ce5e21
+mvt: PASS | MVT RTL: 54/54 self-tests, 27/27 screenshots (budget 600 frames per self-test; expected 54 and 27) | 2026-12-08T08:00:56Z -> 2026-12-08T08:02:06Z
+tia_random: PASS | 0 of 50 seeds differ | 2026-12-08T08:02:06Z -> 2026-12-08T08:05:43Z
+system_random: PASS | 0 of 200 seeds differ | 2026-12-08T08:05:43Z -> 2026-12-08T08:27:31Z
+inflight_res: PASS | 16 parts, 0 differences | 2026-12-08T08:27:31Z -> 2026-12-08T10:13:01Z
+res_landing: PASS | 0 failures total | 2026-12-08T10:13:01Z -> 2026-12-08T10:23:36Z
+midline_res: PASS | TOTAL: 0 differing cases | 2026-12-08T10:23:36Z -> 2026-12-08T10:49:34Z
+tia_model: PASS | size read latency (6.5, #341): 0 failures [] | 2026-12-08T10:49:34Z -> 2026-12-08T10:50:13Z
+mvt_model: PASS | mvt model: 27/27 screenshot ROMs match the hardware PNG | 2026-12-08T10:50:13Z -> 2026-12-08T11:08:22Z
+sst: PASS | sst-rtl: 153 opcodes, 1520048 tests, 0 opcodes with differences | 2026-12-08T11:08:22Z -> 2026-12-08T11:48:59Z
