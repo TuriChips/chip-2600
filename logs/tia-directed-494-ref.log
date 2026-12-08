@@ -1,0 +1,12 @@
+ok   control $33 held from line 0                   ref  copy yes expected 2,3,4..25 got 2,3,4..25
+ok   (a) write 18, window before the step-out       ref  copy yes expected 2,3,4..25 got 2,3,4..25
+ok   (a) write 19                                   ref  copy yes expected 2,3,4..25 got 2,3,4..25
+ok   (b) write 20, window in the step-out clock     ref  copy yes expected 2,3,4..25 got 2,3,4..25
+ok   (c) write 21, window after the step-out        ref  copy no  expected 18,19,20..25 got 18,19,20..25
+ok   (c) write 22                                   ref  copy no  expected 18,19,20..25 got 18,19,20..25
+ok   (d) write 24, window 12+ ticks after           ref  copy no  expected 18,19,20..25 got 18,19,20..25
+ok   (d) write 26                                   ref  copy no  expected 18,19,20..25 got 18,19,20..25
+ok   (d) write 28, 24 ticks after                   ref  copy no  expected 18,19,20..25 got 18,19,20..25
+ok   control $36 held (no copy)                     ref  copy no  expected 18,19,20..25 got 18,19,20..25
+directed_494: 10 checks, 0 failures
+PASS
