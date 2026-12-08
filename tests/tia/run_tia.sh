@@ -23,5 +23,9 @@ if [ -f rtl/datapath/tia_audio_ch.v ]; then run audio tb/tia/tb_audio.sv rtl/dat
 # T11 top level (spec 4.3) and T6 visible-region pulses (6.5): whole `tia` top, about 35 s. Fails until the object blocks (#126) are wired into the top.
 # rtl/files.f also lists a2600 (rtl/top.v) and m6532; tb_top is the tia top only, so -s tb_top and leave those two out.
 run top tb/tia/tb_top.sv $(grep -v '^#' rtl/files.f | grep -v -e m6532 -e '^rtl/top.v$')
+# Directed whole-TIA scenes (rtl `tia` vs ref/tia.py), step-out copy enable of NUSIZ (spec 6.5 Start #342): #472 lone HBLANK pulse, #494 visible RESM0 + HMOVE pulse train (seed 17, #491). Seconds each.
+for d in 472 494; do
+  python3 -I tests/tia/directed_$d.py . > logs/tia-directed-$d.log 2>&1 && echo "directed_$d: PASS" | tee -a "$L" || { echo "directed_$d: FAIL (logs/tia-directed-$d.log)" | tee -a "$L"; rc=1; }
+done
 [ $rc -eq 0 ] && echo "tia: ALL PASS" | tee -a "$L" || echo "tia: FAILURES" | tee -a "$L"
 exit $rc
