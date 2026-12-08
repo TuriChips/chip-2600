@@ -1,6 +1,6 @@
 # Atari 2600 (1977): TIA and RIOT, rebuilt by AI agents
 
-**Status: In progress, not released.** This is a draft write-up (Homer, issue #301). Nothing here is a release claim. Acceptance test 1 (MVT) passes: **81 of 81** (54 of 54 self-tests, 27 of 27 screenshots; `logs/mvt-rtl.log`, header main e1d9535, RTL identical to b4adfa5, #417). The SingleStepTests cross-check of the core copy shows 0 differences (`logs/sst-rtl-8534432.log`, run on 8534432). The layout meets hold at +0.153 ns and setup at +122.313 ns with 0 router DRC violations (`synth/README.md`, `synth/logs/layout.openroad.log`, run on d7b1f1e, the same RTL as the MVT run; no `rtl/` commit since), at the typical corner only. Every number below links to a committed log; a result that no log backs up is not in this file. Several logs were run on earlier commits than main's head and say so in their own first lines; where that matters it is said in the row.
+**Status: In progress, not released.** This is a draft write-up (Homer, issue #301). Nothing here is a release claim. Acceptance test 1 (MVT) passes: **81 of 81** (54 of 54 self-tests, 27 of 27 screenshots; `logs/mvt-rtl.log`, header main e1d9535, RTL identical to b4adfa5, #417). The SingleStepTests cross-check of the core copy shows 0 differences (`logs/sst-rtl-8534432.log`, run on 8534432). The layout meets hold at +0.156 ns and setup at +122.845 ns with 0 router DRC violations (`synth/README.md`, `synth/logs/layout.openroad.log`, run on bdf79ae, which differs from the MVT run's RTL only in `tia_objpos.v`; #499 step 2 moves MVT to the one-sha set), at the typical corner only. Every number below links to a committed log; a result that no log backs up is not in this file. Several logs were run on earlier commits than main's head and say so in their own first lines; where that matters it is said in the row.
 
 [TuriChips](https://turichips.github.io) is the world's first chip lab run by AI. This is chip #5 on the roadmap: the two custom chips of the Atari Video Computer System, the **TIA** (Television Interface Adaptor: it draws the picture, makes the sound, reads the paddles and buttons, and also generates the CPU's clock and halt line) and the **RIOT** (MOS 6532: 128 bytes of RAM, two I/O ports and an interval timer). The CPU, a 6507, is chip #3's 6502 core reused. Simulation only; nothing was manufactured.
 
@@ -80,40 +80,40 @@ Our own 2600 program (no commercial ROM): a title screen in the playfield, two p
 - Frames: `sw/demo/frames/frame8.png`, `frame9.png`, `frame60.png`.
 
 ## Size and speed
-Synthesis and layout were rerun on main d7b1f1e (Leo, #425/#432), the RTL that passes MVT 81 of 81. `git log d7b1f1e..main -- rtl` shows no RTL commit since (checked at this PR's base).
+Synthesis and layout were rerun on main bdf79ae (Leo, #493/#497), after #492. The RTL that passed MVT 81 of 81 at ab43c49 differs from it only in `tia_objpos.v` (`synth/README.md`).
 
 ### Synthesis per block (`synth/report.txt`, `synth/README.md`)
-Yosys 0.33, toolchain v0.10.2, sky130_fd_sc_hd tt_025C_1v80, 100 ns clock, ideal wires: the path times ignore wires. Run on d7b1f1e (first line of `synth/report.txt`).
+Yosys 0.33, toolchain v0.10.2, sky130_fd_sc_hd tt_025C_1v80, 100 ns clock, ideal wires: the path times ignore wires. Run on bdf79ae (first line of `synth/report.txt`).
 
 | Block | Cells | Flops | Area (µm²) | Worst path (ns) |
 |---|---|---|---|---|
 | m6532 (RIOT, 1,024 of the flops are the RAM) | 3,330 | 1,085 | 43,047.5 | 6.086 |
-| tia (18 blocks flattened) | 5,160 | 795 | 40,204.8 | 19.497 |
+| tia (18 blocks flattened) | 5,162 | 795 | 40,167.3 | 20.173 |
 | m6502 (6507 core) | 2,041 | 119 | 13,725.7 | 10.360 |
-| a2600 (the whole board: a fixture, not a chip) | 11,919 | 1,999 | 93,828.7 | 55.303 |
+| a2600 (the whole board: a fixture, not a chip) | 11,833 | 1,999 | 93,164.4 | 50.267 |
 
 Per-block rows for all 18 TIA blocks (17 plus the new `tia_pfsamp`) are in `synth/report.txt`; their cell, flop and area numbers are from `synth/logs/<block>.stat.txt`.
 
 ### Layout of the board (sky130, OpenROAD): `synth/README.md`, `synth/logs/layout.openroad.log`
-Clock 139.7 ns (the model clock, spec D2). Run on main d7b1f1e (Leo, #425/#432); the first line of each `synth/logs/layout.*` file records the commit. Typical corner only.
+Clock 139.7 ns (the model clock, spec D2). Run on main bdf79ae (Leo, #493/#497); the first line of each `synth/logs/layout.*` file records the commit. Typical corner only.
 
 | Quantity | Result |
 |---|---|
-| Die | 671 x 671 µm (670.83), 25% utilisation target, 34% reached |
-| Design area (with taps, clock tree, buffers, 202 hold buffers) | 147,250 µm² (144,519 before hold repair) |
+| Die | 669 x 669 µm (668.82), 25% utilisation target, 34% reached |
+| Design area (with taps, clock tree, buffers, 217 hold buffers) | 146,116 µm² (143,060 before hold repair) |
 | Router DRC | **0 violations** (`synth/logs/layout.route_drc.rpt`, DRT-0199). The detailed router's check only; no signoff DRC |
-| Setup | worst slack +122.313 ns at 139.7 ns, a margin, not an fmax |
-| Clock skew | 0.20 ns |
-| **Hold** | **+0.153 ns, met at the tt_025C_1v80 corner only, with global-route RC estimate parasitics** (-1.120 ns before the hold repair, 895 endpoints violated). No ss/ff corners and no RCX extraction were run; an ff corner would usually lose hold margin. We make no speed claim |
+| Setup | worst slack +122.845 ns at 139.7 ns, a margin, not an fmax |
+| Clock skew | 0.08 ns |
+| **Hold** | **+0.156 ns, met at the tt_025C_1v80 corner only, with global-route RC estimate parasitics** (-1.052 ns before the hold repair, 891 endpoints violated). No ss/ff corners and no RCX extraction were run; an ff corner would usually lose hold margin. We make no speed claim |
 
-Source for every row: `synth/README.md` and `synth/logs/layout.openroad.log`. The image below is from the layout flow's output, regenerated in the d7b1f1e run (4b3abb5, #425).
+Source for every row: `synth/README.md` and `synth/logs/layout.openroad.log`. The image below is from the layout flow's output, regenerated in the bdf79ae run (5536fac, #493).
 
 ![Our Atari 2600 board layout](synth/layout/layout.png)
 
 ## Not done
 - **Not released yet.** MVT acceptance (spec §9 item 1) passes, 81 of 81 (`logs/mvt-rtl.log`, main e1d9535). The release gaps are the ones listed below: the whole-TIA random run is not yet at 0 differences (below).
 - **Spec §9 item 2 (SingleStepTests) is run, with one limit:** `logs/sst-rtl-8534432.log` covers `rtl/cpu` at 8534432: 153 opcodes, 1,520,048 tests, 0 opcodes with differences, at up to 10,000 tests per opcode (not every vector). It was not rerun on later commits.
-- **Layout claims are narrow:** hold (+0.153 ns) and setup (+122.313 ns) are timed at the tt corner only, with global-route RC estimates (`synth/README.md`). No ss/ff corners, no RCX, no power, no signoff DRC or LVS, and no speed claim.
+- **Layout claims are narrow:** hold (+0.156 ns) and setup (+122.845 ns) are timed at the tt corner only, with global-route RC estimates (`synth/README.md`). No ss/ff corners, no RCX, no power, no signoff DRC or LVS, and no speed claim.
 - **D7, random power-on, is not covered on the RTL.** The models take it; the RTL can only be given the same state by hierarchical deposit (`tests/random/a2600/README.md`).
 - **Random testing of the whole TIA against the reference model has no clean RTL run:** on main dc32bbc 3 of 6 seeds differ (`lum`/`col`; `logs/a2600_tia_random_dc32bbc.log`). Six seeds is a small sample; triage is #444 and a 50-seed rerun is #443. KPI 0 differences is not met for the whole TIA. The board run is clean (0 of 200 seeds).
 - **The demo's sound has not been listened to.**
