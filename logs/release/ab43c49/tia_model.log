@@ -1,0 +1,5 @@
+commit ab43c496755bb4e93460fcc60851d3cb875b9f93
+# python3 tests/random/a2600/check_tia_model.py
+landing rule: 0 failures []
+RESBL same-line start: 0 failures []
+size read latency (6.5, #341): 0 failures []

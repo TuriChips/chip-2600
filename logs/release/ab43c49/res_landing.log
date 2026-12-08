@@ -1,0 +1,9 @@
+commit ab43c496755bb4e93460fcc60851d3cb875b9f93
+# python3 tests/random/a2600/run_res_landing.py
+pre=0: 286 cases, 0 failures
+pre=1: 286 cases, 0 failures
+pre=2: 286 cases, 0 failures
+pre=5: 286 cases, 0 failures
+pre=13: 286 cases, 0 failures
+pre=76: 286 cases, 0 failures
+0 failures total

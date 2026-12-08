@@ -1,0 +1,7 @@
+commit ab43c496755bb4e93460fcc60851d3cb875b9f93
+# python3 tests/random/a2600/run_midline_res.py --arm all
+arm HMOVE c=20 HM=$70: 1200 cases, 0 with differences
+arm HMOVE c=30 HM=$70: 1200 cases, 0 with differences
+arm HMOVE c=45 HM=$70: 1200 cases, 0 with differences
+arm HMOVE c=25 HM=$90: 1200 cases, 0 with differences
+TOTAL: 0 differing cases
