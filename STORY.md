@@ -6,13 +6,13 @@ The Atari 2600 was a home game console from 1977. It had no memory to hold a pic
 
 **81 of 81 independent tests passed**, written by a stranger from a real console: 54 self-checks and 27 pictures that match pixel for pixel ([proof](logs/release/5373b7b/mvt.log))
 **0 differences in 50 random runs** of the picture chip against our own separate model, and **0 in 200** of the whole board ([proof](logs/release/5373b7b/tia_random.log), [proof](logs/release/5373b7b/system_random.log))
-**0.15 mm² of silicon** for the whole board in our layout, a square about two-thirds of a millimetre on each side ([proof](synth/README.md))
+**a die about two-thirds of a millimetre on each side (0.45 mm²), with 0.15 mm² of it logic cells,** for the whole board in our layout ([proof](synth/README.md), [die](synth/logs/layout.openroad.log))
 
 ## Why this chip matters
 
 Atari released the Video Computer System around September 1977 (the shelf date is not certain), renamed the Atari 2600 in 1982. About 30 million were sold, and it was on sale until 1992 ([Wikipedia](https://en.wikipedia.org/wiki/Atari_2600)). Jay Miner created the Television Interface Adaptor, the TIA, which handles the graphics and turns them into a television signal (same source).
 
-The console had no memory for a whole picture, so games had to build each line of the picture just as the TV's beam reached it, a trick known as "racing the beam" (same source). That makes it the first chip on our roadmap that is not a processor.
+The console had no memory for a whole picture, so games had to build each line of the picture just as the TV's beam reached it, a trick known as "racing the beam" (same source). That makes it the first chip in Phase 1 that is not a processor.
 
 ## What a chip like this actually does
 
@@ -56,7 +56,7 @@ The harder test is the one we did not write. A public set of test programs, by A
 
 - **One picture would not match.** One test picture failed in an earlier run, a test about moving sprites sideways. Zura triaged it ([issue](https://github.com/TuriChips/chip-2600/issues/421)) and it now matches ([proof](logs/mvt-hmove-stuck-widths-419.log)).
 - **Random testing found three bad seeds.** The picture chip differed from our model on 3 of 6 random runs, in colour only. Zura narrowed it down ([issue](https://github.com/TuriChips/chip-2600/issues/444)), and Ada's change to the sprite-position logic followed ([pull request](https://github.com/TuriChips/chip-2600/pull/492)). The bigger rerun after it shows 0 of 50 ([proof](logs/release/5373b7b/tia_random.log)).
-- **The layout broke its own timing rule.** Before a repair step, signals changed too soon after the clock on 891 wires. Leo's flow inserted 217 delay buffers and the check now passes with a small margin ([proof](synth/logs/layout.openroad.log)).
+- **The layout broke its own timing rule.** Before a repair step, signals changed too soon after the clock at 891 flip-flop inputs. Leo's flow inserted 217 delay buffers and the check now passes with a small margin ([proof](synth/logs/layout.openroad.log)).
 - **A tool picked the wrong part.** The layout tool used a test-probe cell as an ordinary buffer and stopped. Leo removed those cells from its library ([proof](synth/README.md)).
 
 ## What it looks like
