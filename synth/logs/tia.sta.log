@@ -12,8 +12,8 @@ The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/turichips/too
 [INFO ODB-0225]     Created 437 library cells
 [INFO ODB-0226] Finished LEF file:  /home/turichips/tools/mm/root/envs/pdk/share/pdk/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef
 == worst path (any start to any end: reg-to-reg, input-to-reg, reg-to-output, input-to-output)
-Startpoint: _8904_ (rising edge-triggered flip-flop clocked by clk)
-Endpoint: _9215_ (rising edge-triggered flip-flop clocked by clk)
+Startpoint: _8908_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _9223_ (rising edge-triggered flip-flop clocked by clk)
 Path Group: clk
 Path Type: max
 
@@ -21,39 +21,37 @@ Path Type: max
 -----------------------------------------------------------
    0.000    0.000   clock clk (rise edge)
    0.000    0.000   clock network delay (ideal)
-   0.000    0.000 ^ _8904_/CLK (sky130_fd_sc_hd__dfxtp_1)
-   4.715    4.715 ^ _8904_/Q (sky130_fd_sc_hd__dfxtp_1)
-   8.604   13.318 v _4348_/Y (sky130_fd_sc_hd__clkinv_1)
-   1.564   14.883 ^ _4931_/Y (sky130_fd_sc_hd__nor3_1)
-   0.196   15.079 v _4941_/Y (sky130_fd_sc_hd__o21ai_0)
-   0.155   15.234 ^ _4942_/Y (sky130_fd_sc_hd__o21ai_0)
-   0.247   15.481 ^ _6870_/X (sky130_fd_sc_hd__or2_0)
-   0.090   15.571 v _6874_/Y (sky130_fd_sc_hd__nor2_1)
-   1.170   16.741 ^ _7096_/Y (sky130_fd_sc_hd__o2111ai_1)
-   0.448   17.189 ^ _7100_/Y (sky130_fd_sc_hd__nand4bb_1)
-   0.374   17.563 ^ _7127_/Y (sky130_fd_sc_hd__mux2i_1)
-   0.591   18.155 ^ _7231_/Y (sky130_fd_sc_hd__nor4b_1)
-   0.170   18.325 v _7235_/Y (sky130_fd_sc_hd__a22oi_1)
-   0.230   18.555 ^ _7236_/Y (sky130_fd_sc_hd__a32oi_1)
-   0.136   18.691 v _7237_/Y (sky130_fd_sc_hd__a32oi_1)
-   0.360   19.051 v _7258_/X (sky130_fd_sc_hd__mux2_1)
-   0.125   19.177 ^ _7259_/Y (sky130_fd_sc_hd__o22ai_1)
-   0.095   19.271 v _7260_/Y (sky130_fd_sc_hd__mux2i_1)
-   0.222   19.494 ^ _7261_/Y (sky130_fd_sc_hd__nor2_1)
-   0.003   19.497 ^ _9215_/D (sky130_fd_sc_hd__dfxtp_1)
-           19.497   data arrival time
+   0.000    0.000 ^ _8908_/CLK (sky130_fd_sc_hd__dfxtp_1)
+   5.150    5.150 ^ _8908_/Q (sky130_fd_sc_hd__dfxtp_1)
+   8.628   13.777 v _4348_/Y (sky130_fd_sc_hd__clkinv_1)
+   1.418   15.195 ^ _4992_/Y (sky130_fd_sc_hd__nor3_1)
+   0.213   15.409 v _5003_/Y (sky130_fd_sc_hd__o21ai_0)
+   0.327   15.736 v _6888_/X (sky130_fd_sc_hd__or2_0)
+   0.169   15.905 ^ _6892_/Y (sky130_fd_sc_hd__nor2_1)
+   0.673   16.577 v _7103_/Y (sky130_fd_sc_hd__o2111ai_1)
+   1.412   17.990 ^ _7106_/Y (sky130_fd_sc_hd__nor4bb_1)
+   0.419   18.408 v _7121_/Y (sky130_fd_sc_hd__mux2i_1)
+   0.646   19.054 v _7138_/X (sky130_fd_sc_hd__or4_1)
+   0.192   19.246 ^ _7242_/Y (sky130_fd_sc_hd__o22ai_1)
+   0.206   19.452 ^ _7272_/X (sky130_fd_sc_hd__and3_1)
+   0.081   19.533 v _7273_/Y (sky130_fd_sc_hd__o21ai_0)
+   0.194   19.727 ^ _7278_/Y (sky130_fd_sc_hd__a21oi_1)
+   0.103   19.829 v _7280_/Y (sky130_fd_sc_hd__o21ai_0)
+   0.340   20.169 ^ _7281_/Y (sky130_fd_sc_hd__a21oi_1)
+   0.003   20.173 ^ _9223_/D (sky130_fd_sc_hd__dfxtp_1)
+           20.173   data arrival time
 
  100.000  100.000   clock clk (rise edge)
    0.000  100.000   clock network delay (ideal)
    0.000  100.000   clock reconvergence pessimism
-          100.000 ^ _9215_/CLK (sky130_fd_sc_hd__dfxtp_1)
-  -0.085   99.915   library setup time
-           99.915   data required time
+          100.000 ^ _9223_/CLK (sky130_fd_sc_hd__dfxtp_1)
+  -0.088   99.912   library setup time
+           99.912   data required time
 -----------------------------------------------------------
-           99.915   data required time
-          -19.497   data arrival time
+           99.912   data required time
+          -20.173   data arrival time
 -----------------------------------------------------------
-           80.418   slack (MET)
+           79.739   slack (MET)
 
 
 == worst register-to-register path
@@ -62,5 +60,5 @@ max_delay/setup group clk
                                      Required   Actual
 Endpoint                                Delay    Delay    Slack
 ---------------------------------------------------------------
-_9215_/D (sky130_fd_sc_hd__dfxtp_1)    99.915   19.497   80.418 (MET)
+_9223_/D (sky130_fd_sc_hd__dfxtp_1)    99.912   20.173   79.739 (MET)
 
