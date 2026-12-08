@@ -162,7 +162,9 @@ module tia_objpos #(
     wire [2:0] sd  = (off | ~frz) ? 3'd1 : 3'd2;
     // The step-out after a gap of HBLANK updates (a lone extra pulse) is a single advance: NUSIZ of its own colour clock is the next update's, so the enable is
     // deferred like the visible-strobe one (jA/tA), not taken from the stale value kept across the gap (#470, #447).
-    wire dfr = off | (gap & ~motck);
+    // With the ring lagging (~off & frz) the sample is the advance AFTER the ref's step-out, 4 cc later across HBLANK pulses: its enable is NUSIZ of the
+    // step-out's own clock (nz_s = nza across the gap), read at once; a write in between must not enable it (whole-TIA seed 17, #491).
+    wire dfr = off | (gap & ~motck & (off | ~frz));
     wire hz = hold & motck;   // the held reset freezes the counter and ring only in the first visible clock; HMOVE pulses in HBLANK count (spec 6.5, #203)
     always @* begin
         stp = 1'b0; jm = {LAND{1'b0}}; jc = {LAND{1'b0}}; jA = {LAND{1'b0}}; jB = {LAND{1'b0}}; kA = 3'd0; kB = 3'd0;
