@@ -71,7 +71,7 @@ That log is part of the one-commit release set (`logs/release/5373b7b/summary.tx
 | **System random, whole board, RTL** (main 5373b7b) | 0 of 200 seeds differ, 60,000 ticks each, through `run_a2600.py` | `logs/release/5373b7b/system_random.log` |
 | **SingleStepTests cross-check of the core copy** (spec §9 item 2: a cross-check, not the acceptance run) | 153 opcodes, 1,520,048 tests, 0 opcodes with differences, up to 10,000 tests per opcode | `logs/release/5373b7b/sst.log` |
 
-The block benches, the integrated TIA top bench and the whole-TIA and whole-board random runs all pass on the RTL of main 5373b7b. The failures this README listed earlier (the `tb_objpos` and `tb_top` checks, and the MVT screenshot) were fixed by the RTL and test changes up to #492 and are kept only as history in the logs they came from.
+The block benches, the integrated TIA top bench and the whole-TIA and whole-board random runs all pass on the RTL of main 5373b7b. Failures that earlier versions of this README listed (`tb_objpos`, `tb_top`, one MVT screenshot) are not in the 5373b7b runs; the older logs they came from are kept as history. We did not triage which commit fixed each one here.
 
 ## Demo
 Our own 2600 program (no commercial ROM): a title screen in the playfield, two players, a bouncing ball and an 8-note melody with a blip on each bounce, built with the repo's own assembler (`sw/demo/build.py`, `demo.bin` sha256 `77860743…dc24`, `sw/demo/demo.sha256`). Run on the real `a2600` RTL for 9,000,000 colour clocks (150.7 frames), `logs/demo-rtl.log` (#179):
