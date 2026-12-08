@@ -1,4 +1,4 @@
-Atari 2600 block synthesis, sky130_fd_sc_hd tt_025C_1v80, yosys 0.33, clock 100 ns, ideal wires. Toolchain v0.10.2 (Makefile pin); RTL = chip-2600 main d7b1f1e.
+Atari 2600 block synthesis, sky130_fd_sc_hd tt_025C_1v80, yosys 0.33, clock 100 ns, ideal wires. Toolchain v0.10.2 (Makefile pin); RTL = chip-2600 main bdf79ae.
 block          cells  flops  latch    area_um2  worst path: data arrival ns (slack)
 m6532           3330   1085      0 43047.536000  6.086 (slack 93.781 at 100 ns)
 tia_regs         575    156      0 6319.811200  1.977 (slack 97.908 at 100 ns)
@@ -13,21 +13,19 @@ tia_pfsamp       120     40      0 1351.296000  0.462 (slack 99.422 at 100 ns)
 tia_pgfx         229     24      0 1716.646400  4.264 (slack 95.736 at 100 ns)
 tia_mbgfx         46      5      0  346.582400  1.420 (slack 98.509 at 100 ns)
 tia_prio          53      0      0  316.553600  1.813 (slack 98.187 at 100 ns)
-tia_objpos       674     84      0 5051.094400  4.032 (slack 95.852 at 100 ns)
+tia_objpos       673     84      0 5132.422400  3.239 (slack 96.645 at 100 ns)
 tia_htime        165     37      0 1466.406400  2.013 (slack 97.915 at 100 ns)
 tia_hmove        122     26      0 1167.369600  1.087 (slack 98.832 at 100 ns)
 tia_audio        249     47      0 2054.470400  1.459 (slack 98.419 at 100 ns)
 m6502           2041    119      0 13725.664000  10.360 (slack 89.640 at 100 ns)
-tia             5160    795      0 40204.809600  19.497 (slack 80.418 at 100 ns)
-a2600          11919   1999      0 93828.739200  55.303 (slack 44.571 at 100 ns)
+tia             5162    795      0 40167.273600  20.173 (slack 79.739 at 100 ns)
+a2600          11833   1999      0 93164.352000  50.267 (slack 49.608 at 100 ns)
 
 a2600 is the whole board (m6502 + tia + m6532 + glue; cartridge and TV are ports), not a chip.
 
 == warnings
 a2600: ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
 a2600: Warnings: 26 unique messages, 234 total
-layout: ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
-layout: Warnings: 26 unique messages, 234 total
 m6502: ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
 m6502: Warnings: 26 unique messages, 234 total
 m6532: ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
